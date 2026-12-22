@@ -36,23 +36,31 @@
 /** @typedef {[number, number, number] | [number, number, number, number, number]} Rock */
 
 /**
- * What a level teaches. Every field is optional and every value comes from docs/onboarding.md.
- * `idea`: what the save keeps the help for ('together', 'order', 'light', 'hedgehog', ...).
- * `say`: message key of Pip's line at the start. `show`: which demonstration the board plays.
+ * What a level teaches (docs/onboarding.md). Every field but `idea` is optional.
+ * `idea`: what the save keeps the help for ('draw', 'start', 'together', 'on', 'order', 'glow',
+ * 'hedgehog', ...). `say`, `ask` and `win`: message keys of Pip's line at the start, after his own
+ * try, and when the level is solved. `hand`: the light at which a hand shows how to drag, at once.
+ * `auto`: the flight starts by itself as soon as every light has a line. `demo`: Pip tries first and
+ * misses. He draws `lines` (points like `plan`, one list for each light) and asks the child to mend
+ * the line of light `redo`.
  */
-/** @typedef {{ idea: string, say?: string, show?: string }} Lesson */
+/** @typedef {{ idea: string, say?: string, ask?: string, win?: string, hand?: number, auto?: true,
+ *              demo?: { lines: Point[][], redo: number } }} Lesson */
 
 /** @typedef {'show'|'use'|'twist'|'breather'|'stretch'|'sly'|'mix'|'peak'|'feast'} Role */
 
 /**
  * `plan`: for every light the points of a line that solves the level. The checker proves it, and
- * the help draws it. `light`: how long a line may become, the same for all; without it there is no
- * limit and no bar. A light that nobody draws has an empty plan. `role` is the place in the rhythm of ten, `dots` how much thinking it asks
- * (docs/level-plan.md). A new idea adds an optional field here; without it nothing changes.
+ * the help draws it. A light that nobody draws has an empty plan. `light`: how long a line may
+ * become, the same for all; without it there is no limit and no bar. `warm`: a kinder window for this
+ * level, in steps; without it 2. The strict check never uses it. `role` is the place in the rhythm of
+ * ten, `dots` how much thinking it asks (docs/level-plan.md). A new idea adds an optional field here;
+ * without it nothing changes.
  */
 /** @typedef {{ id: number, place: PlaceName, w: number, h: number,
  *              flies: Fly[], lamps: Lamp[], rocks: Rock[],
- *              sleepers?: { at: Point }[], flowers?: { at: Point, color: Color }[], light?: number,
+ *              sleepers?: { at: Point }[], flowers?: { at: Point, color: Color }[],
+ *              light?: number, warm?: number,
  *              plan: Point[][], role: Role, dots: 1|2|3,
  *              lesson?: Lesson }} Level */
 
@@ -69,8 +77,9 @@
 /** @typedef {{ visits: Arrival[][], best: { gap: number, pair: Arrival[], s: number } | null, lit: boolean }} LampResult */
 
 /** Things that happen on the way, in order of `s`: a light warms a lantern (`side` in `needs`),
- *  a lantern lights up, a flower paints a light, a sleepyhead gets up, the hedgehog wakes. */
-/** @typedef {{ s: number, type: 'glow'|'lit'|'paint'|'up'|'wake', lamp?: number, side?: number,
+ *  a lantern lights up, the warmth of a first light runs out before the other is there ('out', at
+ *  its arrival plus the window, with the `side` it warmed), a flower paints a light, a sleepyhead gets up, the hedgehog wakes. */
+/** @typedef {{ s: number, type: 'glow'|'lit'|'out'|'paint'|'up'|'wake', lamp?: number, side?: number,
  *              fly?: number, color?: Color, nest?: number }} FlightEvent */
 
 /**
@@ -89,13 +98,18 @@
  * What went wrong, facts only (`core/miss.js`). The one lantern the child can do most about.
  * `first` came first and waited `gap` steps. `other` came too late or never; `at` is where it was
  * when `first` was there, for the white circle on its line. With 'wake': the nest and its lights.
+ * `s` is the moment to go back to and hold: the first one is there, the other still on its way.
+ * `rest` is what was left of its line, from `at` to the lantern. `spent`: it never came because its
+ * limited light ran out. With several dark lanterns: the earliest moment that went wrong.
  * With 'abed': `other.fly` is the light in bed. With 'order': `before` had to burn first.
  */
 /** @typedef {{ why: 'wake'|'abed'|'alone'|'late'|'order', before?: number, lamp?: number, first?: Arrival & { color: Color },
- *              other?: { fly: number, color: Color, at: Point | null }, gap?: number,
+ *              s?: number,
+ *              other?: { fly: number, color: Color, at: Point | null, rest?: Path, spent?: true }, gap?: number,
  *              nest?: number, flies?: number[] }} Miss */
 
-/** What the help shows at each step: a lantern that can light first, one whole line, all lines. */
+/** What the help shows at each step: a lantern that can light first; one whole line, pale and dashed,
+ *  for the child to draw over; all lines. */
 /** @typedef {{ step: 1, lamp: number } | { step: 2, fly: number, path: Path } | { step: 3, paths: Path[] }} Help */
 
 /** What a finger landed on: a light (`from` 0), the end of a line, or a line halfway. */
@@ -113,12 +127,15 @@
  * One level being played (`core/session.js`). `paths[i]` is null while light i has no line; a
  * light that nobody draws cannot be grabbed, and `ready` does not wait for it. `undo`
  * takes back the last change of a line, `clear` wipes all drawn lines and can be undone. `flight`
- * works out what the lines would do now. `launch` counts the attempt and returns the same.
+ * works out what the lines would do now. `help` goes one step further each time. At step 2 the
+ * light's own line makes way for the pale one, which is not a line: `ready` stays false until the
+ * child draws. At step 3 all lines are put down. `demo` puts down Pip's lines of the lesson and
+ * returns their flight; it is not an attempt. Each of these is one change that `undo` takes back. `launch` counts the attempt and returns the same.
  */
 /** @typedef {{ level: Level, readonly paths: (Path|null)[],
  *              grab(p: Point, room: number): Grab | null, begin(grab: Grab): Stroke,
  *              undo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
- *              help(): Help, readonly helped: number, readonly attempts: number,
+ *              help(): Help, demo?(): Flight | null, readonly helped: number, readonly attempts: number,
  *              readonly ready: boolean, readonly canUndo: boolean, readonly solved: boolean }} Session */
 
 /* ---------------------------------------------------------------- the picture */
@@ -147,7 +164,7 @@
 /** @typedef {{ x: number, y: number }} ScreenPoint */
 
 /** Moments the board reports while the lights fly, so that sound stays in step with the picture. */
-/** @typedef {'leave'|'glow'|'lit'|'paint'|'up'|'wake'} Cue */
+/** @typedef {'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'} Cue */
 
 /** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'|'wave'} PipMood */
 
@@ -156,8 +173,11 @@
  * `load` shows a level with its lines. `lines` draws the lines of a flight; with `live` every light
  * stands `s` steps along its own line, which is how the others fly along with the finger.
  * `goHome` lets them glide back. `fly` plays the whole flight and resolves when it is over.
- * `miss` shows what went wrong until null. `help` lights up a lantern or a line until null.
- * `teach` plays a demonstration (docs/onboarding.md) until null.
+ * `miss` goes back to the moment `miss.s`, holds it there for 2.6 to 3 s and resolves; only then come
+ * the words. The lights glide home, and the circle and the piece that was left stay until null.
+ * `help` lights up a lantern or shows a pale line until null. `teach` shows the hand of a lesson or
+ * draws Pip's lines, and resolves when they are there; the game then lets them fly as always. Null
+ * takes the hand away. `skip` ends a held picture or a demonstration at once.
  * `toGround` turns a screen point into a point of the board; `unitsFor` a length in CSS pixels
  * into world units, for the size of a fingertip.
  * `arrive` brings the figures of a new level in, within 0.45 s. `goodNight` ends a finished part.
@@ -170,7 +190,8 @@
  *   lines(flight: Flight, live?: { fly: number, s: number } | null): void,
  *   goHome(): void,
  *   fly(flight: Flight, onCue?: (cue: Cue, detail?: { lamp?: number, side?: number, nth?: number, of?: number, color?: Color }) => void): Promise<void>,
- *   miss(miss: Miss | null): void, help(help: Help | null): void, teach(lesson: Lesson | null): void,
+ *   miss(miss: Miss | null): Promise<void>, help(help: Help | null): void,
+ *   teach(lesson: Lesson | null): Promise<void>, skip(): void,
  *   toGround(x: number, y: number): Point, unitsFor(pixels: number): number,
  *   screenOf(what: { fly: number } | { lamp: number } | 'pip'): ScreenPoint,
  *   arrive(newPlace?: boolean): Promise<void>, goodNight(): Promise<void>, party(): void,
@@ -202,8 +223,8 @@
 /**
  * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
  * The coach (`ui/play/coach.js`) decides what Pip says and when he helps. `onHelp` asks the game
- * for the next step of help and shows it. `known(idea)` says how much help an idea still needs, and
- * `onKnown` stores it.
+ * for the next step of help and shows it. `known(idea)` says how often an idea went well without help, 0
+ * to 9 (from 2 on it is known), and `onKnown` stores it.
  */
 /** @typedef {{
  *   onGo(): void, onUndo(): void, onClear(): void, onHelp(): Help['step'],
@@ -217,9 +238,10 @@
 
 /** `sync` after every change of a line. `drawing`: a finger is drawing, so the bubble makes room;
  *  `spent` fills the light bar. `flying`: the lights are on their way. `covers`: what the card of a
- *  finished part takes of the screen. */
+ *  finished part takes of the screen. `isNew` at a start: never solved before, so the buttons that
+ *  are not of use yet stay away (docs/onboarding.md section 2). `missed` comes after `board.miss`. */
 /** @typedef {{
- *   start(level: Level, resumed?: boolean): void,
+ *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
  *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean }): void,
  *   drawing(state: { fly: number, color: Color, spent: number|null, empty: boolean } | null): void,
  *   flying(on: boolean): void,
@@ -247,11 +269,12 @@
 
 /* ---------------------------------------------------------------- sound */
 
-/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'paint'|'up'|'wake'|'late'|'solved'|'map'|'jar'|'undo'|'button'} SoundName */
+/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'late'|'solved'|'map'|'jar'|'undo'|'button'} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. For `lit`, `nth` of `of` lanterns: together they play
- * one tune that ends on the octave. `keep`: play it when a sleeping context wakes, within a second.
+ * one tune that ends on the octave. `glow` is a note that hangs, `lit` closes its chord, and `out`
+ * lets it die away softly. `keep`: play it when a sleeping context wakes, within a second.
  * `then`: what Pip says after the effect. Pip never talks over 'late', 'wake' and 'solved'.
  */
 /** @typedef {{
