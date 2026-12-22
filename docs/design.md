@@ -1,0 +1,176 @@
+# Game design
+
+Players are about 7. They play on a phone or tablet, often without reading much. A level takes one to three minutes.
+
+## 1. Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Type of game | Draw a line for every piece, then all of them move at once. In most of these games the pieces must avoid each other. Here they must meet |
+| Theme and look | Fireflies and lanterns in one night, in 3D, in the soft-toy style of Pip's Pocket Forts |
+| Size | 200 levels in eight places, built in one go. The first 10 come first, and a child tests them while building goes on |
+| When it goes wrong | All lines stay. Pip shows what happened. No lives, no clock, no stars |
+| Reward | Only for a real achievement: a part of the night map that stays lit, and a few light jars for clever moments. An ordinary level gives lit lanterns and a happy Pip, nothing else |
+| Music | Eight tunes, approved by the owner, played by the game's own instruments |
+| Languages | The 16 of the other Pip games: nl, fr, de, en, es, pt, it, pl, tr, id, ru, ar, hi, zh-Hans, ja, ko |
+| Money and data | No ads, tracking, accounts or purchases. Crash reports are off until an adult turns them on |
+| New ideas | All six (section 4), chosen by the owner on 2026-12-22 |
+
+The owner approved the game plan on 2026-12-22. Details below that the plan did not spell out are ours and can still change.
+
+## 2. The game in one picture
+
+![The board in each of the eight places](reference/places.jpg)
+
+Pip wanders through one night, from dusk in the garden to sunrise above the clouds. Lanterns that are out stand everywhere.
+
+1. The child drags from a firefly and draws its road, one for each firefly.
+2. While drawing, the other lights fly along on their own lines, as far as the finger is. So the child sees where everybody is at that moment.
+3. The child taps Go and all lights leave together.
+4. When the right lights are at a lantern nearly together, it lights up in their mixed colour.
+5. All lanterns lit: solved.
+
+## 3. Rules
+
+These are exact. [`reference/rules/`](reference/rules/) implements them, and `node docs/reference/rules/check.mjs` runs them. Sizes are world units; one **step** is one unit of flying and the distance between two white dots on a line.
+
+**Board.** 8 wide and 10.4 high, the same for every level and device.
+
+**Lights.** Two to four fireflies. Each has a colour with a shape of its own: yellow is a star, blue a drop, red a heart, green a square. All fly at the same speed, so a longer line takes longer. Lights never bump into each other, and lines may cross.
+
+**Lines.** A line starts at its firefly and may end anywhere. It may pass the same lantern twice. A light without a line stays at home. A line slides past bushes, stones and long hedges and never fails on them: it stays 0.42 from their edge, and 0.45 from the edge of the board.
+
+**Lantern.** It wants two lights, usually of different colours. A light is *at* a lantern when its line comes within 1.0; the moment is its closest point. The first light keeps the lantern warm for 2 steps. If the other is there within that time, before or after, the lantern lights up and stays lit. It counts at any visit, by any two different lights of the right colours.
+
+**Sleeping hedgehog.** One light at a time may pass within 1.2 of it. When two are there at the same moment it wakes, and the night has to be tried again.
+
+**Colour flower.** A light that comes within 1.0 takes the flower's colour from its closest point on.
+
+**Limited light.** In some levels a line can only be as long as there is light, the same length for every light in the level. A bar shows how much is left. It is on screen only in those levels.
+
+**Solved** when every lantern is lit and no hedgehog woke. A light that ends its line rests there; nothing else counts.
+
+**Checked strictly, played kindly.** A level is only accepted when its plan also works with a reach of 0.75 and a window of 1 step. So a child with the right plan and an unsteady finger still wins.
+
+### Why these rules
+- **Longer lines are not the answer, the order is.** If three lights each start with a different lantern, they wait for each other for ever, however long the lines are. Of 150 random boards per row, this share of all orders works:
+
+| Board | Without a limit | With limited light |
+| --- | --- | --- |
+| 3 lights, 3 lanterns | 57% | 35% |
+| 3 lights, 4 lanterns | 26% | 11% |
+| 4 lights, 5 lanterns | 34% | 9% |
+
+- **With the right order, calm lines meet by themselves.** Every level has a plan in which nobody has to fly more than 0.6 extra to wait. Squiggles are never needed.
+- **The tempting plan fails.** In every thinking level, "each light to its nearest lantern first" does not work. In easy levels it may.
+
+## 4. Six more ideas
+
+The basic rules carry only 20 to 30 levels ([research/levels.md](research/levels.md)). Hedgehog, flower and limited light add to that. The owner chose all six ideas below on 2026-12-22. [`reference/ideas/`](reference/ideas/) has the working rules and one example level for each; `node docs/reference/ideas/check.mjs` runs them.
+
+| Idea | First level | Level data | Exact rule | How it looks |
+| --- | --- | --- | --- | --- |
+| Two of one colour | 21 | `needs: ['yellow', 'yellow']` | Two different lights of that colour have to be there together | The lantern shows the same shape twice |
+| Sleepyhead | 51 | `fly.asleep` | This light sets off only when another light comes within 1.0 of its bed. Its line and its times count from then | It lies on a leaf, eyes closed, light out |
+| Mirror | 71 | `fly.mirrors: i` | Nobody draws this light. It flies the line of light `i` with left and right swapped | A shining strip down the middle, and a line that draws itself |
+| Three colours | 81 | three entries in `needs` | All three have to be there within the same 2 steps | A lantern with three panes |
+| Old firefly | 101 | `fly.route` | Nobody draws this light. It always flies the same round | Glasses and a moustache; its line is there from the start and cannot be taken |
+| In turn | 121 | `lamp.n` 1, 2, 3 | Lantern 2 can only light after lantern 1 is lit, and so on | One, two or three dots on the lantern, as on a die |
+
+Each idea starts alone, in the first level of a part. These pairs hardly give fair levels and are avoided: two of one colour with hedgehog, mirror, sleepyhead or in turn, and hedgehog with mirror.
+
+If the child test says that nine ideas are too many, the old firefly or the three colours go first. That is why every idea has files of its own ([architecture.md](architecture.md) section 3).
+
+## 5. Drawing, help and mistakes
+
+**Drawing.**
+- A finger may land well beside a firefly. It takes the nearest of: a light, the end of a line, a line halfway. Halfway means: draw again from there, the beginning stays.
+- The line is smoothed at once, so a shaky hand gives a calm line. It answers in the next frame.
+- One finger draws. A resting palm or a second finger changes nothing. When the system takes the finger away, the line stays as it was.
+- A line that is too short to mean anything disappears.
+- Step back takes back the last change of a line, without limit. Wipe takes all lines away, and Step back brings them back.
+
+**Flying along.** While a line is being drawn, the other lights stand on their own lines at the same number of steps. Lanterns glow and light up in this preview exactly as they will in the real flight. When the finger lifts, all glide home in 0.45 s.
+If that proves too busy in the child test: show only the lights that share a lantern with the one being drawn.
+
+**After a miss.** The lines stay. The board shows it first, words come second:
+
+| What happened | The board shows | Pip says, for example |
+| --- | --- | --- |
+| Too far apart (`late`) | The lantern wobbles. A white circle on the line of the late light marks where it was when the first one came | "Nearly! When Blue was at this lantern, Yellow was still at the white circle" |
+| Only one light came (`alone`) | The empty half of the lantern blinks in the shape that is missing | "This lantern wants two lights" |
+| A sleepyhead was never fetched (`abed`) | It snores and its bed blinks | "Sleepyhead is still in bed" |
+| Lights came before the lantern's turn (`order`) | The dots of the lantern that has to burn first blink | "First the lantern with one dot" |
+| The hedgehog woke (`wake`) | The hedgehog sits up, its circle turns red, the two lights blink | "Two lights at once! Let one fly around" |
+
+**Help comes in three steps,** each after a tap on Pip or a longer quiet spell: the lantern that can light first; then one line drawn; then the whole plan. Pip never takes over by himself beyond the first step.
+
+**Teaching.** How the first levels teach that two lights must arrive *together* is worked out separately and leads for levels 1 to 10, Pip's lines and what a miss shows: `docs/onboarding.md`, with its research in `docs/research/onboarding.md`. Where it differs from this section, that document counts. Until it is there, nobody fixes the order or the contents of levels 1 to 10. Known already: a level can start with a line that is already drawn (`given`), and the save keeps how much help each idea still needs (together, order, light, hedgehog, ...), so that help fades when a child succeeds and returns when it is stuck.
+
+## 6. Eight places in one night
+
+| Place | `place` | Levels | Colour and light | What stands there | Theme |
+| --- | --- | --- | --- | --- | --- |
+| Garden after the rain | `garden` | 1-20 | Green, warm evening light | Bushes, flowers, puddles | `garden` |
+| Pond | `pond` | 21-50 | Turquoise, moonlight on water | Water lilies, reed, Pip on a raft | `pond` |
+| Mushroom wood | `forest` | 51-70 | Purple, glowing caps | Giant mushrooms | `forest` |
+| Beach by moonlight | `beach` | 71-100 | Sand, glowing surf | Palms, shells, stones | `pond`, until it has a tune |
+| Snow | `snow` | 101-120 | Nearly white, northern lights | Firs, snowmen | `snow` |
+| Village roofs | `roofs` | 121-150 | Brick red, lit windows | Chimneys, skylights | `village` |
+| Crystal cave | `cave` | 151-170 | Dark blue, bright crystals | Crystals | `cave` |
+| Above the clouds | `clouds` | 171-200 | Pink and gold, sunrise | Clouds | `field` |
+
+The start screen has the theme `menu`. Light and dark places take turns. A **part** is ten levels in a row, so the night has twenty parts.
+
+Every line has a dark edge, so that it reads on snow as well as in the cave.
+
+## 7. Pip and rewards
+
+Pip guides and cheers. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains a miss. Everything he says is also shown.
+
+- **Ordinary level.** The lanterns burn, Pip jumps, a low card with one large Next and a small Again. No prize, no counter.
+- **The night map.** When all ten levels of a part are solved, that part of the map lights up and stays lit. The part ends calmly: Pip waves, the lights settle on the lanterns, and two buttons of the same size and colour offer "Done for now" and "On through the night".
+- **Light jars.** About eight clever moments give a jar with a special firefly, the first time only. Examples: a thinking level right at the first flight without help; going on after three misses and solving it. The jar says what the child did.
+- At most one of these after a level. Nothing shows what is still missing: no empty places, no outlines, no counts. Praise says what the child did, never what the child is.
+
+About 28 lasting rewards over 200 levels. Why so few: [research in Wind-Ups](https://github.com/taurgis/pips-wind-ups/blob/develop/docs/research/kids-fun.md), section 11.
+
+## 8. Screens
+
+| Screen | Contents |
+| --- | --- |
+| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the night map and the jars. Two columns on a device on its side |
+| Night map | The night as one winding road through eight places and twenty parts. Finished parts are lit. Tapping a part shows its ten levels |
+| Game | Top: Home and the level. The light bar only where light is limited. Bottom: Go, large and yellow, with Step back and Wipe beside it. Pip stands at the edge of the board and is the button for help, with a sign that says so. His bubble hides while a finger draws |
+| Solved | Low card at the edge. Pip and the lanterns stay in view |
+| End of a part | See section 7 |
+| Light jars | The jars that were earned. Tapping one makes it glow and shows what it was for |
+| Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about |
+
+**Which level is open.** A level is open when at most one level before it is unsolved and the first level of its part is solved. So one level that does not appeal never closes the game. The solved card offers that other level as a small second button.
+
+A play-time limit never stops a level. A break is only a nudge.
+
+## 9. Look and sound
+
+- Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
+- Light is painted, not real: glow is a soft disc, one mesh for all. On snow and sand it is painted over the ground, because added light vanishes there.
+- A lantern shows in shape what it wants: two halves with the two shapes, filled when that light has been there, and a tick when it burns.
+- Fireflies have a face at the front and the light at the back.
+- The lit lanterns of a level play the next notes of one tune that ends on the octave.
+- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
+- Calm motion (the system's setting or the game's own switch) stops bobbing, wings, confetti and shaking. The flight itself stays, because it shows what happens.
+
+## 10. The child test
+
+It runs beside the build, as soon as levels 1 to 10 are online. One or two children of about 7, ten minutes, on a real phone or tablet. The adult says nothing about the rules. No photos, recordings or names.
+
+| Question | Good sign | If not |
+| --- | --- | --- |
+| Is "arriving together" clear? | Level 2 works without an explanation | See `docs/onboarding.md` |
+| Does the child see the others fly along? | It looks at them, or waits for them, while drawing | Show only the lights that need the same lantern |
+| What changes after a miss? | It draws another route, not a squiggle | More levels with two lights before three |
+| Later: are the mirror, the old firefly and the dots clear? | It needs no words | Another picture, or leave the idea out |
+| Is the hedgehog clear? | It lets one light fly around | A level where the only thing to learn is the hedgehog |
+
+Not proven until then: that a child of 7 understands any of this, and that it is fun.

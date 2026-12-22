@@ -1,0 +1,178 @@
+# Architecture
+
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-fireflies/`, built from the `develop` branch. It is built like [Pip's Wind-Ups](https://github.com/taurgis/pips-wind-ups), and takes much code from there (section 6).
+
+## 1. How the parts fit
+
+```mermaid
+flowchart LR
+  Finger["input/"] --> Game["app/game.js"]
+  Levels["levels/ (data)"] --> Session["core/session"]
+  Game --> Session
+  Session -- Flight --> Game
+  Game --> Board["render/scene (shows the Flight)"]
+  Game --> Play["ui/play (buttons, coach, card)"]
+  Game --> Audio["audio/"]
+  Game --> State["app/state (the save)"]
+```
+
+`core/` works out everything that will happen with the lines, as data: a **Flight**. The preview under the finger, the flight, the explanation after a miss, the help and the level tools read that same Flight. The picture never decides a rule, and the rules never wait for an animation.
+
+## 2. Contracts
+
+[`src/contracts.js`](../src/contracts.js) holds the types and what each call means. It is there already, before any code. Changing it is a small commit of its own by the package that owns it at that moment ([plan.md](plan.md), "Shared files"), and the message names the packages it affects.
+
+| Module | Interface |
+| --- | --- |
+| `core/path.js` | `STEP`, `dist`, `lengths`, `length`, `at`, `free`, `extend`, `smooth` (as in `reference/rules/path.mjs`) |
+| `core/flight.js` | `REACH`, `WARM`, `NEST`, `STRICT`, `fly(level, paths, window?)` → `Flight` |
+| `core/miss.js` | `explain(level, flight)` → `Miss \| null` |
+| `core/session.js` | `createSession(level)` → `Session` |
+| `core/solver.js` | `study(level)`: every plan (who serves which lantern, in which order), which ones work, how long they need, whether every light is needed, and nearest-first |
+| `core/help.js` | `nextHelp(level, paths, step)` → `Help` |
+| `core/feats.js` | `FEATS`, `createVisit(level)` → `{ launched(flight), helped(step), moments() }`, `earn({ part, moments, feats })` → `Earned \| null` |
+| `levels/index.js` | `LEVELS`, in order and without a gap |
+| `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
+| `shared/{play-time,pace,settings}.js` | As in Wind-Ups |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max)` → an instanced set with per-item values, no board logic |
+| `render/lines/` | `createLines(maxLights)`: every line in two meshes, the dots in one. `createSigns()`: the shapes at lanterns and lights, one mesh with one texture |
+| `render/places/index.js` | `placeFor(name)` → `Place` |
+| `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
+| `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
+| `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
+| `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `platform/` | `store.js`, `install.js`, `play-limits.js`, `crash-reports.js`, `back-navigation.js`, `pwa.js`, as in Wind-Ups |
+| `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }` |
+| `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
+
+### The save
+Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
+
+| Field | |
+| --- | --- |
+| `solved: number[]` | Level numbers. The map, the next level and the parts follow from it and are not stored |
+| `feats: string[]` | Clever moments, in the order they were earned |
+| `newest: Earned \| null` | What was earned last |
+| `help: { [idea]: number }` | How much help an idea still needs (`docs/onboarding.md`) |
+| `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in Wind-Ups |
+
+- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. A test says so. Nobody changes the save object in place.
+- **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
+- **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version. A new format gets a new key.
+- **A level number never changes its level** once it is online. New levels come after the last one.
+- A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
+
+### Only what moves is drawn
+While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`). A finger that draws counts as moving. Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second. Only full-rate pictures feed the watch over the quality.
+
+### A line under the finger
+The hardest moment for an old iPad: on every frame the line grows, is smoothed, the whole Flight is worked out, and the meshes change. So:
+- Points of one frame are handled together, and the picture is built once per frame, not once per pointer event.
+- The buffers for lines, dots and signs are made once, at their largest size, and only filled. No new geometry while drawing.
+- `smooth` and `fly` stay under 4 ms together for the fullest level on the build machine. Allocate little.
+
+## 3. Folders and import rules
+
+Which package owns which file is in [plan.md](plan.md), one line per package. Tests live in `tests/<same folder>/` and belong to the same owner.
+
+```text
+src/contracts.js        the types
+src/main.js             under 200 lines: makes the parts and connects them
+src/app/                game, state, menus, loop, warm-up
+src/core/               rules, session, solver, help, feats
+src/levels/             part-01.js to part-20.js, ten levels each, and index.js
+src/shared/             facts that more than one part needs
+src/render/{engine,pip,figures,lines,places,scene,stage}/
+src/input/  src/audio/  src/platform/  src/i18n/
+src/ui/{base,play,home,settings,prompts}/
+tools/                  levels, brand, privacy, licences, lint rules, meters
+docs/reference/         tested rules, the tunes, the first sketch of the picture
+```
+
+Checked by a test from A0:
+- `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
+- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
+- **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all nine are together in `core/flight.js`, because they act on each other.
+- Only `main.js` and `app/` import everything.
+- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- No file in `src/` is longer than 400 lines.
+
+**Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+
+**Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
+
+**Browser tests** find buttons through `data-key`, never through text or class names.
+
+## 4. Budgets
+
+The floor is Safari/iOS 15 on an iPad Air 2.
+
+| Quality | Draw calls | Triangles per frame | Triangles per firefly / lantern | Pixel ratio | Shadows, ink lines |
+| --- | --- | --- | --- | --- | --- |
+| High | 80 | 200,000 | 3,000 / 3,000 | up to 2 | both |
+| Balanced | 60 | 100,000 | 1,500 / 1,500 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on figures and Pip only |
+| Battery saver | 40 | 40,000 | 700 / 700 | up to 1, at most 0.8 million pixels | neither |
+
+The counts include the shadow and ink passes, for the fullest level: 4 lights, 4 lanterns, 1 hedgehog, 1 flower, 6 bushes or hedges and 4 lines of full length. The sketch in `reference/prototype/` used 87 to 143 calls, because every figure and bush is a mesh of its own. How to get below it:
+
+| Part | Calls at most (High, with shadow and ink) |
+| --- | --- |
+| Place: ground, standing scenery | 5 |
+| Bushes or stones of the level | 3 |
+| Fireflies: body, tail, wings | 8 |
+| Lanterns: stump and frame, two or three panes | 8 |
+| Hedgehogs and flowers | 8 |
+| Pip | 6 |
+| Lines, dots, signs, glow, pools of light, marks | 10 |
+
+**Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. It steps down when two windows of 3 seconds stay under 26 frames a second. It climbs only at a level load, after four windows at 57 or more, on trial. An old device never climbs.
+
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame. The engine and the board are made after the start screen is drawn.
+
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
+
+**Fingers.** A light is taken within 28 CSS pixels of the figure at any size, and within 1.15 units, whichever is larger. Go is at least 64 px high, Home 52, nothing under 44.
+
+**Board on the screen.** On 375x667 the board is at least 330 px wide, on 320x568 at least 280. The bubble may not cover it while a finger draws. A device on its side has the buttons at the sides, so that the board gets the height.
+
+## 5. Traps already found
+
+- **Shared origin.** All Pip games run on `taurgis.github.io` and share `localStorage`. Never call `clear()`. Clearing the site's data erases all of them; the privacy text has to say so.
+- **Manifest.** `id: '/pips-fireflies/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
+- **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner. An installed app on iOS starts with empty storage.
+- **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used; others send the text to a server.
+- **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` from Wind-Ups as it is.
+- **Crash reports.** Sentry's own defaults send more than we want. Take `platform/crash-reports.js` from Wind-Ups with its tests, and keep it out of a build without `VITE_SENTRY_DSN`.
+- **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
+- **Depth.** Lines, dots, signs and glow all lie on the ground. Give each its own height or `renderOrder`, or they flicker on old devices.
+- **Added light** (`AdditiveBlending`) disappears on snow and sand. Places with `glow` under 0.7 paint it instead.
+- **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
+- **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.
+- **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
+- **The browser test takes long.** Run it in four parts: `PIP_PART=1 PIP_PARTS=4 npm run e2e`.
+- **A brush note carries MIDI 60.** Tests for "in key" skip notes without a pitch.
+
+## 6. Where code comes from
+
+Take Pip's Wind-Ups at the newest commit of its branch `develop`; it is still getting better. This list was made at `5d81e1e` (2026-12-22). **Write the commit you copied from in your report.** Remove what this game does not use; `npm run deadcode` finds the rest.
+
+| From Wind-Ups | Use |
+| --- | --- |
+| `package.json`, lock file, `vite.config.js`, `.oxlintrc.json`, `.fallowrc.json`, `.githooks/`, `.github/workflows/deploy.yml`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses}.mjs`, `public/unsupported.js`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed |
+| `src/i18n/`, `src/ui/base/`, `src/shared/{pace,play-time,settings}.js` | As it is |
+| `src/render/engine/`, `src/render/pip/` | As it is. `tone.js` and the highlight on shiny things may have become better in the meantime |
+| `src/platform/`, `src/app/{loop,warm-up,merge-saves,preferences,recovery,crash,play-time,evening,button-sound,startup-error,test-hook}.js` | Nearly as it is |
+| `src/app/{state,game,menus}.js` | The shape. The contents follow this game's rules |
+| `src/audio/` | The engine as it is; tunes and themes from `reference/music/`; own effects |
+| `src/ui/settings/`, `src/ui/prompts/` | Nearly as it is, texts included |
+| `src/ui/{home,play}/` | The shape of the start screen, the bubble, the card, `room-end.js`, `card-rest.js`; not the rooms, the shelf or the toys |
+| `src/render/scene/{timeline,effects,prepare,fit,scenery}.js`, `src/render/rooms/{kit,anchors}.js` | The method |
+| `tools/{brand,privacy}/`, `tools/sound-levels.mjs`, `tests/e2e/` | The method |
+
+From Pip's Pocket Forts, only through Wind-Ups. Its `BoardScene.js`, `ui.js`, `main.js` and `styles.css` are too large to copy.
+
+`reference/prototype/` is the first sketch of this game's own figures, places and lines. It shows the look to aim for. It is a proof and not something to merge: Dutch texts in the code, a mesh for everything, new geometry on every frame.

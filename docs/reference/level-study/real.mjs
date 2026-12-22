@@ -1,0 +1,8 @@
+// Second opinion: the rules of the playable version fly the intended plan, first calm, then with a shaky finger.
+import { convert } from './convert.mjs'; import { drawn } from './hand.mjs'; import { rng } from './geo.mjs'; import { play } from '../ideas/rules.mjs'; import { length, STEP, dist } from '../rules/path.mjs';
+export const dense = (p) => { const o = [p[0]]; for (let i = 1; i < p.length; i++) { const n = Math.ceil(dist(p[i - 1], p[i]) / STEP); for (let k = 1; k <= n; k++) o.push([p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k / n, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k / n]); } return o; };
+/** calm: does the plan work in the game itself? hand(size, times): how often does it work when drawn with a wandering finger, and what goes wrong. */
+export function real(e) { const { level, lines } = convert(e); level.flies.forEach((f) => { if (f.route) f.route = dense(f.route); }); const calm = lines.map((p) => p && dense(p));
+  return { level, lines, calm: play(level, calm, { warm: 1.65, reach: 0.75 }).ok && play(level, calm).ok,
+    hand: (size, times, R, most = 99) => { let w = 0; const why = {}; for (let t = 0; t < times; t++) { const d = lines.map((p, i) => (!p ? null : level.flies[i].route ? calm[i] : drawn(e.lv.obs, p, size, R))); const over = d.some((p, i) => p && !level.flies[i].route && length(p) > level.light); const r = play(level, d); const k = over ? 'long' : r.why; why[k] = (why[k] ?? 0) + 1; if (r.ok && !over) w++; if (t + 1 - w > most) return { share: 0, why }; } return { share: w / times, why }; } }; }
+export const steady = (e, n = 1) => { const r = real(e); return r.calm && r.hand(0.3, 12, rng(n + 77), 1).share >= 0.9; };

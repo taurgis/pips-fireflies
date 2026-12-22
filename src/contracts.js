@@ -1,0 +1,272 @@
+/**
+ * @file Shared types and conventions (docs/architecture.md section 2).
+ * One package at a time owns this file (docs/plan.md, "Shared files"). A change is a small
+ * commit of its own, pushed before any code depends on it.
+ *
+ * The types are JSDoc only. Use them in a comment:
+ * `@param {import("./contracts.js").Level} level`
+ */
+
+/* ---------------------------------------------------------------- level data */
+
+/**
+ * World units, shared by the rules, the places and the board. The board is `w` x `h` with its
+ * middle at [0, 0]. x runs to the right, z towards the camera (down on the screen), y is up and
+ * 0 is the ground. A light flies one unit per step, and one step is the distance between two
+ * white dots on a line.
+ */
+/** @typedef {[number, number]} Point  x, z */
+/** A line as it was drawn: points about 0.12 apart, the first one at the light's home. */
+/** @typedef {Point[]} Path */
+
+/** @typedef {'yellow'|'blue'|'red'|'green'} Color  each with its own shape: star, drop, heart, square */
+/** @typedef {'garden'|'pond'|'forest'|'beach'|'snow'|'roofs'|'cave'|'clouds'} PlaceName */
+
+/** `given`: its line is there from the start and the child does not have to draw it. It holds the
+ *  points the line goes through, like `plan`. `asleep`: it sets off when another light passes its
+ *  bed. `mirrors`: it flies the line of that light with left and right swapped. `route`: the old
+ *  firefly, which always flies this round. Nobody draws a line for the last two. */
+/** @typedef {{ at: Point, color: Color, given?: Point[],
+ *              asleep?: boolean, mirrors?: number, route?: Path }} Fly */
+/** `needs` holds the colours of the lights that have to arrive together: two or three, and twice the
+ *  same colour asks for two different lights of it. `n`: the lanterns light in this order. */
+/** @typedef {{ at: Point, needs: Color[], n?: number }} Lamp */
+/** What a line slides past. A bush, stone or snowman is [x, z, radius]. A hedge or a row of stones
+ *  runs between two points: [x1, z1, x2, z2, half its width]. */
+/** @typedef {[number, number, number] | [number, number, number, number, number]} Rock */
+
+/**
+ * What a level teaches. Every field is optional and every value comes from docs/onboarding.md.
+ * `idea`: what the save keeps the help for ('together', 'order', 'light', 'hedgehog', ...).
+ * `say`: message key of Pip's line at the start. `show`: which demonstration the board plays.
+ */
+/** @typedef {{ idea: string, say?: string, show?: string }} Lesson */
+
+/** @typedef {'show'|'use'|'twist'|'breather'|'stretch'|'sly'|'mix'|'peak'|'feast'} Role */
+
+/**
+ * `plan`: for every light the points of a line that solves the level. The checker proves it, and
+ * the help draws it. `light`: how long a line may become, the same for all; without it there is no
+ * limit and no bar. A light that nobody draws has an empty plan. `role` is the place in the rhythm of ten, `dots` how much thinking it asks
+ * (docs/level-plan.md). A new idea adds an optional field here; without it nothing changes.
+ */
+/** @typedef {{ id: number, place: PlaceName, w: number, h: number,
+ *              flies: Fly[], lamps: Lamp[], rocks: Rock[],
+ *              sleepers?: { at: Point }[], flowers?: { at: Point, color: Color }[], light?: number,
+ *              plan: Point[][], role: Role, dots: 1|2|3,
+ *              lesson?: Lesson }} Level */
+
+/* ---------------------------------------------------------------- the rules */
+
+/** One light at one lantern: `s` steps after the start. */
+/** @typedef {{ fly: number, s: number }} Arrival */
+
+/**
+ * What happens with one lantern. `visits[k]` are the arrivals in the colour `needs[k]`. `best` is
+ * the group that comes closest together: `gap` steps apart, in `needs` order, and `s` the moment the
+ * last one is there. `best` is null when a colour never comes.
+ */
+/** @typedef {{ visits: Arrival[][], best: { gap: number, pair: Arrival[], s: number } | null, lit: boolean }} LampResult */
+
+/** Things that happen on the way, in order of `s`: a light warms a lantern (`side` in `needs`),
+ *  a lantern lights up, a flower paints a light, a sleepyhead gets up, the hedgehog wakes. */
+/** @typedef {{ s: number, type: 'glow'|'lit'|'paint'|'up'|'wake', lamp?: number, side?: number,
+ *              fly?: number, color?: Color, nest?: number }} FlightEvent */
+
+/**
+ * Everything that will happen with these lines (`core/flight.js`). The preview under the finger,
+ * the flight itself, the help and the level tools all read this, so they can never disagree.
+ * `why`: 'win'; 'wake', the hedgehog woke; 'abed', a sleepyhead was never fetched; 'alone', a lantern
+ * did not get all its lights; 'late', they came too far apart; 'order', a lantern had its lights
+ * before its turn. `tracks[i]`: the line of light i, its length at every point, the step at which it
+ * sets off (`from`, 0 unless it slept, Infinity when it never gets up), and its colour from when on.
+ */
+/** @typedef {{ ok: boolean, why: 'win'|'wake'|'abed'|'alone'|'late'|'order', lamps: LampResult[],
+ *              nests: ({ s: number, flies: number[] } | null)[], events: FlightEvent[], end: number,
+ *              tracks: { path: Path, len: number[], from: number, end: number, hues: { s: number, color: Color }[] }[] }} Flight */
+
+/**
+ * What went wrong, facts only (`core/miss.js`). The one lantern the child can do most about.
+ * `first` came first and waited `gap` steps. `other` came too late or never; `at` is where it was
+ * when `first` was there, for the white circle on its line. With 'wake': the nest and its lights.
+ * With 'abed': `other.fly` is the light in bed. With 'order': `before` had to burn first.
+ */
+/** @typedef {{ why: 'wake'|'abed'|'alone'|'late'|'order', before?: number, lamp?: number, first?: Arrival & { color: Color },
+ *              other?: { fly: number, color: Color, at: Point | null }, gap?: number,
+ *              nest?: number, flies?: number[] }} Miss */
+
+/** What the help shows at each step: a lantern that can light first, one whole line, all lines. */
+/** @typedef {{ step: 1, lamp: number } | { step: 2, fly: number, path: Path } | { step: 3, paths: Path[] }} Help */
+
+/** What a finger landed on: a light (`from` 0), the end of a line, or a line halfway. */
+/** @typedef {{ fly: number, from: number }} Grab */
+
+/**
+ * Drawing one line. `to` adds where the finger is now. `spent` is how much of the limited light is
+ * used, 0 to 1, or null. `empty`: the light is used up, the line does not grow any more. `end`
+ * keeps the line, or drops one that is too short to mean anything; `cancel` puts back the old one.
+ */
+/** @typedef {{ readonly fly: number, to(p: Point): { path: Path, spent: number|null, empty: boolean },
+ *              end(): Path | null, cancel(): void }} Stroke */
+
+/**
+ * One level being played (`core/session.js`). `paths[i]` is null while light i has no line; a
+ * light that nobody draws cannot be grabbed, and `ready` does not wait for it. `undo`
+ * takes back the last change of a line, `clear` wipes all drawn lines and can be undone. `flight`
+ * works out what the lines would do now. `launch` counts the attempt and returns the same.
+ */
+/** @typedef {{ level: Level, readonly paths: (Path|null)[],
+ *              grab(p: Point, room: number): Grab | null, begin(grab: Grab): Stroke,
+ *              undo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
+ *              help(): Help, readonly helped: number, readonly attempts: number,
+ *              readonly ready: boolean, readonly canUndo: boolean, readonly solved: boolean }} Session */
+
+/* ---------------------------------------------------------------- the picture */
+
+/** @typedef {'high'|'balanced'|'saver'} QualityPreset */
+
+/** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `nextLevel` is the one
+ *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate. */
+/** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
+ *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
+ *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
+ *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void }} Engine */
+
+/**
+ * The scenery of one part of the night (`render/places/<name>.js`). `build` gives everything that
+ * stays from level to level, in at most two meshes. `rocks` gives the obstacles of one level, one
+ * mesh. `glow`: how strongly light shows on this ground, 1 in the cave and under 0.7 on snow and
+ * sand, where light is painted and not added.
+ */
+/** @typedef {{ background: number, glow: number, build(preset: QualityPreset): any,
+ *              rocks(rocks: Rock[], preset: QualityPreset): any }} Place */
+
+/** Space in CSS pixels that the buttons take, which the camera keeps free. */
+/** @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
+/** A point in viewport CSS pixels, like `event.clientX` and `clientY`. */
+/** @typedef {{ x: number, y: number }} ScreenPoint */
+
+/** Moments the board reports while the lights fly, so that sound stays in step with the picture. */
+/** @typedef {'leave'|'glow'|'lit'|'paint'|'up'|'wake'} Cue */
+
+/** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'|'wave'} PipMood */
+
+/**
+ * Made by `render/scene/BoardScene.js`: `createBoard(engine)`.
+ * `load` shows a level with its lines. `lines` draws the lines of a flight; with `live` every light
+ * stands `s` steps along its own line, which is how the others fly along with the finger.
+ * `goHome` lets them glide back. `fly` plays the whole flight and resolves when it is over.
+ * `miss` shows what went wrong until null. `help` lights up a lantern or a line until null.
+ * `teach` plays a demonstration (docs/onboarding.md) until null.
+ * `toGround` turns a screen point into a point of the board; `unitsFor` a length in CSS pixels
+ * into world units, for the size of a fingertip.
+ * `arrive` brings the figures of a new level in, within 0.45 s. `goodNight` ends a finished part.
+ * `prepare` does ahead what the first level needs, in steps of at most 50 ms.
+ * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when
+ * `calm`. Any movement the board cannot see for itself asks for frames with `stir`.
+ */
+/** @typedef {{
+ *   load(level: Level, flight: Flight, place: Place): void,
+ *   lines(flight: Flight, live?: { fly: number, s: number } | null): void,
+ *   goHome(): void,
+ *   fly(flight: Flight, onCue?: (cue: Cue, detail?: { lamp?: number, side?: number, nth?: number, of?: number, color?: Color }) => void): Promise<void>,
+ *   miss(miss: Miss | null): void, help(help: Help | null): void, teach(lesson: Lesson | null): void,
+ *   toGround(x: number, y: number): Point, unitsFor(pixels: number): number,
+ *   screenOf(what: { fly: number } | { lamp: number } | 'pip'): ScreenPoint,
+ *   arrive(newPlace?: boolean): Promise<void>, goodNight(): Promise<void>, party(): void,
+ *   prepare(level: Level, place: Place): Iterable<() => unknown>,
+ *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
+ *   pipMood(mood: PipMood): void, update(dt: number): void,
+ *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
+ * }} Board */
+
+/** Made by `input/DrawInput.js`: `createDrawInput(canvas, handlers)`. One finger draws, others are
+ *  ignored. `onMove` gets every point between two frames. `onCancel`: the system took the finger. */
+/** @typedef {{ onDown(x: number, y: number): boolean, onMove(points: ScreenPoint[]): void,
+ *              onUp(): void, onCancel(): void }} DrawHandlers */
+/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
+
+/** Pip on the start screen and the light jars, in one canvas (`render/stage/StageView.js`). */
+/** @typedef {{ showPip(): void, showJars(places: () => { key: string, x: number, y: number, width: number, height: number }[]): void,
+ *              dance(key?: string): void, setCalm(calm: boolean): void, update(dt: number): void,
+ *              resize(): void, dispose(): void, readonly lively: boolean }} StageView */
+
+/* ---------------------------------------------------------------- the screens */
+
+/** What a solved level brought, never more than one: a part of ten that is now lit, or the first
+ *  time of a clever moment (a name from core/feats.js). */
+/** @typedef {{ part: number } | { feat: string }} Earned */
+/** Today's time is used up, it is time for a short break, or neither. */
+/** @typedef {'limit'|'break'|null} Rest */
+
+/**
+ * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
+ * The coach (`ui/play/coach.js`) decides what Pip says and when he helps. `onHelp` asks the game
+ * for the next step of help and shows it. `known(idea)` says how much help an idea still needs, and
+ * `onKnown` stores it.
+ */
+/** @typedef {{
+ *   onGo(): void, onUndo(): void, onClear(): void, onHelp(): Help['step'],
+ *   onNext(): void, onOther(): void, onAgain(): void, onHome(): void, onMap(): void,
+ *   onMoreTime(granted: () => void): void,
+ *   known(idea: string): number, onKnown(idea: string, level: number): void,
+ *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
+ *   leftHanded(): boolean, locate(what: { fly: number } | { lamp: number } | 'pip'): ScreenPoint,
+ *   onPipSay(text: string, mood: PipMood): void
+ * }} PlayCallbacks */
+
+/** `sync` after every change of a line. `drawing`: a finger is drawing, so the bubble makes room;
+ *  `spent` fills the light bar. `flying`: the lights are on their way. `covers`: what the card of a
+ *  finished part takes of the screen. */
+/** @typedef {{
+ *   start(level: Level, resumed?: boolean): void,
+ *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean }): void,
+ *   drawing(state: { fly: number, color: Color, spent: number|null, empty: boolean } | null): void,
+ *   flying(on: boolean): void,
+ *   missed(miss: Miss, attempts: number): void,
+ *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null }): void,
+ *   pipSays(key: string, mood?: PipMood): void, pipSaysAfter(key: string, mood?: PipMood): void,
+ *   pipAt(point: ScreenPoint): void, hold(held: boolean): void, covers(): Partial<Insets> | null,
+ *   update(dt: number): void, close(): void
+ * }} PlayUi */
+
+/** Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'map'|'jars')`.
+ *  `onLayer` puts a screen on the device's back button and returns what takes it off again. */
+/** @typedef {{
+ *   getState(): { solved: number[], feats: string[], newest: Earned|null, muted: boolean,
+ *                 soundChosen: boolean, updateReady: boolean, levels: Pick<Level, 'id'|'place'|'dots'>[], evening: boolean },
+ *   onPlay(levelId: number): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
+ *   onUpdate(): void, onSfx(name: SoundName): void, onReadAloud(text: string): void, canReadAloud(): boolean,
+ *   onLayer(kind: string, onBack: () => void): () => void, createStage(canvas: HTMLCanvasElement): StageView
+ * }} HomeCallbacks */
+
+/** Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups'|'language')`.
+ *  `open('grownups', { part })` asks the sum, then opens 'time', 'game', 'saves', 'access' or 'about'.
+ *  The callbacks are those of Pip's Wind-Ups; package S1 copies their type to this place. */
+/** @typedef {{ open(name: string, options?: { part?: string }): void, close(): void }} Screen */
+
+/* ---------------------------------------------------------------- sound */
+
+/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'paint'|'up'|'wake'|'late'|'solved'|'map'|'jar'|'undo'|'button'} SoundName */
+
+/**
+ * Made by `audio/index.js`: `createAudio()`. For `lit`, `nth` of `of` lanterns: together they play
+ * one tune that ends on the octave. `keep`: play it when a sleeping context wakes, within a second.
+ * `then`: what Pip says after the effect. Pip never talks over 'late', 'wake' and 'solved'.
+ */
+/** @typedef {{
+ *   unlock(): void, setMuted(muted: boolean): void,
+ *   setVolumes(volumes: { master: number, music: number, sfx: number }): void,
+ *   scene(name: 'menu'|PlaceName): void,
+ *   sfx(name: SoundName, detail?: { nth?: number, of?: number, side?: number, color?: Color, keep?: boolean,
+ *       then?: { text: string, mood?: PipMood } }): void,
+ *   pipSay(text: string, mood?: PipMood): void, suspend(): void, resume(): void
+ * }} Audio */
+
+/** Made by `audio/read-aloud.js`: `createReader({ getLocale, isEnabled, isMuted })`. Only voices
+ *  that run on the device itself. `silenced`: it would read, but the game's sound is off. */
+/** @typedef {{ canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
+ *              speak(text: string): void, stop(): void }} Reader */
+
+/** The device's own way to install the game (`platform/install.js`). */
+/** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay */
