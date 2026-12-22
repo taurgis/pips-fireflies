@@ -150,7 +150,7 @@ About 28 lasting rewards over 200 levels. Why so few: [research in Wind-Ups](htt
 | Light jars | The jars that were earned. Tapping one makes it glow and shows what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about |
 
-**Which level is open.** A level is open when at most one level before it is unsolved and the first level of its part is solved. So one level that does not appeal never closes the game. The solved card offers that other level as a small second button.
+**Which level is open.** A level is open when at most one level before it is unsolved and the first level of its part is solved. So one level that does not appeal never closes the game. The solved card offers that other level as a small second button. Levels 1 to 4 are the exception: they open one at a time, so that no child passes over how Go or "together" works. A solved level stays open.
 
 A play-time limit never stops a level. A break is only a nudge.
 

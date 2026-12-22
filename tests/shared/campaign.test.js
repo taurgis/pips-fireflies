@@ -20,10 +20,25 @@ test('twenty parts of ten levels, two hundred in all', () => {
 test('one unsolved level never closes the game, two do', () => {
   assert.equal(isOpen(1, []), true);
   assert.equal(isOpen(2, []), false, 'the first level of its part is not solved');
-  assert.equal(isOpen(3, [1]), true);
-  assert.equal(isOpen(4, [1]), false);
-  assert.equal(isOpen(5, [1, 3, 4]), true, 'only level 2 is missing');
+  assert.equal(isOpen(7, upTo(5)), true, 'only level 6 is missing');
+  assert.equal(isOpen(8, upTo(5)), false);
   assert.equal(isOpen(9, [9]), true, 'a solved level stays open');
+});
+
+test('the first four lessons open one at a time', () => {
+  for (const done of [1, 2, 3]) {
+    assert.deepEqual([nextLevel(upTo(done), 200), otherLevel(upTo(done), 200)], [done + 1, null]);
+  }
+  assert.equal(isOpen(6, [1, 2, 3, 5]), false, 'level 4 comes first');
+  assert.deepEqual([nextLevel(upTo(4), 200), otherLevel(upTo(4), 200)], [5, 6], 'from then on there is a choice');
+});
+
+test('a save that passed over a lesson keeps what it has, and takes the lesson next', () => {
+  const skipped = [1, 3];
+  assert.equal(isOpen(3, skipped), true);
+  assert.deepEqual([nextLevel(skipped, 200), otherLevel(skipped, 200)], [2, null]);
+  assert.deepEqual([nextLevel([1, 2, 3], 200), otherLevel([1, 2, 3], 200)], [4, null]);
+  assert.deepEqual([nextLevel([1, 3, 4, 5], 200), otherLevel([1, 3, 4, 5], 200)], [2, null]);
 });
 
 test('a part opens with its first level', () => {
@@ -34,8 +49,8 @@ test('a part opens with its first level', () => {
 
 test('Play opens the first level that waits, and the card offers the one after it', () => {
   assert.deepEqual([nextLevel([], 200), otherLevel([], 200)], [1, null]);
-  assert.deepEqual([nextLevel([1, 2, 3], 200), otherLevel([1, 2, 3], 200)], [4, 5]);
-  assert.deepEqual([nextLevel([1, 2, 3, 5], 200), otherLevel([1, 2, 3, 5], 200)], [4, 6]);
+  assert.deepEqual([nextLevel(upTo(5), 200), otherLevel(upTo(5), 200)], [6, 7]);
+  assert.deepEqual([nextLevel([...upTo(5), 7], 200), otherLevel([...upTo(5), 7], 200)], [6, 8]);
   assert.deepEqual([nextLevel(upTo(10), 10), otherLevel(upTo(10), 10)], [1, null]);
 });
 

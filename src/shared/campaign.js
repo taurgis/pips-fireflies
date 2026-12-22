@@ -21,14 +21,20 @@ export const placeOf = (levelId) => PARTS[partOf(levelId) - 1];
 /** @returns {number} the level at place `n` of a part, both from 1 */
 export const levelAt = (part, n) => (part - 1) * LEVELS_PER_PART + n;
 
+/** The levels that teach how to draw, Go and "together" (docs/onboarding.md). */
+const FIRST_LESSONS = 4;
+
 /**
  * A level is open when at most one level before it is unsolved and the first
- * level of its part is solved. A solved level stays open.
+ * level of its part is solved. None of the first lessons can be passed over:
+ * each of them has to be solved before anything after it opens. A solved level
+ * stays open.
  *
  * @param {number} id @param {readonly number[]} solved
  */
 export function isOpen(id, solved) {
   if (solved.includes(id)) return true;
+  for (let lesson = 1; lesson < id && lesson <= FIRST_LESSONS; lesson++) if (!solved.includes(lesson)) return false;
   const first = levelAt(partOf(id), 1);
   if (id !== first && !solved.includes(first)) return false;
   let missing = 0;

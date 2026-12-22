@@ -17,9 +17,9 @@ test('parts: nothing solved, half solved and everything solved', () => {
   assert.deepEqual(flags([]), [[true, false], [false, false], [false, false], [false, false]]);
   assert.deepEqual(flags(upTo(20)), [[true, true], [true, true], [true, false], [false, false]]);
   assert.deepEqual(flags(upTo(40)), [[true, true], [true, true], [true, true], [true, true]]);
-  const [first] = partsOf(levels(40), [1, 2]);
+  const [first] = partsOf(levels(40), upTo(4));
   assert.deepEqual(first.slots.map((slot) => slot.state), [
-    'done', 'done', 'open', 'open', 'ahead', 'ahead', 'ahead', 'ahead', 'ahead', 'ahead',
+    'done', 'done', 'done', 'done', 'open', 'open', 'ahead', 'ahead', 'ahead', 'ahead',
   ]);
 });
 

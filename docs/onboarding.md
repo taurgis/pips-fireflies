@@ -39,6 +39,8 @@ All lights stay equally fast, always. Then the longer way takes longer, which ch
 
 **Level 4 shows whether it landed.** It has no clue, no hand and no demonstration.
 
+**Levels 1 to 4 open one at a time.** The card after them offers no second level, so none of these lessons can be passed over. From level 5 on there is a choice (design.md section 8).
+
 **The long way round is a lesson in levels 3 and 4 only.** It makes "longer is later" visible. From level 6 on the order is the answer, as in the rest of the game.
 
 ### What Pip says

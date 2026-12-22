@@ -10,7 +10,7 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 3. Speel zelf even. Probeer daarna de vliegtuigstand: het spel hoort gewoon te werken.
 4. Zet het terug: instellingen, Ouderhoek, **Opnieuw beginnen**.
 
-**Tijdens het spelen: zeg niets.** Kijken telt meer dan vragen. Laat het kind zelf kiezen, ook als het een level overslaat.
+**Tijdens het spelen: zeg niets.** Kijken telt meer dan vragen. Laat het kind zelf kiezen. Na level 4 mag het ook een level overslaan.
 
 | Waar je op let | Het kwam over | Het kwam niet over |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 3. Play a little yourself. Then try flight mode: the game should simply work.
 4. Put it back: settings, Grown-ups corner, **Start over**.
 
-**While the child plays: say nothing.** Watching counts for more than asking. Let the child choose, also when a level gets skipped.
+**While the child plays: say nothing.** Watching counts for more than asking. Let the child choose. After level 4 it may also skip a level.
 
 | Watch | It landed | It did not |
 | --- | --- | --- |

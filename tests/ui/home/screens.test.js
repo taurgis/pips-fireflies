@@ -111,12 +111,12 @@ test('closing the screens leaves nothing on the back button', () => {
 });
 
 test('a part shows only what can be played, and a tap plays it', () => {
-  const at = open({ solved: [1, 2, 3] });
+  const at = open({ solved: [1, 2, 3, 4] });
   at.home.open('map');
   at.tap('part-1');
-  assert.deepEqual(starts(at, 'level-'), ['level-1', 'level-2', 'level-3', 'level-4', 'level-5']);
-  at.tap('level-5');
-  assert.deepEqual(at.called('play'), [['play', 5]]);
+  assert.deepEqual(starts(at, 'level-'), ['level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'level-6']);
+  at.tap('level-6');
+  assert.deepEqual(at.called('play'), [['play', 6]]);
 });
 
 test('nothing shows what is missing: no lock, no count, no empty place', () => {
