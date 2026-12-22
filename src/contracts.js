@@ -231,11 +231,15 @@
 /**
  * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
  * The coach (`ui/play/coach.js`) decides what Pip says and when he helps. `onHelp` asks the game
- * for the next step of help and shows it. `known(idea)` says how often an idea went well without help, 0
- * to 9 (from 2 on it is known), and `onKnown` stores it.
+ * for the next step of help, shows it and gives it back (the step number alone also works, but then
+ * Pip cannot name the light). `known(idea)` says how often an idea went well without help, 0
+ * to 9 (from 2 on it is known), and `onKnown` stores it. `paths` gives the lines on the board, for
+ * what Pip says about them. `onNudge` shows a hand that makes a short stroke at light `fly`.
+ * `missed` with 0 attempts is the miss of Pip's own try.
  */
 /** @typedef {{
- *   onGo(): void, onUndo(): void, onClear(): void, onHelp(): Help['step'],
+ *   onGo(): void, onUndo(): void, onClear(): void, onHelp(): Help['step'] | Help,
+ *   paths?(): readonly (Path|null)[], onNudge?(fly: number): void,
  *   onNext(): void, onOther(): void, onAgain(): void, onHome(): void, onMap(): void,
  *   onMoreTime(granted: () => void): void,
  *   known(idea: string): number, onKnown(idea: string, level: number): void,
