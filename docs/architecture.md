@@ -168,7 +168,7 @@ Take Pip's Wind-Ups at the newest commit of its branch `develop`; it is still ge
 | `src/render/engine/`, `src/render/pip/` | As it is. `tone.js` and the highlight on shiny things may have become better in the meantime |
 | `src/platform/`, `src/app/{loop,warm-up,merge-saves,preferences,recovery,crash,play-time,evening,button-sound,startup-error,test-hook}.js` | Nearly as it is |
 | `src/app/{state,game,menus}.js` | The shape. The contents follow this game's rules |
-| `src/audio/` | The engine as it is; tunes and themes from `reference/music/`; own effects |
+| `src/audio/` | The engine, without the part that made up a tune, since every theme has a written one; tunes and themes from `reference/music/`; own effects |
 | `src/ui/settings/`, `src/ui/prompts/` | Nearly as it is, texts included |
 | `src/ui/{home,play}/` | The shape of the start screen, the bubble, the card, `room-end.js`, `card-rest.js`; not the rooms, the shelf or the toys |
 | `src/render/scene/{timeline,effects,prepare,fit,scenery}.js`, `src/render/rooms/{kit,anchors}.js` | The method |
