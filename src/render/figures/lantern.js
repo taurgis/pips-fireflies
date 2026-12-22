@@ -10,7 +10,7 @@
  * the tick are signs (`render/lines/signs.js`).
  */
 
-import { BufferAttribute, CircleGeometry, Color, Matrix4, RingGeometry, SphereGeometry } from 'three';
+import { BufferAttribute, CircleGeometry, Color, Matrix4, RingGeometry, SphereGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cyl, merge, ring, soft } from '../engine/geo.js';
 import { plainMaterial } from '../engine/materials.js';
@@ -33,6 +33,11 @@ export const LANTERN_HEIGHT = 0.74;
 const GLASS = 0.46;
 /** Space between two panes, as an angle. */
 const GAP = 0.16;
+/**
+ * Three panes around an upright axis would hide one behind the other two. So their axis points at
+ * the camera, which looks down at 58 degrees: three equal parts, upper left, below, upper right.
+ */
+const LEAN = Object.freeze({ axis: Math.atan2(0.53, 0.848), first: -Math.PI / 6 });
 const DUSK = new Color('#4d5a86');
 const WHITE = new Color('#ffffff');
 /** The ring around a lantern: its radius when the glow has just begun, and when it ends. */
@@ -105,6 +110,8 @@ const flatRing = (detail) => {
 };
 
 const matrix = new Matrix4();
+const spin = new Matrix4();
+const scaling = new Vector3();
 const colour = new Color();
 const other = new Color();
 
@@ -142,7 +149,11 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
     parts.add('stand', matrix);
     const panes = item.needs?.length === 3 ? 3 : 2;
     for (let k = 0; k < panes; k++) {
-      compose(matrix, [x, LANTERN_HEIGHT * size, z], (k * Math.PI * 2) / panes, size);
+      const turn = (k * Math.PI * 2) / panes;
+      if (panes === 3) {
+        matrix.makeRotationX(LEAN.axis).multiply(spin.makeRotationY(LEAN.first + turn));
+        matrix.scale(scaling.setScalar(size)).setPosition(x, LANTERN_HEIGHT * size, z);
+      } else compose(matrix, [x, LANTERN_HEIGHT * size, z], turn, size);
       parts.add(panes === 3 ? 'thirds' : 'halves', matrix, glass(item, k));
     }
     const glow = item.ring;
