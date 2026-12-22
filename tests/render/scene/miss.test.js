@@ -175,3 +175,15 @@ test('an idea may add to the picture of a miss', async () => {
   assert.ok(Math.max(...seen) <= 1);
   board.dispose();
 });
+
+test('a tap while the picture goes back to its moment also skips the hold', async () => {
+  const level = OPENING[2];
+  const { board, session } = open(level);
+  const flight = session.demo();
+  board.lines(flight);
+  const shown = board.miss(explain(level, flight));
+  play(board, 0.1);
+  board.skip();
+  assert.ok(await until(board, shown) < 1);
+  board.dispose();
+});

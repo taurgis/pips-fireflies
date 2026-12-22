@@ -39,7 +39,7 @@ export function createPartEnd(result, words, callbacks, onChange = () => {}) {
     const nodes = [createText(line, callbacks, [], 'play-said')];
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());
-    else if (result.last) nodes.push(createText(plain(t('play.allDone')), callbacks));
+    else if (result.last && !result.more) nodes.push(createText(plain(t('play.allDone')), callbacks));
     nodes.push(el('div', { class: 'play-choices play-choices--equal' }, [
       choice('enough', icon('moon', 'play'), 'play.enough', () => callbacks.onHome()), ...onward(rest),
     ]));

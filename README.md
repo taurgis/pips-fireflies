@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 
 ![The board in each of the eight places of the night](docs/reference/places.jpg)
 
-**Status:** designed, and being built on this branch. The foundation is there, with one test level of plain boxes; there is no game to play yet. The picture is a sketch.
+**Status:** designed, and being built on this branch. Levels 1 to 10 can be played from start to finish; next is a test with a child ([docs/playtest.md](docs/playtest.md)). The rest of the night is not live yet. The picture is a sketch.
 
 | Document | What it answers |
 | --- | --- |
@@ -15,6 +15,7 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 | [docs/onboarding.md](docs/onboarding.md) | How the first levels teach "together", what a miss shows, when Pip helps |
 | [docs/architecture.md](docs/architecture.md) | How the code is split, the budgets, and the contracts between the parts |
 | [docs/level-plan.md](docs/level-plan.md) | 200 levels: what each part brings and when a level is good enough |
+| [docs/playtest.md](docs/playtest.md) | How an adult tries the game with a child |
 | [docs/lessons.md](docs/lessons.md) | What the two earlier Pip games taught us, as requirements |
 | [docs/research/](docs/research/) | Sources, measurements and what is still unproven |
 | [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch |

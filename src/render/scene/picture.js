@@ -111,13 +111,14 @@ export function createPicture({ cast, drawing, help, ideas, report }) {
         const own = track ? { path: track.path, hues: track.hues } : null;
         drawing.set(i, traces.get(i) ?? (own && help.trace(level, i, own)));
       }
+      drawing.guide(guard('help', () => help.guide(level)) ?? null);
       cast.update(time, { calm });
       cast.set(next);
       shown = next;
     },
     /** A dress that was given again may try again. */
     mend: (/** @type {string} */ name) => broken.delete(`dress ${name}`),
-    pictured: () => ({ cast: shown, traces: drawing.shown() }),
+    pictured: () => ({ cast: shown, traces: drawing.shown(), guide: drawing.guided() }),
     /** @param {any} scene */
     dispose(scene) {
       clearProps(scene);

@@ -189,6 +189,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     halt();
     timeline.skip();
     help.show(null, time);
+    help.hush();
     missShow.clear();
     teaching.clear();
     picture.forget(scene);
@@ -270,6 +271,10 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     help(next) {
       help.show(next, time);
       stir();
+    },
+    ask(flies) {
+      help.ask(flies, time);
+      stir(1.6);
     },
     teach(lesson) {
       if (!lesson) {

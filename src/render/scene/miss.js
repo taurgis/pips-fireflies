@@ -129,6 +129,8 @@ export function createMissShow(board, ideas = IDEAS) {
       clear();
       const mine = shown;
       const flight = board.flight();
+      // A tap while it goes back skips the hold as well.
+      const alive = board.token();
       await board.glide(holdAt(miss, flight), MISS.back);
       if (mine !== shown) return;
 
@@ -153,11 +155,13 @@ export function createMissShow(board, ideas = IDEAS) {
         if (holding) for (const change of extra) change(cast, moment, held);
       });
       whiteIs(true);
-      await board.tween(MISS.hold, (k) => {
-        if (mine !== shown) return;
-        held = k;
-        whiteIs(board.calm || k >= 1 || Math.floor(k * MISS.hold * BLINK * 2) % 2 === 0);
-      });
+      if (alive()) {
+        await board.tween(MISS.hold, (k) => {
+          if (mine !== shown) return;
+          held = k;
+          whiteIs(board.calm || k >= 1 || Math.floor(k * MISS.hold * BLINK * 2) % 2 === 0);
+        });
+      }
       if (mine !== shown) return;
       holding = false;
       whiteIs(true);

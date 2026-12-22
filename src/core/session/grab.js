@@ -1,6 +1,7 @@
 /**
  * @file What a finger landed on. It may land well beside: the nearest of a light, the end of a line
- * and a line halfway counts, and a light or an end a little before a line that is as near.
+ * and a line halfway counts, and a light or an end a little before a line that is as near. A line
+ * that is given is not to be drawn again, so its light takes no finger.
  */
 
 import { dist } from '../path.js';
@@ -25,7 +26,7 @@ export function grabAt(level, paths, p, room) {
     if (!best || score < best.score) best = { fly, from, score };
   };
   level.flies.forEach((light, i) => {
-    if (!isDrawn(level, i)) return;
+    if (!isDrawn(level, i) || light.given) return;
     const home = dist(p, light.at);
     if (home < Math.max(1.15, room)) offer(i, 0, home - 0.25);
     const path = paths[i];

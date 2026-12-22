@@ -156,7 +156,10 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
 
   function askPip() {
     // Help changes lines, so not while they fly, are drawn or are still arriving.
-    if (!hud || card || flying || drawing || held) return;
+    if (!hud || card) return;
+    // While Pip shows something a tap on him goes on, like a tap anywhere.
+    if (callbacks.skip?.()) return;
+    if (flying || drawing || held) return;
     const before = said;
     coach.askPip();
     render();

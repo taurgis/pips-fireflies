@@ -119,7 +119,7 @@ Checked: every plan wins with the strict rules, and every demonstration fails as
 ```
 
 - Levels 3 and 4 start with a gap of about 3.7 steps between the straight lines. That is large enough to see, and any calm detour of 1.5 to 3.5 steps out of the way closes it in more than 8 of 10 tries.
-- Level 1: `given` belongs to Blue, whose line should not be redrawn. The game does not stop that yet; it does no harm.
+- Level 1: `given` belongs to Blue, whose line cannot be redrawn: a finger on that light takes nothing.
 - Level 3: after the demonstration Pip's two lines stay on the board as ordinary lines. Only `redo` is asked for, but the child may change either.
 - The roles follow this table and not rhythm A of level-plan.md.
 - Two levels changed when the checker saw them. Level 7 had the same card as level 15, so its lights, lanterns and rocks moved. Level 10 had two yellow lights, one of which the checker could leave out, so the fourth light is green.

@@ -168,6 +168,8 @@ export function createCoach(callbacks) {
       isNew = info.isNew;
       canHelp = info.canHelp;
       visit = fresh();
+      // A level that goes on where it was has had its help already.
+      visit.step = callbacks.helped?.() ?? 0;
       visit.demo = info.isNew && !info.resumed && Boolean(next.lesson?.demo);
       visit.paths = lines().slice();
       line = null;

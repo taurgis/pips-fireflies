@@ -23,6 +23,7 @@ export default {
     allDone: 'De hele nacht geeft licht!',
     tired: 'Pip is moe. Even rusten.',
     restBreak: 'Even rekken en wat water drinken!',
+    lastOne: 'Nog deze, dan rusten we.',
     color: { yellow: 'Geel', blue: 'Blauw', red: 'Rood', green: 'Groen' },
   },
   en: {
@@ -45,6 +46,7 @@ export default {
     allDone: 'The whole night is glowing!',
     tired: 'Pip is tired. Rest now.',
     restBreak: 'Stretch and drink some water!',
+    lastOne: 'This one, then we rest.',
     color: { yellow: 'Yellow', blue: 'Blue', red: 'Red', green: 'Green' },
   },
 };

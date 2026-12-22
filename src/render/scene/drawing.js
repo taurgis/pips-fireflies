@@ -18,8 +18,16 @@ const same = (/** @type {Trace|null} */ a, /** @type {Trace|null} */ b) => a ===
 export function createDrawing(lines) {
   /** @type {(Trace|null)[]} */
   const shown = Array(LIGHTS).fill(null);
+  /** @type {Trace|null} the pale line of help, in a place of its own */
+  let guide = null;
 
   return {
+    /** @param {Trace|null} trace */
+    guide(trace) {
+      if (same(guide, trace)) return;
+      guide = trace;
+      lines.guide(trace?.path ?? null, trace?.hues);
+    },
     /** @param {number} i @param {Trace|null} trace */
     set(i, trace) {
       const next = trace && trace.path.length > 1 ? trace : null;
@@ -29,5 +37,6 @@ export function createDrawing(lines) {
     },
     /** What is on the board now. */
     shown: () => shown,
+    guided: () => guide,
   };
 }

@@ -2,8 +2,9 @@
  * @file The lines of all lights in two meshes: the ribbons, and the soft light
  * around them. A ribbon is two strips over the same points, the dark edge and the
  * light inside it; `ribbon.js` works out the picture. On it lies the light's own
- * shape at every step of flying. A pale line is thin and dashed. One line more is
- * for the white piece that a late light still had to fly.
+ * shape at every step of flying. A pale line is thin and dashed. Two lines more
+ * are for the white piece that a late light still had to fly, and for the pale
+ * guide of help, which lies under every other so that a child can draw over it.
  *
  * The buffers are made once for the longest lines and only filled, and every
  * line has its own part of them: drawing one line rewrites only that one.
@@ -49,7 +50,8 @@ function changeAt(/** @type {number} */ s, /** @type {number} */ length) {
 
 /** @param {number} maxLights */
 export function createLines(maxLights) {
-  const slots = maxLights + 1;
+  const slots = maxLights + 2;
+  const [restSlot, guideSlot] = [maxLights, maxLights + 1];
   const make = (/** @type {number} */ size) => new BufferAttribute(new Float32Array(slots * VERTICES * size), size);
   const attributes = {
     position: make(3),
@@ -235,7 +237,9 @@ export function createLines(maxLights) {
       into[n + 5] = a + 2;
       return n + 6;
     };
-    held.forEach(({ rows, cuts, glows }, slot) => {
+    [guideSlot, ...held.keys()].forEach((slot, n) => {
+      if (n && slot === guideSlot) return;
+      const { rows, cuts, glows } = held[slot];
       const edge = slot * VERTICES;
       const light = edge + rows * 2;
       for (let r = -AHEAD; r < rows - 1; r++) {
@@ -295,7 +299,11 @@ export function createLines(maxLights) {
     },
     /** The piece a late light still had to fly, in white; null takes it away. @param {Path|null} path */
     rest(path) {
-      put(maxLights, path, [{ s: 0, color: WHITE }], { plain: true });
+      put(restSlot, path, [{ s: 0, color: WHITE }], { plain: true });
+    },
+    /** The pale line to draw over, under all the others; null takes it away. @param {Path|null} path @param {Hue[]} [hues] */
+    guide(path, hues = [{ s: 0, color: WHITE }]) {
+      put(guideSlot, path, hues, { pale: true });
     },
     /** How strongly light shows on the ground of the place (`Place.glow`). @param {number} value */
     setGround(value) {

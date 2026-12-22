@@ -29,7 +29,7 @@ const MODULES = {
   'audio/read-aloud.js': ['createReader'],
   'platform/store.js': ['loadStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress', 'storageWorks'],
   'platform/install.js': ['createInstall'],
-  'platform/play-limits.js': ['restAfterLevel'],
+  'platform/play-limits.js': ['addPlayTime', 'finishLevel', 'grantExtraTime'],
   'platform/crash-reports.js': ['crashReportsAvailable', 'setCrashReports', 'watchForCrashes'],
   'platform/back-navigation.js': ['createBackNavigation'],
   'platform/pwa.js': ['registerPwa'],

@@ -119,7 +119,7 @@ test('a new version waits for a quiet moment on the start screen, and takes noth
     assert.ok(await stillTheSamePage(page), 'no reload in plain sight');
 
     await page.click('[data-key="play"]');
-    await page.waitForSelector('[data-key="go"]');
+    await page.waitForSelector('[data-key="home"]');
     await hide(page, true);
     await page.waitForTimeout(SOON_MS);
     assert.ok(await stillTheSamePage(page), 'no reload over a level, also when hidden');
@@ -129,6 +129,7 @@ test('a new version waits for a quiet moment on the start screen, and takes noth
     await page.waitForSelector('[data-key="play"]');
     await page.waitForTimeout(SOON_MS);
     assert.ok(await stillTheSamePage(page), 'no reload back on the start screen while it is seen');
+    assert.ok(await page.isVisible('[data-key="update"]'), 'the start screen offers it');
 
     let loads = 0;
     page.on('load', () => { loads += 1; });

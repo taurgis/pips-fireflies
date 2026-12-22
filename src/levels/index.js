@@ -1,20 +1,9 @@
 /**
- * @file The live levels, in order and without a gap. A stand-in of one level
- * until the first ten are in (docs/plan.md, packages ON and D1).
+ * @file The live levels, in order and without a gap. Each part of ten goes in
+ * when what its levels need is there (docs/plan.md, packages V1 to V3).
  */
 
+import { LEVELS as PART_1 } from './part-01.js';
+
 /** @type {readonly import('../contracts.js').Level[]} */
-export const LEVELS = Object.freeze([
-  {
-    id: 1,
-    place: 'garden',
-    w: 8,
-    h: 10.4,
-    flies: [{ at: [-3, 2.8], color: 'yellow' }, { at: [3, 2.8], color: 'blue' }],
-    lamps: [{ at: [0, -1.4], needs: ['yellow', 'blue'] }],
-    rocks: [],
-    plan: [[[0, -1.4]], [[0, -1.4]]],
-    role: 'show',
-    dots: 1,
-  },
-]);
+export const LEVELS = Object.freeze(PART_1);

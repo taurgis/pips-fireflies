@@ -15,6 +15,8 @@ import { at, lengths } from '../../core/path.js';
 /** Units a second the hand goes along a pale line, and seconds it waits before it starts again. */
 const HAND_SPEED = 3;
 const HAND_REST = 0.8;
+/** Seconds a light calls after a tap on Go while it has no line. */
+const ASK = 1.6;
 
 export function createHelpShow() {
   /** @type {Help|null} */
@@ -23,6 +25,10 @@ export function createHelpShow() {
   /** True until the lines of the session are shown again: then its own lines are current. */
   let fresh = false;
   let len = null;
+  /** The lights that call, and until when. */
+  let asked = { flies: /** @type {number[]} */ ([]), since: 0, until: 0 };
+  /** @type {Trace|null} */
+  let guide = null;
 
   const trace = (/** @type {Level} */ level, /** @type {number} */ i, /** @type {Path} */ path, pale = false) => ({
     path, pale, hues: [{ s: 0, color: level.flies[i].color }],
@@ -35,6 +41,20 @@ export function createHelpShow() {
       since = time;
       fresh = Boolean(next);
       len = next?.step === 2 ? lengths(next.path) : null;
+      guide = null;
+    },
+    /** @param {number[]} flies @param {number} time seconds */
+    ask(flies, time) {
+      asked = { flies, since: time, until: time + ASK };
+    },
+    /**
+     * The pale line to draw over. It lies under the child's own, so it stays while that is drawn.
+     * @param {Level} level @returns {Trace|null}
+     */
+    guide(level) {
+      if (help?.step !== 2) return null;
+      guide ??= trace(level, help.fly, help.path, true);
+      return guide;
     },
     /** The session's lines are on the board again. */
     settle() {
@@ -46,12 +66,19 @@ export function createHelpShow() {
      * @returns {Trace}
      */
     trace(level, i, own) {
-      if (help?.step === 2 && help.fly === i && (fresh || own.path.length < 2)) return trace(level, i, help.path, true);
+      // The light's old line makes way for the pale one.
+      if (help?.step === 2 && help.fly === i && fresh) return trace(level, i, []);
       if (help?.step === 3 && fresh && help.paths[i]?.length > 1) return trace(level, i, help.paths[i]);
       return own;
     },
     /** @param {import('../figures/cast.js').CastState} cast @param {Moment} moment */
     dress(cast, { time, calm, drawing }) {
+      if (time < asked.until) {
+        for (const i of asked.flies) {
+          // Far past the gentle ring that a light without a line has anyway.
+          if (cast.flies[i]) cast.flies[i].ask = calm ? 3 : 1 + 2 * Math.abs(Math.sin((time - asked.since) * 6));
+        }
+      }
       if (help?.step === 1) {
         const lamp = cast.lamps[help.lamp];
         const call = calm ? 0.6 : 0.5 + 0.5 * Math.sin((time - since) * 5);
@@ -66,6 +93,10 @@ export function createHelpShow() {
         const [x, z] = at(help.path, len, s).p;
         cast.hand = { x, z, press: 1 };
       }
+    },
+    /** Forget the lights that call: a new level. */
+    hush() {
+      asked = { flies: [], since: 0, until: 0 };
     },
     /** The hand is on its way. */
     get moving() { return help?.step === 2; },

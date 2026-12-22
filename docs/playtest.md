@@ -1,0 +1,79 @@
+# Child test
+
+For one adult and one child of about 7. From section 8 of [onboarding.md](onboarding.md). Dutch first, [English below](#in-english).
+
+## In het Nederlands
+
+**Vooraf, zonder het kind**
+1. Open https://taurgis.github.io/pips-fireflies/ op een telefoon of tablet en wacht tot het startscherm er staat.
+2. Tik eerst op **Geluid aan?**. Tik je meteen op Spelen, dan blijft het geluid uit.
+3. Speel zelf even. Probeer daarna de vliegtuigstand: het spel hoort gewoon te werken.
+4. Zet het terug: instellingen, Ouderhoek, **Opnieuw beginnen**.
+
+**Tijdens het spelen: zeg niets.** Kijken telt meer dan vragen. Laat het kind zelf kiezen, ook als het een level overslaat.
+
+| Waar je op let | Het kwam over | Het kwam niet over |
+| --- | --- | --- |
+| Level 4 | Opgelost na hooguit twee keer mis, zonder de bleke lijn van Pip | De bleke lijn of jij was nodig |
+| Wat het kind na een misser in level 4 verandert | Het *andere* lichtje, of hetzelfde met een langere weg | Het late lichtje krijgt een nog langere weg, of dezelfde lijn komt terug |
+| Tijdens het tekenen | Kijkt naar de andere lichtjes, gaat langzamer of stopt | Kijkt alleen naar de eigen vinger |
+| Level 3, Pips vergissing | Lacht, wijst, of begint te herstellen | Vraagt "heb ik dat gedaan?" |
+| Level 6 | Gaat eerst naar de verre lantaarn, of zegt waarom het de eerste keer niet lukte | Maakt lange kronkels |
+
+**Daarna vragen**, in deze volgorde, en stop als het kind genoeg heeft.
+
+| Vraag | Een goed antwoord bevat |
+| --- | --- |
+| Wanneer gaat een lantaarn aan? | "Als ze er allebei zijn", in welke woorden ook |
+| (na een misser) Waarom ging deze niet aan? | Eén was te vroeg, of de andere was er nog niet |
+| Wat zou jij Geel nu laten doen? | Een langere weg, wachten, of eerst een andere lantaarn |
+| Leg het spel eens uit aan Pip. | Het woord samen, of een gebaar van twee dingen die elkaar raken |
+| Wat was stom of moeilijk? | Alles is goed |
+
+**Schrijf op** wat je zag, en ook of het na een tik op Spelen haperde.
+
+| Wat je zag | Wat er dan verandert |
+| --- | --- |
+| Level 4 lukt niet, maar het kind kan zeggen wat er misging | Het gebaar is het probleem: het gat in levels 3 en 4 kleiner maken |
+| Het kind kan niet zeggen wat er misging | Het plaatje is het probleem: de misser langer vasthouden, of het late lichtje zijn laatste stukje langzaam laten vliegen |
+| "Heb ik dat gedaan?" in level 3 | Pip tekent met zijn eigen poot in plaats van de hand |
+| Kronkelen vanaf level 6 | Een tweede level zoals 6 vóór de rest van level 7 |
+| Verveling in 1 en 2 | Die twee samenvoegen |
+
+## In English
+
+**Before, without the child**
+1. Open https://taurgis.github.io/pips-fireflies/ on a phone or tablet and wait for the start screen.
+2. Tap **Sound on?** first. If you tap Play straight away, the sound stays off.
+3. Play a little yourself. Then try flight mode: the game should simply work.
+4. Put it back: settings, Grown-ups corner, **Start over**.
+
+**While the child plays: say nothing.** Watching counts for more than asking. Let the child choose, also when a level gets skipped.
+
+| Watch | It landed | It did not |
+| --- | --- | --- |
+| Level 4 | Solved after at most two misses, without Pip's pale line | The pale line was needed, or you |
+| What the child changes after a miss in level 4 | The *other* light, or the same one with a longer way | The late light gets a longer way too, or the same line comes back |
+| While drawing | Looks at the other lights, slows down or stops | Looks only at its own finger |
+| Level 3, Pip's mistake | Laughs, points, or starts mending | Asks "did I do that?" |
+| Level 6 | Goes to the far lantern first, or says why the first try failed | Makes long squiggles |
+
+**Ask afterwards**, in this order, and stop when the child has had enough.
+
+| Question | A good answer holds |
+| --- | --- |
+| When does a lantern light up? | "When they are both there", in any words |
+| (after a miss) Why did this one not light up? | One was too early, or the other not there yet |
+| What would you make Yellow do now? | A longer way, wait, or another lantern first |
+| Explain the game to Pip. | The word together, or a gesture of two things that meet |
+| What was silly or hard? | Anything |
+
+**Write down** what you saw, and also whether it stuttered after a tap on Play.
+
+| What you saw | What then changes |
+| --- | --- |
+| Level 4 fails, but the child can say what went wrong | The gesture is the problem: make the gap in levels 3 and 4 smaller |
+| The child cannot say what went wrong | The picture is the problem: hold the miss longer, or let the late light fly its last piece slowly |
+| "Did I do that?" at level 3 | Pip draws with his own paw instead of the hand |
+| Squiggling from level 6 on | A second level like 6 before the rest of level 7 |
+| Bored in 1 and 2 | Join them |

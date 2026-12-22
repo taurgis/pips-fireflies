@@ -136,6 +136,14 @@ test('on an upright screen a card about resting takes room from the board too', 
   }
 });
 
+test('while the night is not complete, the last card does not say that all of it is lit', () => {
+  for (const earned of [null, { part: 1 }]) {
+    const at = solved({ earned, last: true, more: true });
+    assert.ok(!at.texts().includes('The whole night is glowing!'));
+    assert.ok(at.texts().includes('Night map'));
+  }
+});
+
 test('after the last part the second way is the map, and none on a used-up day', () => {
   const over = solved({ earned: { part: 20 }, last: true });
   assert.deepEqual(keys(over.card), ['enough', 'next']);

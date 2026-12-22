@@ -2,13 +2,13 @@
  * @file A tap on a button is answered with one soft sound, on every screen.
  *
  * Left out, so that no tap gives two: the buttons that have a sound of their own
- * (Step back, Wipe, the switches for sound), the ones that read aloud, and
+ * (Go, Step back, Wipe, the switches for sound), the ones that read aloud, and
  * the sum for grown-ups, which stays quiet as a whole. With the sound off
  * `audio/` plays nothing.
  */
 
 /** `data-key` of the buttons this file leaves alone. */
-const OWN_SOUND = new Set(['undo', 'clear', 'sound', 'unmute', 'read-aloud']);
+const OWN_SOUND = new Set(['go', 'undo', 'clear', 'sound', 'unmute', 'read-aloud']);
 
 /**
  * @param {Pick<Document, 'addEventListener'>} page

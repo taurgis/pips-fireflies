@@ -121,7 +121,8 @@ export function nextHelp(level, paths, step) {
     return { step, lamp: lit[0].k };
   }
   if (step === 2) {
-    const movable = level.flies.map((_, i) => i).filter((i) => isDrawn(level, i) && lines[i]);
+    // never a given line: the child could not draw over it
+    const movable = level.flies.map((_, i) => i).filter((i) => isDrawn(level, i) && !level.flies[i].given && lines[i]);
     const wrong = movable.filter((i) => drawn[i] && distance(visits[i], plan.visits[i]) > 0);
     // a line that takes the lanterns in another order, else the one that differs most
     const flyer = wrong.length

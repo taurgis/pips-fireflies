@@ -55,11 +55,3 @@ export function grantExtraTime(save, now = new Date()) {
   playToday.bonus = Math.max(playToday.bonus, over) + EXTRA_MINUTES;
   return playToday;
 }
-
-/**
- * What `main.js` asks after a level until it counts play time with
- * `app/play-time.js`: never a rest.
- *
- * @returns {null}
- */
-export const restAfterLevel = () => null;

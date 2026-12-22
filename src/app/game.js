@@ -1,32 +1,30 @@
 /**
  * @file The game screen: it connects the session (what happens), the board (the
- * picture), the play buttons and the sound. A first version that draws, flies and
- * goes on; package D1 finishes it.
+ * picture), the play buttons and the sound. What Pip shows by himself is here
+ * too: the hand, his own try, and the picture of a miss before its words
+ * (docs/onboarding.md). A broken animation or sound never ends a level.
  */
 
 import { length } from '../core/path.js';
 import { explain } from '../core/miss.js';
 import { createSession } from '../core/session.js';
-import { nextLevel, otherLevel } from '../shared/campaign.js';
+import { isDrawn } from '../core/session/grab.js';
+import { LEVELS_PER_PART, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
+import { goesByItself } from '../ui/play/coach-lines.js';
+import { guard, waited } from './guard.js';
+import { createPipShows } from './pip-shows.js';
 
 /** How far beside a light a finger may land, in CSS pixels (docs/architecture.md section 4). */
 const FINGER = 28;
+/** The night map's sound comes after the one of the solved level. */
+const MAP_SOUND_MS = 1600;
 
-/** A broken animation or sound must not end the level; crash reports still see it. */
-function report(error) {
-  window.setTimeout(() => {
-    throw error;
-  });
-}
-
-function guard(action) {
-  try {
-    action();
-  } catch (error) {
-    report(error);
-  }
+/** The room the buttons take, and what a card asks for on top of that. */
+function widest(insets, covers) {
+  const side = (name) => Math.max(insets[name], covers?.[name] ?? 0);
+  return { top: side('top'), right: side('right'), bottom: side('bottom'), left: side('left') };
 }
 
 /**
@@ -42,22 +40,41 @@ function guard(action) {
  * @param {() => import('../contracts.js').Rest} deps.restNow
  * @param {(granted: () => void) => void} deps.onMoreTime
  * @param {() => boolean} deps.leftHanded
+ * @param {(idea: string) => number} deps.known
+ * @param {(idea: string, level: number) => void} deps.onKnown
  * @param {() => void} deps.onHome
+ * @param {() => void} deps.onMap
  * @param {() => void} [deps.releaseFingers]
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
+ * @param {typeof readInsets} [deps.insets] likewise
  */
 export function createGame({
-  root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded, onHome,
-  releaseFingers = () => {}, createUi = createPlayUi,
+  root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
+  known, onKnown, onHome, onMap, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
 }) {
   /** @type {import('../contracts.js').Level|null} */
   let level = null;
   /** @type {import('../contracts.js').Session|null} */
   let session = null;
+  /** Levels that were left half way, so that they go on where they were. */
+  const left = new Map();
+  /** The child has done something on this level. */
+  let worked = false;
+  let done = false;
   /** @type {import('../contracts.js').Stroke|null} */
   let stroke = null;
+  /** The line under the finger as it was, and what the finger has heard. */
+  let before = null;
+  const spentTold = new Set();
   let flying = false;
+  /** @type {number|null} the light whose line help shows pale */
+  let pale = null;
+  let mapSound = 0;
+  /** Counts up at every change, so that what was on its way knows that it is over. */
   let run = 0;
+
+  const sound = (name, detail) => guard(() => audio.sfx(name, detail));
+  const pip = createPipShows({ board, ui: () => ui, sound });
 
   const ui = createUi(root, {
     onGo: go,
@@ -65,17 +82,26 @@ export function createGame({
     onClear: () => edit(() => session.clear(), 'button'),
     onHelp() {
       const help = session.help();
-      board.help(help);
-      return help.step;
+      worked = true;
+      // A line of help takes the marks of the miss away.
+      if (help.step > 1) guard(() => board.miss(null));
+      pale = help.step === 2 ? help.fly : null;
+      guard(() => board.help(help));
+      refresh();
+      return help;
     },
+    skip: () => pip.skip(),
+    helped: () => session?.helped ?? 0,
+    paths: () => session?.paths ?? [],
+    onNudge: (fly) => guard(() => board.teach({ idea: level.lesson?.idea ?? 'order', hand: fly })),
     onNext: () => start(nextLevel(solved(), levels.length)),
     onOther: () => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length)),
     onAgain: () => start(level.id),
     onHome: () => onHome(),
-    onMap: () => onHome(),
+    onMap: () => onMap(),
     onMoreTime,
-    known: () => 0,
-    onKnown() {},
+    known,
+    onKnown,
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     readingSilenced: () => reader.silenced(),
@@ -83,12 +109,12 @@ export function createGame({
     locate: (what) => board.screenOf(what),
     onPipSay(text, mood) {
       guard(() => audio.pipSay(text, mood));
-      board.pipMood(mood);
+      guard(() => board.pipMood(mood));
     },
   });
 
   function refresh() {
-    board.lines(session.flight());
+    guard(() => board.lines(session.flight()));
     ui.sync({
       drawn: session.paths.filter(Boolean).length,
       total: level.flies.length,
@@ -97,96 +123,161 @@ export function createGame({
     });
   }
 
-  /** Forget the flight that is on its way and the finger that is drawing. */
-  function cancel() {
+  /**
+   * Forget what is on its way: the flight, the picture and the finger.
+   * @param {{ keepPale?: boolean }} [options] the pale line stays under a finger that draws over it
+   */
+  function cancel({ keepPale = false } = {}) {
     run += 1;
     flying = false;
+    pip.reset();
+    globalThis.clearTimeout(mapSound);
     releaseFingers();
     stroke?.cancel();
     stroke = null;
     ui.drawing(null);
     ui.flying(false);
-    board.skip();
-    board.miss(null);
-    board.help(null);
+    guard(() => board.skip());
+    guard(() => board.teach(null));
+    guard(() => board.miss(null));
+    if (!keepPale || pale === null) {
+      pale = null;
+      guard(() => board.help(null));
+    }
     reader.stop();
   }
 
-  /** @param {() => boolean} change @param {import('../contracts.js').SoundName} sound */
-  function edit(change, sound) {
-    if (!session) return;
+  /** @param {() => boolean} change @param {import('../contracts.js').SoundName} name */
+  function edit(change, name) {
+    if (!session || done) return;
+    // Over Pip's try a button only skips it.
+    if (pip.demoing) {
+      pip.skip();
+      return;
+    }
     cancel();
-    if (change()) guard(() => audio.sfx(sound));
+    if (change()) {
+      worked = true;
+      sound(name);
+    }
     refresh();
+  }
+
+  /** Keep the level that is being left, when there is something to go on with. */
+  function keep() {
+    if (!session || !level) return;
+    if (worked && !done) left.set(level.id, session);
+    else left.delete(level.id);
+  }
+
+  function fit() {
+    guard(() => board.setInsets(widest(insets(), ui.covers())));
+    ui.pipAt(board.screenOf('pip'));
   }
 
   function start(levelId) {
     cancel();
+    keep();
     level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
-    session = createSession(level);
-    board.setInsets(readInsets());
+    const kept = left.get(level.id);
+    session = kept ?? createSession(level);
+    worked = Boolean(kept);
+    done = false;
+    const isNew = !solved().includes(level.id);
+    board.setInsets(insets());
     board.load(level, session.flight(), placeFor(level.place));
     guard(() => audio.scene(level.place));
-    ui.start(level, false, !solved().includes(level.id));
+    ui.start(level, Boolean(kept), isNew);
     ui.pipAt(board.screenOf('pip'));
     refresh();
+    enter(isNew && !kept ? level.lesson : undefined);
   }
 
-  async function go() {
-    if (!session || flying || !session.ready) return;
-    cancel();
-    const flight = session.launch();
+  /** The figures arrive; then, on a level that is new, Pip shows what there is to show. */
+  async function enter(lesson) {
+    const mine = run;
+    ui.hold(true);
+    await waited(() => board.arrive());
+    ui.hold(false);
+    if (mine !== run || !lesson) return;
+    if (lesson.demo) await pip.try(level, session, { alive: () => mine === run, fly: launch, redraw: refresh });
+    else if (lesson.hand !== undefined) await waited(() => board.teach(lesson));
+  }
+
+  /** The lights leave, with what they say on the way. */
+  async function launch(flight) {
     const mine = run;
     flying = true;
     ui.flying(true);
-    try {
-      await board.fly(flight, (cue, detail) => guard(() => audio.sfx(cue, detail)));
-    } catch (error) {
-      report(error);
-    }
+    await waited(() => board.fly(flight, sound));
     if (mine !== run) return;
     flying = false;
     ui.flying(false);
-    if (flight.ok) {
-      finish();
+  }
+
+  async function go() {
+    if (!session || flying || done || pip.skip()) return;
+    if (!session.ready) {
+      const open = level.flies.flatMap((_, i) => (isDrawn(level, i) && !session.paths[i] ? [i] : []));
+      guard(() => board.ask?.(open));
       return;
     }
-    // The picture first, the words after it.
-    const miss = explain(level, flight);
-    try {
-      await board.miss(miss);
-    } catch (error) {
-      report(error);
-    }
-    if (mine === run) ui.missed(miss, session.attempts);
+    cancel();
+    worked = true;
+    sound('button');
+    const flight = session.launch();
+    const mine = run;
+    await launch(flight);
+    if (mine !== run) return;
+    if (flight.ok) finish();
+    else await pip.miss(explain(level, flight), session.attempts, () => mine === run);
   }
 
   function finish() {
-    const before = solved().length;
+    done = true;
+    left.delete(level.id);
+    const count = solved().length;
     const { isNew, earned } = onSolved(level.id, []);
-    guard(() => {
-      audio.sfx('solved');
-      board.party();
-    });
+    sound('solved');
+    guard(() => board.party());
     ui.solved({
       isNew,
       earned,
       rest: restNow(),
-      last: before >= levels.length - 1 && solved().length >= levels.length,
+      last: count >= levels.length - 1 && solved().length >= levels.length,
       other: otherLevel(solved(), levels.length),
+      more: levels.length < LEVELS_PER_PART * PARTS.length,
     });
+    fit();
+    if (!earned) return;
+    if ('feat' in earned) {
+      sound('jar');
+      return;
+    }
+    // A finished part ends calmly.
+    waited(() => board.goodNight());
+    mapSound = globalThis.setTimeout(() => sound('map'), MAP_SOUND_MS);
   }
 
   return {
     start,
     /** A finger on the board: true when it took a light or a line. */
     down(x, y) {
-      if (!session || flying || session.solved) return false;
+      if (!session || done) return false;
+      if (pip.demoing) {
+        pip.skip();
+        return false;
+      }
+      if (flying) return false;
+      // The finger may draw at once: the words of the miss come now.
+      pip.skip();
       const grab = session.grab(board.toGround(x, y), board.unitsFor(FINGER));
       if (!grab) return false;
-      cancel();
+      cancel({ keepPale: true });
+      before = session.paths[grab.fly];
       stroke = session.begin(grab);
-      guard(() => audio.sfx('pick', { color: level.flies[grab.fly].color }));
+      spentTold.delete(grab.fly);
+      sound('pick', { color: level.flies[grab.fly].color });
       return true;
     },
     /** @param {import('../contracts.js').ScreenPoint[]} points every point since the last frame */
@@ -195,16 +286,34 @@ export function createGame({
       let drawn = null;
       for (const { x, y } of points) drawn = stroke.to(board.toGround(x, y));
       if (!drawn) return;
-      board.lines(session.flight(), { fly: stroke.fly, s: length(drawn.path) });
+      if (drawn.empty && !spentTold.has(stroke.fly)) {
+        spentTold.add(stroke.fly);
+        sound('empty');
+      }
+      guard(() => board.lines(session.flight(), { fly: stroke.fly, s: length(drawn.path) }));
       ui.drawing({ fly: stroke.fly, color: level.flies[stroke.fly].color, spent: drawn.spent, empty: drawn.empty });
     },
     up() {
       if (!stroke) return;
+      const { fly } = stroke;
+      const complete = level.flies.every((_, i) => !isDrawn(level, i) || (i !== fly && session.paths[i]));
+      const wasReady = before ? session.ready : complete;
       stroke.end();
       stroke = null;
       ui.drawing(null);
-      board.goHome();
+      const line = session.paths[fly];
+      const changed = line !== before;
+      worked ||= changed;
+      // Drawn over: the pale line has done its work.
+      if (pale === fly && line && changed) {
+        pale = null;
+        guard(() => board.help(null));
+      }
+      guard(() => board.goHome());
       refresh();
+      if (!changed) return;
+      if (goesByItself(level, session.paths)) go();
+      else if (!wasReady && session.ready) sound('ready');
     },
     cancelStroke() {
       if (!stroke) return;
@@ -215,19 +324,33 @@ export function createGame({
     },
     close() {
       cancel();
+      keep();
       session = null;
       level = null;
       ui.close();
     },
+    /** Progress was reset or restored: no level goes on where it was. */
+    forget() {
+      left.clear();
+      worked = false;
+    },
+    /** Where the lights that a finger can draw are on the screen, for the number keys. */
+    stops() {
+      if (!session || done) return [];
+      return level.flies.flatMap((fly, i) => (isDrawn(level, i) && !fly.given ? [board.screenOf({ fly: i })] : []));
+    },
+    /** Today's time is used up while a level is open: it is finished all the same. */
+    timeUp() {
+      if (session && !done) ui.pipSaysAfter('play.lastOne', 'tired');
+    },
     update: (dt) => ui.update(dt),
     /** A level is open and not yet solved: the time that counts as play. */
-    get running() { return Boolean(session) && !session.solved; },
-    /** The lights are on their way. */
-    get busy() { return flying; },
+    get running() { return Boolean(session) && !done; },
+    /** The lights are on their way, or Pip shows something. */
+    get busy() { return flying || pip.busy; },
+    get levelId() { return level?.id ?? null; },
     relayout() {
-      if (!level) return;
-      board.setInsets(readInsets());
-      ui.pipAt(board.screenOf('pip'));
+      if (level) fit();
     },
   };
 }

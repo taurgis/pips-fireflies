@@ -108,13 +108,14 @@ test('given lines are there from the start, and wipe brings them back', () => {
   assert.deepEqual(session.paths, [given, null]);
   assert.equal(session.canUndo, false);
   assert.equal(session.clear(), false);
-  drag(session, [-3, 3], [-3, -3]);
+  // Nobody draws it again: a finger on that light or on its line takes nothing.
+  assert.equal(session.grab([-3, 3], 0.5), null);
+  assert.equal(session.grab([0, -1.4], 0.5), null);
   drag(session, [3, 3], [0, -1.4]);
   assert.equal(session.clear(), true);
   assert.deepEqual(session.paths, [given, null]);
   assert.equal(session.undo(), true);
   assert.ok(session.paths[1]);
-  assert.notDeepEqual(session.paths[0], given);
 });
 
 test('the old firefly and the reflection are not drawn, and ready does not wait for them', () => {

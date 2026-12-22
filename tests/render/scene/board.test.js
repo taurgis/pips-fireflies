@@ -126,19 +126,23 @@ test('help: a lantern calls, then a pale line with a hand, then all lines', () =
   const pale = line(0, [-3, 0], [0, -2]);
   board.help({ step: 2, fly: 0, path: pale });
   play(board, 1.2);
-  assert.ok(board.pictured().traces[0].pale);
+  assert.ok(board.pictured().guide.pale);
+  assert.equal(board.pictured().traces[0], null, 'the old line makes way at once');
   assert.ok(figures(board).hand);
   assert.ok(board.lively, 'the hand moves');
   // The session took the old line away: the pale one stays.
   board.lines(flightOf(null, null));
   play(board, 0.1);
-  assert.ok(board.pictured().traces[0].pale);
-  // The child draws over it.
+  assert.ok(board.pictured().guide.pale);
+  // The child draws over it: the pale line stays under the child's own.
   board.lines(flightOf(line(0, [-3, 1]), null), { fly: 0, s: 3 });
   play(board, 0.1);
   assert.ok(!board.pictured().traces[0].pale);
+  assert.ok(board.pictured().guide.pale);
   assert.equal(figures(board).hand, null);
   board.help(null);
+  play(board, 0.1);
+  assert.equal(board.pictured().guide, null);
   board.help({ step: 3, paths: [pale, line(1, [0, -2])] });
   play(board, 0.1);
   assert.deepEqual(board.pictured().traces.slice(0, 2).map((trace) => trace.path.length > 1 && !trace.pale), [true, true]);

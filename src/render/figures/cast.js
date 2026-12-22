@@ -18,7 +18,7 @@ import { createHedgehogs } from './hedgehog.js';
 import { createLanterns, LANTERN_HEIGHT } from './lantern.js';
 import { lightHex, mixOf } from './shared.js';
 
-/** @typedef {import('./firefly.js').FlyItem & { ask?: number }} CastFly  `ask`: 0..1, a ring under it */
+/** @typedef {import('./firefly.js').FlyItem & { ask?: number }} CastFly  `ask`: 0..1, a ring under it; up to 3 for one that calls loudly */
 /**
  * @typedef {{
  *   flies?: CastFly[],
@@ -137,7 +137,7 @@ export function createCast({ preset = 'balanced' } = {}) {
         glow.pool({ x: tail.x, z: tail.z, radius: 0.85, color: lightHex(color), alpha: 0.5 * light });
         glow.halo({ ...tail, radius: 0.55, color: lightHex(color), alpha: 0.45 * light });
       }
-      if (fly.ask) marks.circle({ x: fly.x, z: fly.z, radius: 0.66 + 0.1 * fly.ask, color, alpha: 0.5 + 0.5 * fly.ask });
+      if (fly.ask) marks.circle({ x: fly.x, z: fly.z, radius: 0.66 + 0.1 * fly.ask, color, alpha: Math.min(1, 0.5 + 0.5 * fly.ask) });
       signs.light(tail, color);
     }
     if (circle) marks.circle({ x: circle.x, z: circle.z });
