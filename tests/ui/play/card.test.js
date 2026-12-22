@@ -155,3 +155,34 @@ test('after the last part the second way is the map, and none on a used-up day',
   tired.called('moreTime')[0][0]();
   assert.deepEqual(keys(tired.card), ['enough', 'next']);
 });
+
+test('a light jar takes the place of the heading and the line, and is read aloud', () => {
+  const at = solved({ earned: { feat: 'first' } }, { read: true });
+  assert.ok(at.card.className.includes('play-card--jar'));
+  assert.ok(at.texts().includes('A light jar!'));
+  assert.ok(at.texts().includes('Right the first time!'));
+  assert.ok([...at.card.walk()].some((node) => node.getAttribute('class') === 'play-jar'), 'the jar is drawn');
+  assert.deepEqual(keys(at.card), ['read-aloud', 'again', 'next']);
+  assert.deepEqual(at.called('say'), [['Right the first time!', 'cheer']]);
+});
+
+test('a jar is told on a used-up day too', () => {
+  const at = solved({ earned: { feat: 'again' }, rest: 'limit' });
+  assert.ok(at.texts().includes('You kept trying. You did it!'));
+  assert.deepEqual(keys(at.card), ['home', 'more-time']);
+});
+
+test('an ordinary card holds no jar and no picture of one', () => {
+  const at = solved();
+  assert.ok(![...at.card.walk()].some((node) => node.getAttribute('class') === 'play-jar'));
+});
+
+test('the end of a part lights its lantern, once', () => {
+  const lit = (node) => [...node.walk()].filter((child) => child.getAttribute('class') === 'play-lit').length;
+  const at = solved({ earned: { part: 1 }, rest: 'limit' });
+  assert.equal(lit(at.card), 1);
+  at.card.children.at(-1).click();
+  at.called('moreTime')[0][0]();
+  assert.equal(lit(at.card), 1);
+  assert.equal(lit(solved().card), 0);
+});

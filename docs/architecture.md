@@ -34,6 +34,7 @@ flowchart LR
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/{play-time,pace,settings}.js` | As in Wind-Ups |
+| `shared/jar-colours.js` | The firefly of each light jar, for the shelf and the card |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
 | `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → an instanced set with per-item values, no board logic. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them; `guide` lays one pale line beneath them, for help. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
@@ -44,6 +45,7 @@ flowchart LR
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
 | `platform/` | `store.js`, `install.js`, `play-limits.js`, `crash-reports.js`, `back-navigation.js`, `pwa.js`, as in Wind-Ups |
+| `app/visit.js` | `createRewardVisit(level, replay)`: the visit of `core/feats.js` as the game keeps it. It stays with the lines of a level left half way; on a replay nothing is "the first time" |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }` |
 | `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
 
@@ -105,7 +107,7 @@ Which package owns which file is in [plan.md](plan.md), one line per package. Te
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, pip-shows, guard, state, menus, loop, warm-up
+src/app/                game, visit, pip-shows, guard, state, menus, loop, warm-up
 src/core/               rules, session, solver, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs

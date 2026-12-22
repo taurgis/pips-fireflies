@@ -132,8 +132,8 @@ Every line has a dark edge, so that it reads on snow as well as in the cave (sec
 Pip guides and cheers. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains a miss. Everything he says is also shown.
 
 - **Ordinary level.** The lanterns burn, Pip jumps, a low card with one large Next and a small Again. No prize, no counter.
-- **The night map.** When all ten levels of a part are solved, that part of the map lights up and stays lit. The part ends calmly: Pip waves, the lights settle on the lanterns, and two buttons of the same size and colour offer "Done for now" and "On through the night".
-- **Light jars.** About eight clever moments give a jar with a special firefly, the first time only. Examples: a thinking level right at the first flight without help; going on after three misses and solving it. The jar says what the child did.
+- **The night map.** When all ten levels of a part are solved, that part of the map lights up and stays lit. The part ends calmly: Pip waves, the lights settle on the lanterns, and two buttons of the same size and colour offer "Done for now" and "On through the night". On that card the part's lantern goes on, as it then stands on the map.
+- **Light jars.** About eight clever moments give a jar with a special firefly, the first time only. Examples: a thinking level right at the first flight without help; going on after three misses and solving it. The jar says what the child did, on the card after the level (in place of its heading) and on the shelf. A level that was solved before never counts as right the first time.
 - At most one of these after a level. Nothing shows what is still missing: no empty places, no outlines, no counts. Praise says what the child did, never what the child is.
 
 About 28 lasting rewards over 200 levels. Why so few: [research in Wind-Ups](https://github.com/taurgis/pips-wind-ups/blob/develop/docs/research/kids-fun.md), section 11.
