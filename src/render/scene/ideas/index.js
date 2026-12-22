@@ -6,7 +6,9 @@
 
 import { flower } from './flower.js';
 import { hedgehog } from './hedgehog.js';
+import { mirror } from './mirror.js';
 import { sleepyhead } from './sleepyhead.js';
+import { three } from './three.js';
 import { twins } from './twins.js';
 
 /**
@@ -32,4 +34,6 @@ export const IDEAS = [
   flower,
   twins,
   sleepyhead,
+  mirror,
+  three,
 ];

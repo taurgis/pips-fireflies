@@ -6,6 +6,7 @@
  * light to mend pulses until a finger comes down (`show(null)` or a new line).
  */
 
+import { ownLines } from '../../core/flight.js';
 import { at, lengths, lineThrough } from '../../core/path.js';
 
 /** @typedef {import('../../contracts.js').Lesson} Lesson */
@@ -79,9 +80,17 @@ export function createTeach(board) {
     const alive = board.token();
     const level = board.level();
     const lines = lesson.lines.map((points, i) => (points.length ? lineThrough(level, level.flies[i].at, points) : null));
-    const trace = (/** @type {number} */ i, /** @type {Path} */ path) => {
+    const show = (/** @type {number} */ i, /** @type {Path} */ path) => {
       drawn.add(i);
       board.trace(i, { path, hues: [{ s: 0, color: level.flies[i].color }] });
+    };
+    /** Pip's line of light `i`, and at the same time the line of a light that mirrors it. */
+    const trace = (/** @type {number} */ i, /** @type {Path} */ path) => {
+      show(i, path);
+      const theirs = ownLines(level, level.flies.map((_, j) => (j === i ? path : null)));
+      level.flies.forEach((light, j) => {
+        if (light.mirrors === i) show(j, /** @type {Path} */ (theirs[j]));
+      });
     };
     /** @type {Point|null} */
     let tip = null;
