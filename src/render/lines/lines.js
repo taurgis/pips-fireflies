@@ -14,30 +14,24 @@ import {
   MeshBasicMaterial,
 } from 'three';
 import { MAX_POINTS, STEP } from '../../core/path.js';
-import { INK } from '../../shared/colors.js';
 import { lightHex } from '../figures/shared.js';
+import { LINE } from './style.js';
 
 /** @typedef {import('../../contracts.js').Path} Path */
 /** @typedef {{ s: number, color: string }} Hue  from `s` units along the line on */
 
-const EDGE_WIDTH = 0.36;
-const CORE_WIDTH = 0.23;
-const DOT = 0.062;
 const BASE = 0.03;
 const LAYER = 0.005;
-/** Segments of a rounded end. */
-const ROUND = 6;
-const DASH = Object.freeze({ on: 0.3, off: 0.22 });
 const DOTS_EACH = Math.ceil((MAX_POINTS * STEP) / 1) + 2;
 
-const ink = new Color(INK);
+const ink = new Color(LINE.edge.color);
 const white = new Color('#ffffff');
 
 /** @param {number} maxLights */
 export function createLines(maxLights) {
   const slots = maxLights + 1;
   // Two strips a line, two vertices a point, and two rounded ends for every dash.
-  const vertices = slots * (MAX_POINTS * 4 + 4 * (ROUND + 2) + 600);
+  const vertices = slots * (MAX_POINTS * 4 + 4 * (LINE.endSegments + 2) + 600);
   const position = new BufferAttribute(new Float32Array(vertices * 3), 3);
   const color = new BufferAttribute(new Float32Array(vertices * 3), 3);
   const index = new BufferAttribute(new Uint16Array(vertices * 3), 1);
@@ -51,7 +45,8 @@ export function createLines(maxLights) {
   strips.name = 'lines';
 
   const dots = new InstancedMesh(
-    new CircleGeometry(DOT, 10).rotateX(-Math.PI / 2), new MeshBasicMaterial({ toneMapped: false }),
+    new CircleGeometry(LINE.dot.radius, 10).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ color: LINE.dot.color, toneMapped: false }),
     maxLights * DOTS_EACH,
   );
   dots.name = 'line dots';
@@ -88,8 +83,8 @@ export function createLines(maxLights) {
     const middle = vertex(x, y, z, tint);
     const start = Math.atan2(dz, dx) - Math.PI / 2;
     let before = -1;
-    for (let i = 0; i <= ROUND; i++) {
-      const angle = start + (i / ROUND) * Math.PI;
+    for (let i = 0; i <= LINE.endSegments; i++) {
+      const angle = start + (i / LINE.endSegments) * Math.PI;
       const next = vertex(x + Math.cos(angle) * half, y, z + Math.sin(angle) * half, tint);
       if (before >= 0) triangle(middle, next, before);
       before = next;
@@ -139,12 +134,12 @@ export function createLines(maxLights) {
     let tint = tints.get(key);
     if (!tint) {
       tint = new Color(lightHex(name));
-      if (pale) tint.lerp(white, 0.2);
+      if (pale) tint.lerp(white, LINE.pale.toWhite);
       tints.set(key, tint);
     }
     return tint;
   }
-  const paleInk = ink.clone().lerp(white, 0.12);
+  const paleInk = ink.clone().lerp(white, LINE.pale.edgeToWhite);
 
   function line(slot, { path, hues, pale }) {
     const last = Math.min(path.length, MAX_POINTS) - 1;
@@ -156,18 +151,18 @@ export function createLines(maxLights) {
       return tintOf(name, pale);
     };
     if (!pale) {
-      strip(path, 0, last, y, EDGE_WIDTH / 2, () => ink);
-      strip(path, 0, last, y + 0.001, CORE_WIDTH / 2, hueAt);
+      strip(path, 0, last, y, LINE.edge.width / 2, () => ink);
+      strip(path, 0, last, y + 0.001, LINE.core.width / 2, hueAt);
       return;
     }
-    const period = DASH.on + DASH.off;
+    const period = LINE.pale.on + LINE.pale.off;
     for (let from = 0; from < last;) {
       let to = from;
       const begin = along[from];
-      while (to < last && along[to + 1] - begin <= DASH.on + 0.01) to++;
+      while (to < last && along[to + 1] - begin <= LINE.pale.on + 0.01) to++;
       if (to === from) to++;
-      strip(path, from, to, y, CORE_WIDTH / 2, () => paleInk);
-      strip(path, from, to, y + 0.001, CORE_WIDTH / 3.2, hueAt);
+      strip(path, from, to, y, LINE.core.width / 2, () => paleInk);
+      strip(path, from, to, y + 0.001, LINE.core.width / 3.2, hueAt);
       let next = to + 1;
       while (next < last && along[next] - begin < period) next++;
       from = next;
@@ -206,8 +201,8 @@ export function createLines(maxLights) {
     if (rest) {
       const last = Math.min(rest.length, MAX_POINTS) - 1;
       const y = BASE + maxLights * LAYER;
-      strip(rest, 0, last, y, CORE_WIDTH * 0.55, () => ink);
-      strip(rest, 0, last, y + 0.001, CORE_WIDTH * 0.34, () => white);
+      strip(rest, 0, last, y, LINE.core.width * 0.55, () => ink);
+      strip(rest, 0, last, y + 0.001, LINE.core.width * 0.34, () => white);
     }
     for (const [attribute, used] of [[position, nv * 3], [color, nv * 3], [index, ni]]) {
       attribute.clearUpdateRanges();
