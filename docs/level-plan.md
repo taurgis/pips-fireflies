@@ -2,7 +2,7 @@
 
 Written on 2026-12-22. Why it looks like this: [research/levels.md](research/levels.md). The rules of every idea: [design.md](design.md) sections 3 and 4. The packages that make the levels: [plan.md](plan.md).
 
-There is a draft for every place: [`reference/level-drafts.json`](reference/level-drafts.json), in the form of `Level` in `src/contracts.js`, with plans that pass the strict check. The extra field `draft` holds the ideas, the tries of a simulated child, and what is wrong with it. **A program chose the drafts. Nobody has looked at them.** Levels 21 to 100 are built and do not use their drafts ([progress/L2.md](progress/L2.md), [progress/L3.md](progress/L3.md)).
+There is a draft for every place: [`reference/level-drafts.json`](reference/level-drafts.json), in the form of `Level` in `src/contracts.js`, with plans that pass the strict check. The extra field `draft` holds the ideas, the tries of a simulated child, and what is wrong with it. **A program chose the drafts. Nobody has looked at them.** Levels 21 to 100 and 151 to 200 are built and do not use their drafts ([progress/L2.md](progress/L2.md), [progress/L3.md](progress/L3.md), [progress/L5.md](progress/L5.md)).
 
 ## 1. Twenty parts of ten levels
 
