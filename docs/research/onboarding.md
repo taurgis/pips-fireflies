@@ -76,6 +76,8 @@ A playable version of the ten levels and of three later ideas was built on the r
 
 Nobody got stuck for good. Levels 1, 2, 5, 7 and 10 work the first time for all three.
 
+Changed when the levels were built, on 2026-12-22: level 7 moved (its card was the same as level 15's) and the fourth light of level 10 is green. The numbers above are from the earlier two. `tests/levels/onboarding.test.js` checks again, on the levels as built, that 5, 7 and 10 work when each light takes its nearest lantern first, and that 6, 8 and 9 forgive a finger that is 0.6 off.
+
 **A quick child** who does it right at once was through levels 1 to 4 in 47 seconds, at normal speed on a slow test computer, with Pip's try cut short by a tap.
 
 ## 7. Dropped

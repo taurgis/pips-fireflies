@@ -97,9 +97,9 @@ Checked: every plan wins with the strict rules, and every demonstration fails as
   plan: [[[2.5, 0.1], [-2.3, 3.1]], [[-2.3, 3.1]], [[2.5, 0.1]]],
   lesson: { idea: 'order' } },
 { id: 7, role: 'breather', dots: 1, place: 'garden', warm: 3,
-  flies: [{ at: [-2.9, 3.9], color: 'yellow' }, { at: [-0.4, 4.3], color: 'blue' }],
-  lamps: [{ at: [-1.7, 0.9], needs: ['yellow', 'blue'] }, { at: [1.7, -0.6], needs: ['yellow', 'blue'] }, { at: [-1.1, -3.5], needs: ['yellow', 'blue'] }], rocks: [[2.4, 3.2, 0.7]],
-  plan: [[[-1.7, 0.9], [1.7, -0.6], [-1.1, -3.5]], [[-1.7, 0.9], [1.7, -0.6], [-1.1, -3.5]]],
+  flies: [{ at: [-2.1, 3.8], color: 'yellow' }, { at: [0.2, 4], color: 'blue' }],
+  lamps: [{ at: [-1.1, 0.3], needs: ['yellow', 'blue'] }, { at: [1.3, -0.7], needs: ['yellow', 'blue'] }, { at: [-0.4, -3.3], needs: ['yellow', 'blue'] }], rocks: [[2.4, 3.2, 0.7], [-2.8, -1.8, 0.7]],
+  plan: [[[-1.1, 0.3], [1.3, -0.7], [-0.4, -3.3]], [[-1.1, 0.3], [1.3, -0.7], [-0.4, -3.3]]],
   lesson: { idea: 'on' } },
 { id: 8, role: 'use', dots: 2, place: 'garden',
   flies: [{ at: [2, 0.6], color: 'yellow' }, { at: [-2.6, 4.2], color: 'blue' }, { at: [-0.1, 1.4], color: 'red' }],
@@ -112,16 +112,17 @@ Checked: every plan wins with the strict rules, and every demonstration fails as
   plan: [[[-1.3, 0.7], [0.2, 3.8]], [[0.4, -1.5], [-1.3, 0.7]], [[0.4, -1.5], [0.2, 3.8]]],
   lesson: { idea: 'order' } },
 { id: 10, role: 'feast', dots: 1, place: 'garden',
-  flies: [{ at: [-3, -4], color: 'yellow' }, { at: [0.3, -4.4], color: 'blue' }, { at: [-0.4, 4.3], color: 'red' }, { at: [3, 3.8], color: 'yellow' }],
-  lamps: [{ at: [-1.6, -0.9], needs: ['yellow', 'blue'] }, { at: [1.6, 0.7], needs: ['yellow', 'red'] }], rocks: [],
+  flies: [{ at: [-3, -4], color: 'yellow' }, { at: [0.3, -4.4], color: 'blue' }, { at: [-0.4, 4.3], color: 'red' }, { at: [3, 3.8], color: 'green' }],
+  lamps: [{ at: [-1.6, -0.9], needs: ['yellow', 'blue'] }, { at: [1.6, 0.7], needs: ['red', 'green'] }], rocks: [],
   plan: [[[-1.6, -0.9]], [[-1.6, -0.9]], [[1.6, 0.7]], [[1.6, 0.7]]],
   lesson: { idea: 'party' } },
 ```
 
 - Levels 3 and 4 start with a gap of about 3.7 steps between the straight lines. That is large enough to see, and any calm detour of 1.5 to 3.5 steps out of the way closes it in more than 8 of 10 tries.
-- Level 1: `given` belongs to Blue, who cannot be redrawn here.
+- Level 1: `given` belongs to Blue, whose line should not be redrawn. The game does not stop that yet; it does no harm.
 - Level 3: after the demonstration Pip's two lines stay on the board as ordinary lines. Only `redo` is asked for, but the child may change either.
 - The roles follow this table and not rhythm A of level-plan.md.
+- Two levels changed when the checker saw them. Level 7 had the same card as level 15, so its lights, lanterns and rocks moved. Level 10 had two yellow lights, one of which the checker could leave out, so the fourth light is green.
 
 ## 3. Pip's demonstration (level 3, and later each new piece)
 
@@ -239,6 +240,8 @@ Example levels:
 ```
 
 ## 7. Tests that belong to it
+
+They are in `tests/levels/onboarding.test.js`, `tests/render/scene/miss.test.js` and `tests/ui/play/coach*.test.js`.
 
 | Lesson | Test |
 | --- | --- |
