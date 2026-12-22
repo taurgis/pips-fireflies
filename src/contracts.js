@@ -241,8 +241,8 @@
  * }} PlayCallbacks */
 
 /** `sync` after every change of a line. `drawing`: a finger is drawing, so the bubble makes room;
- *  `spent` fills the light bar. `flying`: the lights are on their way. `covers`: what the card of a
- *  finished part takes of the screen. `isNew` at a start: never solved before, so the buttons that
+ *  `spent` fills the light bar. `flying`: the lights are on their way. `covers`: what a card takes of
+ *  the screen that the board must stay clear of (the end of a part; on an upright screen also a card about resting). `isNew` at a start: never solved before, so the buttons that
  *  are not of use yet stay away (docs/onboarding.md section 2). `missed` comes after `board.miss`. */
 /** @typedef {{
  *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
