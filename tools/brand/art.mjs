@@ -19,8 +19,9 @@ const SUN = '#ffc53d';
 const BRASS = '#e3ad3f';
 const CREAM = '#fffbf1';
 const WING = '#dff3ff';
-/** The head of a firefly, as on the board. */
+/** The head and the body of a firefly, as on the board. */
 const LAVENDER = '#b9aee2';
+const BODY = '#8d82b8';
 
 const outline = (width) => `stroke="${INK}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"`;
 
@@ -38,22 +39,38 @@ const HEAD = [
   `<path d="m77 99 12 12-16-2z" fill="#ff6f61" stroke="${INK}" stroke-width="3"/>`,
 ];
 
-/** The light around the firefly, apart so that it can breathe while the game loads. */
-const HALO = [`<circle cx="60" cy="6" r="27" fill="${GLOW}" opacity="0.24"/>`];
+/*
+ * A firefly flies off to the top right of him, seen from the side, and leaves
+ * the line it flew behind it: the drawn line is what this game is about. All in
+ * the same field. The head comes first, then the firefly over his ear.
+ */
 
-/** A firefly above his head, flying towards you, in the same field. Draw it before the head. */
-const STALKS = 'M55-11q-2-8-9-9m19 9q2-8 9-9';
+/** Where the firefly is. It is drawn around 0, its face to the left. */
+const PLACE = 'translate(108.7 0) rotate(-6) scale(0.9)';
+
+/** The light around the firefly, apart so that it can breathe while the game loads. */
+const HALO = [`<circle cx="13" cy="4" r="25" transform="${PLACE}" fill="${GLOW}" opacity="0.24"/>`];
+
+/** The line it flew, as dots from behind his scarf up to its light. */
+const TRAIL = `<path d="M138 76C150 50 124 44 131.3 22S127.3 3.3 120 .7" fill="none" stroke="${GLOW}" stroke-width="5.4" stroke-linecap="round" stroke-dasharray=".35 11.3"/>`;
+
+const STALKS = 'M-19-11q-1-9-8-11M-12-12q3-8 0-12';
+const wing = (shape) => `<ellipse ${shape} fill="${WING}" ${outline(3.5)}/>`;
 const FIREFLY = [
-  `<ellipse cx="39" cy="-2" rx="17" ry="9" transform="rotate(28 39 -2)" fill="${WING}" ${outline(4)}/>`,
-  `<ellipse cx="81" cy="-2" rx="17" ry="9" transform="rotate(-28 81 -2)" fill="${WING}" ${outline(4)}/>`,
-  `<circle cx="60" cy="7" r="16" fill="${GLOW}" ${outline(4)}/>`,
+  TRAIL,
+  `<g transform="${PLACE}">`,
+  `  ${wing('cx="4" cy="-14" rx="9" ry="15" transform="rotate(38 4 -14)"')}`,
+  `  <ellipse cx="13" cy="4" rx="17" ry="14" transform="rotate(12 13 4)" fill="${GLOW}" ${outline(4)}/>`,
+  `  <ellipse cx="-3" cy="1" rx="10" ry="11" fill="${BODY}" ${outline(4)}/>`,
+  `  ${wing('cx="-6" cy="-11" rx="8" ry="14" transform="rotate(8 -6 -11)"')}`,
   // Ink around lavender, so that the feelers show on a dark ground too.
-  `<path d="${STALKS}" fill="none" ${outline(6)}/>`,
-  `<path d="${STALKS}" fill="none" stroke="${LAVENDER}" stroke-width="2" stroke-linecap="round"/>`,
-  `<circle cx="46" cy="-20" r="3.8" fill="${GLOW}" ${outline(2.5)}/><circle cx="74" cy="-20" r="3.8" fill="${GLOW}" ${outline(2.5)}/>`,
-  `<ellipse cx="60" cy="-3" rx="13" ry="10.5" fill="${LAVENDER}" ${outline(4)}/>`,
-  '<circle cx="54.6" cy="-4" r="4" fill="#fff"/><circle cx="65.4" cy="-4" r="4" fill="#fff"/>',
-  `<circle cx="55.2" cy="-3.4" r="2.6" fill="${INK}"/><circle cx="64.8" cy="-3.4" r="2.6" fill="${INK}"/>`,
+  `  <path d="${STALKS}" fill="none" ${outline(5.5)}/>`,
+  `  <path d="${STALKS}" fill="none" stroke="${LAVENDER}" stroke-width="1.8" stroke-linecap="round"/>`,
+  `  <circle cx="-28" cy="-22" r="3.4" fill="${GLOW}" ${outline(2.5)}/><circle cx="-12" cy="-25" r="3.4" fill="${GLOW}" ${outline(2.5)}/>`,
+  `  <circle cx="-16" cy="-1" r="12" fill="${LAVENDER}" ${outline(4)}/>`,
+  `  <circle cx="-19" cy="-2" r="5" fill="#fff"/><circle cx="-19.8" cy="-1.4" r="3" fill="${INK}"/>`,
+  '  <circle cx="-18.8" cy="-2.6" r="1" fill="#fff"/>',
+  '</g>',
 ];
 
 /** The lantern that stands for the first I, around x = 0. */
@@ -82,22 +99,26 @@ const NAME = [
 
 /** What each drawing fills; the screens use the same numbers. */
 export const BOXES = {
-  pip: '18 -28 84 142',
+  pip: '22 -30 126 146',
   name: `-10 -14 ${NAME_WIDTH + 20} 284`,
 };
 
 /**
- * The square icon, 512 wide.
- * @param {{ rounded?: boolean, scale?: number }} [look] `scale` is the size of one
- *   unit of the drawing; a maskable icon needs a smaller one to stay inside the
- *   circle that every launcher keeps.
+ * Where the drawing stands in an icon: the size of one unit and the point in the
+ * middle. A maskable icon keeps everything inside the circle that every launcher
+ * keeps, so it is smaller and centred on the smallest circle around the drawing.
  */
-export function iconSvg({ rounded = false, scale = 3.35 } = {}) {
+const ICON = { scale: 3, x: 71.3, y: 48 };
+const MASKABLE = { scale: 2.6, x: 76.5, y: 38.5 };
+
+/** The square icon, 512 wide. @param {{ rounded?: boolean, maskable?: boolean }} [look] */
+export function iconSvg({ rounded = false, maskable = false } = {}) {
+  const { scale, x, y } = maskable ? MASKABLE : ICON;
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">',
     `  <rect width="512" height="512"${rounded ? ' rx="112"' : ''} fill="${GROUND}"/>`,
-    `  <g transform="translate(256 256) scale(${scale}) translate(-60 -44)">`,
-    ...[...HALO, ...FIREFLY, ...HEAD].map((line) => `    ${line}`),
+    `  <g transform="translate(256 256) scale(${scale}) translate(${-x} ${-y})">`,
+    ...[...HALO, ...HEAD, ...FIREFLY].map((line) => `    ${line}`),
     '  </g>',
     '</svg>',
     '',

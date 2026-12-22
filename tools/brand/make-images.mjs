@@ -32,7 +32,7 @@ async function draw(svg, size) {
 }
 
 const rounded = iconSvg({ rounded: true });
-const maskable = iconSvg({ scale: 2.75 });
+const maskable = iconSvg({ maskable: true });
 for (const size of [192, 512]) {
   writeFileSync(join(publicDir, `icons/icon-${size}.png`), await draw(rounded, size));
   writeFileSync(join(publicDir, `icons/icon-maskable-${size}.png`), await draw(maskable, size));

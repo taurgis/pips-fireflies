@@ -5,5 +5,5 @@
 .brand-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 
 /* Above a message that stops the game. */
-.brand-emblem { flex: none; width: 80px; height: 135px; }
-@media (max-height: 420px) { .brand-emblem { width: 48px; height: 81px; } }
+.brand-emblem { flex: none; width: 112px; height: 130px; }
+@media (max-height: 420px) { .brand-emblem { width: 62px; height: 72px; } }

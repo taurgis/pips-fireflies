@@ -56,10 +56,10 @@
 .home-stop.is-new { animation: home-glow 0.9s ease-in-out infinite alternate; }
 @keyframes home-glow { to { transform: scale(1.07); } }
 /* Pip waits beside the lantern he is at. */
-.home-pip { position: absolute; top: 50%; width: 58px; height: 80px; margin-top: -40px; pointer-events: none; }
+.home-pip { position: absolute; top: 50%; width: 70px; height: 81px; margin-top: -40px; pointer-events: none; }
 .home-pip--right { margin-left: 46px; }
-.home-pip--left { margin-left: -104px; }
-.home-pip .brand-emblem { width: 58px; height: 80px; }
+.home-pip--left { margin-left: -116px; }
+.home-pip .brand-emblem { width: 70px; height: 81px; }
 
 /* What grows along the road. */
 .home-grows--left, .home-grows--right { position: absolute; top: 34px; }

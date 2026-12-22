@@ -70,16 +70,16 @@
       padding: 24px; text-align: center; background: #1b2a4c; color: #fffbf1;
       font: 700 18px/1.4 ui-rounded, -apple-system, "Segoe UI", sans-serif;
     }
-    /* Pip under a firefly, and the name. The launch images are pictures of this. */
+    /* Pip with a firefly, and the name. The launch images are pictures of this. */
     #loading { gap: 3vmin; transition: opacity 0.3s, visibility 0.3s; }
     #loading.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
-    .brand-pip { width: 36vmin; height: 60.9vmin; max-width: 200px; max-height: 338px; }
+    .brand-pip { width: 52vmin; height: 60.3vmin; max-width: 290px; max-height: 336px; }
     .brand-name { width: 66vmin; height: 17.4vmin; max-width: 380px; max-height: 100px; }
     .brand-glow { animation: glow 1.6s ease-in-out infinite; }
     #loading.is-done .brand-glow { animation: none; }
     @keyframes glow { 50% { opacity: 0.35; } }
     @media (prefers-reduced-motion: reduce) { #loading { transition: none; } .brand-glow { animation: none; } }
-    #unsupported .brand-pip { flex: none; width: 80px; height: 135px; }
+    #unsupported .brand-pip { flex: none; width: 112px; height: 130px; }
     .is-hidden { display: none !important; }
   </style>
 </head>
@@ -100,18 +100,22 @@
         <path d="m77 99 12 12-16-2z" fill="#ff6f61" stroke="#173f45" stroke-width="3"/>
       </g>
       <g id="firefly-glow">
-        <circle cx="60" cy="6" r="27" fill="#ffd23e" opacity="0.24"/>
+        <circle cx="13" cy="4" r="25" transform="translate(108.7 0) rotate(-6) scale(0.9)" fill="#ffd23e" opacity="0.24"/>
       </g>
       <g id="firefly">
-        <ellipse cx="39" cy="-2" rx="17" ry="9" transform="rotate(28 39 -2)" fill="#dff3ff" stroke="#173f45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-        <ellipse cx="81" cy="-2" rx="17" ry="9" transform="rotate(-28 81 -2)" fill="#dff3ff" stroke="#173f45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="60" cy="7" r="16" fill="#ffd23e" stroke="#173f45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M55-11q-2-8-9-9m19 9q2-8 9-9" fill="none" stroke="#173f45" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M55-11q-2-8-9-9m19 9q2-8 9-9" fill="none" stroke="#b9aee2" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="46" cy="-20" r="3.8" fill="#ffd23e" stroke="#173f45" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="74" cy="-20" r="3.8" fill="#ffd23e" stroke="#173f45" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-        <ellipse cx="60" cy="-3" rx="13" ry="10.5" fill="#b9aee2" stroke="#173f45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="54.6" cy="-4" r="4" fill="#fff"/><circle cx="65.4" cy="-4" r="4" fill="#fff"/>
-        <circle cx="55.2" cy="-3.4" r="2.6" fill="#173f45"/><circle cx="64.8" cy="-3.4" r="2.6" fill="#173f45"/>
+        <path d="M138 76C150 50 124 44 131.3 22S127.3 3.3 120 .7" fill="none" stroke="#ffd23e" stroke-width="5.4" stroke-linecap="round" stroke-dasharray=".35 11.3"/>
+        <g transform="translate(108.7 0) rotate(-6) scale(0.9)">
+          <ellipse cx="4" cy="-14" rx="9" ry="15" transform="rotate(38 4 -14)" fill="#dff3ff" stroke="#173f45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <ellipse cx="13" cy="4" rx="17" ry="14" transform="rotate(12 13 4)" fill="#ffd23e" stroke="#173f45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          <ellipse cx="-3" cy="1" rx="10" ry="11" fill="#8d82b8" stroke="#173f45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          <ellipse cx="-6" cy="-11" rx="8" ry="14" transform="rotate(8 -6 -11)" fill="#dff3ff" stroke="#173f45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M-19-11q-1-9-8-11M-12-12q3-8 0-12" fill="none" stroke="#173f45" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M-19-11q-1-9-8-11M-12-12q3-8 0-12" fill="none" stroke="#b9aee2" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="-28" cy="-22" r="3.4" fill="#ffd23e" stroke="#173f45" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-12" cy="-25" r="3.4" fill="#ffd23e" stroke="#173f45" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="-16" cy="-1" r="12" fill="#b9aee2" stroke="#173f45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="-19" cy="-2" r="5" fill="#fff"/><circle cx="-19.8" cy="-1.4" r="3" fill="#173f45"/>
+          <circle cx="-18.8" cy="-2.6" r="1" fill="#fff"/>
+        </g>
       </g>
       <g id="pip-name">
         <path fill="#fffbf1" stroke="#173f45" stroke-width="14" stroke-linejoin="round" paint-order="stroke" d="M377 51V38H393Q400 38 403 35Q406 33 406 26Q406 20 403 17Q400 14 393 14H377V1H394Q401 1 406 3Q411 4 415 8Q419 11 421 15Q423 20 423 26Q423 35 419 40Q416 46 408 48Q401 51 390 51ZM365 70V1H382V70ZM453 70V1H470V70ZM517 51V38H532Q539 38 542 35Q546 33 546 26Q546 20 543 17Q540 14 533 14H517V1H533Q540 1 545 3Q551 4 555 8Q558 11 561 15Q563 20 563 26Q563 35 559 40Q555 46 548 48Q541 51 530 51ZM505 70V1H521V70ZM587 23Q589 18 590 14Q591 10 591 5Q591 1 591 -5H606Q606 3 605 8Q605 13 603 17Q602 20 600 23ZM663 71Q656 71 651 70Q645 69 641 66Q637 64 635 60Q633 56 632 51L647 46Q647 50 650 53Q652 56 655 57Q659 59 664 59Q668 59 671 58Q674 57 676 55Q677 53 677 51Q677 49 675 47Q673 46 670 45Q666 44 662 43Q656 42 651 40Q646 39 642 36Q638 34 636 30Q634 27 634 21Q634 15 637 10Q640 5 646 3Q653 0 662 0Q671 0 677 3Q683 5 687 10Q690 14 691 20L676 25Q676 22 675 19Q674 17 672 16Q670 14 668 13Q665 13 662 13Q658 13 655 14Q652 14 651 16Q649 17 649 19Q649 22 652 24Q654 25 657 26Q661 27 666 28Q670 29 675 31Q680 32 684 34Q688 37 690 41Q693 45 693 50Q693 57 690 62Q686 66 680 69Q673 71 663 71Z"/>
@@ -132,11 +136,11 @@
   <canvas id="scene" aria-hidden="true"></canvas>
   <div id="ui-root"></div>
   <div id="loading">
-    <svg class="brand-pip" viewBox="18 -28 84 142" aria-hidden="true"><use href="#firefly-glow" class="brand-glow"/><use href="#firefly"/><use href="#pip-head"/></svg>
+    <svg class="brand-pip" viewBox="22 -30 126 146" aria-hidden="true"><use href="#firefly-glow" class="brand-glow"/><use href="#pip-head"/><use href="#firefly"/></svg>
     <svg class="brand-name" viewBox="-10 -14 1075 284" aria-hidden="true"><use href="#pip-name"/></svg>
   </div>
   <div id="unsupported" class="is-hidden" role="alert">
-    <svg class="brand-pip" viewBox="18 -28 84 142" aria-hidden="true"><use href="#firefly-glow"/><use href="#firefly"/><use href="#pip-head"/></svg>
+    <svg class="brand-pip" viewBox="22 -30 126 146" aria-hidden="true"><use href="#firefly-glow"/><use href="#pip-head"/><use href="#firefly"/></svg>
     <h1>Your browser needs an update</h1>
     <p>Pip’s Fireflies needs a newer browser.</p>
   </div>
