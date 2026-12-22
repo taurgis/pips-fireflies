@@ -1,15 +1,14 @@
-/**
- * @file Register the service worker, which makes the game work offline. A first
- * version that only registers; package P1 decides when a new one is applied.
- */
+/** @file Register the service worker, which makes the game work offline. */
+
+import { startUpdates } from './pwa-core.js';
 
 /**
- * @param {{ onUpdateReady?: () => void, canApply?: () => boolean }} [_options]
+ * @param {{ onUpdateReady?: () => void, canApply?: () => boolean }} [options]
+ *   `canApply` is false while a level or a dialog is open: no reload may happen then.
  * @returns {Promise<{ applyUpdate(): void }>}
  */
-export async function registerPwa(_options = {}) {
+export async function registerPwa(options = {}) {
   if (!('serviceWorker' in navigator)) return { applyUpdate() {} };
   const { registerSW } = await import('virtual:pwa-register');
-  const update = registerSW({});
-  return { applyUpdate: () => update(true) };
+  return startUpdates({ ...options, registerSW });
 }

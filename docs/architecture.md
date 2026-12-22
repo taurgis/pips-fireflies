@@ -60,6 +60,7 @@ Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. A test says so. Nobody changes the save object in place.
 - **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
+- **Only its own copy.** The text that is stored or copied names the game, and the name is part of its checksum. So a copy of another Pip game is not restored here, and one of this game not there.
 - **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version. A new format gets a new key.
 - **A level number never changes its level** once it is online. New levels come after the last one.
 - A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.

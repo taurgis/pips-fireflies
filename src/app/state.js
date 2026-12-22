@@ -1,55 +1,131 @@
 /**
- * @file The save, and what follows from a change. A stand-in that keeps the save
- * in memory; package P1 writes it.
+ * @file The save as it is now, and what has to hear about a change. Only this
+ * file stores it (`platform/store.js` itself writes a reset and an import).
+ * Another tab may store it too: its save is taken over, never written over.
  */
 
-import { detectLocale, setLocale } from '../i18n/index.js';
-import { loadStore, saveStore } from '../platform/store.js';
-import { applyCalm } from '../ui/base/calm.js';
+import { earn } from '../core/feats.js';
+import { loadStore, readStored, saveStore, watchStore } from '../platform/store.js';
+import { LEVELS_PER_PART, levelAt, partOf } from '../shared/campaign.js';
 import { connectCrashReports } from './crash.js';
+import { mergeSaves } from './merge-saves.js';
+import { applyPreferences } from './preferences.js';
+
+/** The part that solving `levelId` completes, or null. A level may have been passed over. */
+function completedPart(solved, levelId) {
+  if (solved.includes(levelId)) return null;
+  const part = partOf(levelId);
+  const done = (n) => {
+    const id = levelAt(part, n);
+    return id === levelId || solved.includes(id);
+  };
+  return Array.from({ length: LEVELS_PER_PART }, (_, i) => done(i + 1)).every(Boolean) ? part : null;
+}
 
 /**
- * @param {{ audio: import('../contracts.js').Audio, board: import('../contracts.js').Board|null }} parts
- * @param {{ onApplied(): void, onCrash(): void }} hooks
+ * @param {Parameters<typeof applyPreferences>[2]} parts
+ * @param {{ onApplied(save: Object): void, onCrash(): void, onTakenOver?(): void }} hooks
+ *   `onCrash` runs once, when the game crashed while reports are off.
+ *   `onTakenOver` runs after `onApplied` when another tab's save came in
  */
-export function createState(parts, { onApplied, onCrash }) {
+export function createState(parts, { onApplied, onCrash, onTakenOver }) {
   let save = loadStore();
+  /** What storage held when this tab last read or wrote it: the text, and the save. */
+  let seen = readStored().text;
+  let base = save;
+  /** The save as the page, the sound and the board last got it. */
+  let applied = null;
+  /** Something was kept that is not stored yet. */
+  let unstored = false;
+  const crash = connectCrashReports(() => save, onCrash);
 
   function apply() {
-    setLocale(save.locale ?? detectLocale());
-    parts.audio.setMuted(save.muted);
-    parts.board?.setCalm(applyCalm(save.calm));
-    onApplied();
+    applyPreferences(save, applied, parts);
+    applied = save;
+    crash.apply();
+    onApplied(save);
   }
 
-  function keep(patch) {
+  /** Note what storage holds now, after a write by this tab. */
+  function written(fallback) {
+    const stored = readStored();
+    seen = stored.text;
+    base = stored.save ?? fallback;
+  }
+
+  /** Take in what another tab has stored since. @returns {boolean} whether it did */
+  function catchUp() {
+    const stored = readStored();
+    if (stored.text === seen || !stored.save) return false;
+    save = mergeSaves(base, save, stored.save);
+    seen = stored.text;
+    base = stored.save;
+    return true;
+  }
+
+  /** @returns {boolean} another tab's save came in on the way */
+  function write() {
+    const takenOver = catchUp();
+    unstored = false;
+    // A write that fails keeps `base`, so that a later merge still sees what is not stored.
+    if (saveStore(save)) written(save);
+    return takenOver;
+  }
+
+  function takeOver() {
+    apply();
+    onTakenOver?.();
+  }
+
+  /** Store these fields and apply them at once. */
+  function change(patch) {
     save = { ...save, ...patch };
+    if (write()) takeOver();
+    else apply();
   }
 
-  const state = {
+  watchStore(() => {
+    if (catchUp()) takeOver();
+  });
+
+  return {
     get save() { return save; },
     apply,
-    keep,
-    store() {
-      saveStore(save);
-    },
-    change(patch) {
-      keep(patch);
-      state.store();
-      apply();
-    },
-    /** @param {number} levelId @param {string[]} [_moments] */
-    solved(levelId, _moments) {
+    change,
+    /**
+     * A level is solved: store that, and the one thing it brings.
+     *
+     * @param {number} levelId
+     * @param {string[]} [moments] what `core/feats.js` saw in this visit
+     * @returns {{ isNew: boolean, earned: import('../contracts.js').Earned | null }}
+     */
+    solved(levelId, moments = []) {
+      // Another tab may have solved the rest of the part, or had the moment already.
+      if (catchUp()) takeOver();
       const isNew = !save.solved.includes(levelId);
-      if (isNew) keep({ solved: [...save.solved, levelId] });
-      state.store();
-      return { isNew, earned: /** @type {import('../contracts.js').Earned|null} */ (null) };
+      const earned = earn({ part: completedPart(save.solved, levelId), moments, feats: save.feats });
+      const patch = {};
+      if (isNew) patch.solved = [...save.solved, levelId];
+      if (earned && 'feat' in earned) patch.feats = [...save.feats, earned.feat];
+      if (earned) patch.newest = earned;
+      if (Object.keys(patch).length) change(patch);
+      return { isNew, earned };
     },
+    /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. */
+    keep(patch) {
+      save = { ...save, ...patch };
+      unstored = true;
+    },
+    /** Write what was kept, if anything. */
+    store() {
+      if (unstored && write()) takeOver();
+    },
+    /** A save that the store has already written: reset or import. */
     replace(next) {
       save = next;
+      unstored = false;
+      written(next);
       apply();
     },
   };
-  connectCrashReports(() => save, onCrash);
-  return state;
 }
