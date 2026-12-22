@@ -19,7 +19,7 @@ const INK = [23, 63, 69];
 export const CELLS = Object.freeze({
   star: 0, drop: 1, heart: 2, square: 3,
   'star-hollow': 4, 'drop-hollow': 5, 'heart-hollow': 6, 'square-hollow': 7,
-  tick: 8, disc: 9, ring: 10, soft: 11, hand: 12, white: 13,
+  tick: 8, disc: 9, ring: 10, soft: 11, hand: 12, 'ring-thin': 13,
 });
 
 /** The shape that belongs to each colour of light. */
@@ -125,7 +125,7 @@ const DRAW = [
   (x, y) => solid(Math.abs(Math.hypot(x, y) - 0.8) - 0.065, 0.055),
   (x, y) => put(1, clamp01(1 - Math.hypot(x, y)) ** 1.7),
   (x, y) => solid(hand(x, y), 0.12),
-  () => put(1, 1),
+  (x, y) => solid(Math.abs(Math.hypot(x, y) - 0.8) - 0.024, 0.03),
 ];
 
 const SIZE = GRID * CELL;

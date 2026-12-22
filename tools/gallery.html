@@ -49,10 +49,13 @@ cast.setGround(place.glow);
 const lines = createLines(4);
 engine.scene.add(cast.group, lines.group);
 
-/** The camera of the game: a long lens that looks down at 58 degrees, `width` units across. */
-function look(width) {
+/**
+ * A long lens that looks down at 58 degrees. At least `width` units across, and
+ * far enough for `height` units down the screen on a device on its side.
+ */
+function look(width, height = 11.5) {
   const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
-  const distance = (width * engine.height) / (2 * tan * engine.width);
+  const distance = Math.max((width * engine.height) / engine.width, height) / (2 * tan);
   engine.camera.position.set(0, distance * 0.848, distance * 0.53);
   engine.camera.lookAt(new Vector3(0, 0, 0));
   engine.camera.updateMatrixWorld();

@@ -118,7 +118,7 @@ export function createCast({ preset = 'balanced' } = {}) {
       }
       // A board over a light that passes lets it show through.
       const under = flying.some((fly) => Math.abs(fly.x - lamp.x) < 0.8 && Math.abs(fly.z - lamp.z - 0.85) < 0.5);
-      signs.lamp({ ...lamp, alpha: under ? 0.7 : 1 });
+      signs.lamp({ ...lamp, alpha: under ? 0.45 : 1 });
     }
     for (const sleeper of sleepers) {
       marks.shade(sleeper.x, sleeper.z, 0.85);

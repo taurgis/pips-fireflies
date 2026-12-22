@@ -15,7 +15,7 @@ const AWAKE = '#ff5d6c';
 
 export function createMarks() {
   const quads = createQuads({ capacity: 32, name: 'marks', order: 2 });
-  const ring = (x, z, radius, color, alpha, y) => quads.add('ring', {
+  const ring = (x, z, radius, color, alpha, y, cell = 'ring') => quads.add(/** @type {any} */ (cell), {
     x, y, z, w: (radius * 2) / RING_AT, color, alpha,
   });
 
@@ -33,7 +33,9 @@ export function createMarks() {
     },
     /** Where the hedgehog sleeps; it turns red when it wakes. */
     nest({ x, z, radius, awake = 0 }) {
-      ring(x, z, radius, awake > 0.5 ? AWAKE : NEST, awake > 0.5 ? 1 : 0.7, 0.02);
+      // Thin while it sleeps, so that it does not look like something to touch.
+      if (awake > 0.5) ring(x, z, radius, AWAKE, 1, 0.02);
+      else ring(x, z, radius, NEST, 0.85, 0.02, 'ring-thin');
     },
     dispose: quads.dispose,
   };
