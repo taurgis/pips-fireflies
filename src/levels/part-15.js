@@ -30,14 +30,14 @@ export const LEVELS = [
     flowers: [{ at: [-0.2, 0.3], color: 'blue' }],
     plan: [[[-1.4, 3.56], [-2.87, 1.64], [-0.2, -3.05], [-2.3, -1.45]], [[2.6, -1.65], [-0.2, 0.3], [-2.3, -1.45]], [[1.55, 3.37], [1.65, 3], [2.6, -1.65], [-0.2, -3.05]]],
   },
-  // Up between two chimneys, and the drop flies right through the flower on the way.
+  // Up between two chimneys: the heart flies through the yellow flower and arrives as a star.
   {
     id: 144, role: 'breather', dots: 1, place: 'roofs', w: 8, h: 10.4,
-    flies: [{ at: [-3.05, 0.25], color: 'green' }, { at: [2.75, 0.45], color: 'blue' }, { at: [-0.45, 4.55], color: 'yellow' }],
-    lamps: [{ at: [-0.05, -2.85], needs: ['red', 'yellow'] }, { at: [-0.15, 2.2], needs: ['blue', 'green'] }],
-    rocks: [[-1.75, -1.85, 0.7], [1.9, -1.75, 0.7]],
-    flowers: [{ at: [0.15, -0.55], color: 'red' }],
-    plan: [[[-0.15, 2.2]], [[-0.15, 2.2], [0.15, -0.55], [-0.05, -2.85]], [[-1.66, -0.43], [-0.05, -2.85]]],
+    flies: [{ at: [-2.65, -0.55], color: 'green' }, { at: [2.4, 0.1], color: 'red' }, { at: [-0.55, 3.6], color: 'blue' }],
+    lamps: [{ at: [-0.15, -3.05], needs: ['blue', 'yellow'] }, { at: [0.1, 1.75], needs: ['red', 'green'] }],
+    rocks: [[-1.7, -1.75, 0.7], [1.85, -1.75, 0.7]],
+    flowers: [{ at: [0.15, -0.4], color: 'yellow' }],
+    plan: [[[0.1, 1.75]], [[0.1, 1.75], [0.15, -0.4], [-0.15, -3.05]], [[-1.84, 0.58], [-0.15, -3.05]]],
   },
   // A flower in the far corner of two garden beds: up to fetch its colour, and all the way back.
   {
