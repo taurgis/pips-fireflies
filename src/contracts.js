@@ -110,7 +110,8 @@
 
 /** What the help shows at each step: a lantern that can light first; one whole line, pale and dashed,
  *  for the child to draw over; all lines. */
-/** @typedef {{ step: 1, lamp: number } | { step: 2, fly: number, path: Path } | { step: 3, paths: Path[] }} Help */
+/** Step 1 with a `bed`: a light that the lines leave asleep, which is shown in the lantern's place.
+ * @typedef {{ step: 1, lamp: number, bed?: number } | { step: 2, fly: number, path: Path } | { step: 3, paths: Path[] }} Help */
 
 /** What a finger landed on: a light (`from` 0), the end of a line, or a line halfway. */
 /** @typedef {{ fly: number, from: number }} Grab */
