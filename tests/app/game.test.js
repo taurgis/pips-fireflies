@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../../src/app/game.js';
+import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { nextLevel } from '../../src/shared/campaign.js';
 import { placeFor } from '../../src/render/places/index.js';
@@ -260,20 +261,43 @@ test('a board and a sound that throw never end a level', async () => {
 
 test('the next place is made ahead at the last level before it, and not sooner', async () => {
   const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
-  const early = setUp({ solved: upTo(11) });
-  early.game.start(12);
-  await early.wait(1);
-  early.game.close();
-  assert.equal(early.seen.ahead.length, 0, 'everything ahead is in the garden');
+  /** Run everything that was asked to be made ahead, and note what it was. */
+  const ahead = async (levelId) => {
+    const { game, board, seen, wait } = setUp({ solved: upTo(levelId - 1) });
+    const made = { places: [], levels: [] };
+    board.ahead = (place, level) => [() => {
+      if (level) made.levels.push(level.id);
+      else made.places.push(place);
+    }];
+    game.start(levelId);
+    await wait(1);
+    for (const plan of seen.ahead) for (const step of plan()) step();
+    return { made, game, seen };
+  };
 
-  const { game, board, seen, wait } = setUp({ solved: upTo(19) });
-  let made = 0;
-  board.ahead = (place) => [() => { made += place === placeFor('pond') ? 1 : 100; }];
-  game.start(20);
+  const early = await ahead(12);
+  assert.deepEqual(early.made.places, [], 'everything ahead is in the garden');
+  assert.deepEqual(early.made.levels, [13], 'the bushes and stones of the next level');
+
+  const last = await ahead(20);
+  assert.deepEqual(last.made.places, [placeFor('pond')], 'level 21 is at the pond');
+  assert.deepEqual(last.made.levels, [21]);
+});
+
+test('for the night map every reached place is made ahead, and no bushes or stones', async () => {
+  const { game, board, seen, wait } = setUp({ solved: Array.from({ length: 30 }, (_, i) => i + 1) });
+  const made = [];
+  board.ahead = (place, level) => [() => made.push(level ?? place)];
+  for (const step of game.mapAhead('forest')) step();
+  assert.deepEqual(made, [placeFor('garden'), placeFor('pond')], 'the forest is prepared with its level');
+
+  game.start(21);
   await wait(1);
-  assert.equal(seen.ahead.length, 1, 'level 21 is at the pond');
-  for (const step of seen.ahead[0]()) step();
-  assert.equal(made, 1, 'the pond and nothing else');
+  seen.ahead.length = 0;
+  made.length = 0;
+  game.close();
+  for (const plan of seen.ahead) for (const step of plan()) step();
+  assert.deepEqual(made, [placeFor('garden')], 'leaving a level: the other places, the pond is on the screen');
 });
 
 test('the board makes a place ahead in the steps of its recipe, without showing it', () => {
@@ -284,6 +308,21 @@ test('the board makes a place ahead in the steps of its recipe, without showing 
   for (const step of steps) step();
   assert.equal([...board.ahead(pond)].length, 0, 'it is all made');
   pond.build('balanced');
+});
+
+test('the bushes and stones of a level that is to come are built once', () => {
+  const board = createBoard(fakeEngine(), {});
+  const level = LEVELS.find(({ id }) => id === 21);
+  const pond = placeFor(level.place);
+  let built = 0;
+  const counted = { ...pond, rocks: (...args) => { built += 1; return pond.rocks(...args); } };
+  for (const step of board.ahead(counted, level)) step();
+  assert.equal(built, 1);
+  board.load(level, createSession(level).flight(), counted);
+  assert.equal(built, 1, 'the level hangs in what was made');
+  board.load(level, createSession(level).flight(), counted);
+  assert.equal(built, 2, 'shown once, and then built anew');
+  board.dispose();
 });
 
 test('a save that had all of the first part goes on at level 11', () => {

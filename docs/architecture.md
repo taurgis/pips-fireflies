@@ -159,7 +159,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 
 **Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. It steps down when two windows of 3 seconds stay under 26 frames a second. It climbs only at a level load, after four windows at 57 or more, on trial. An old device never climbs.
 
-**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame. The engine and the board are made after the start screen is drawn. The start screen makes its own figures the same way and says when they are all in (`onSettled`). The scenery of the next place is made in such steps while the last level before it is still on the screen (`app/place-ahead.js`), so a change of place does not build it at once.
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame. The engine and the board are made after the start screen is drawn. The start screen makes its own figures the same way and says when they are all in (`onSettled`). The scenery of the next place is made in such steps while the last level before it is still on the screen, and behind the start screen for every place the night map can open; so are the bushes and stones of the levels that can come next (`app/place-ahead.js`). A change of place then builds nothing at the tap.
 
 **First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
 

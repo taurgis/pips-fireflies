@@ -214,7 +214,7 @@ export function createGame({
     await waited(() => board.arrive());
     ui.hold(false);
     if (mine !== run) return;
-    guard(() => ahead.ready(level.place, comingUp()));
+    guard(() => ahead.ready(level, comingUp()));
     if (!lesson) return;
     if (lesson.demo) await pip.try(level, session, { alive: () => mine === run, fly: launch, redraw: refresh });
     else if (lesson.hand !== undefined) await waited(() => board.teach(lesson));
@@ -269,7 +269,7 @@ export function createGame({
       more: levels.length < LEVELS_PER_PART * PARTS.length,
     });
     fit();
-    guard(() => ahead.ready(level.place, comingUp()));
+    guard(() => ahead.ready(level, comingUp()));
     if (!earned) return;
     if ('feat' in earned) {
       sound('jar');
@@ -282,6 +282,9 @@ export function createGame({
 
   return {
     start,
+    /** For the warm-up behind the start screen: whatever the night map can open, after `here`.
+     * @param {import('../contracts.js').PlaceName} here */
+    mapAhead: (here) => ahead.places(here, onTheMap()),
     /** A finger on the board: true when it took a light or a line. */
     down(x, y) {
       if (!session || done) return false;
@@ -347,7 +350,7 @@ export function createGame({
       cancel();
       keep();
       // The night map may lie behind this: a child can pick another place there.
-      if (level) guard(() => ahead.ready(level.place, onTheMap()));
+      if (level) guard(() => ahead.map(level.place, onTheMap()));
       session = null;
       level = null;
       ui.close();

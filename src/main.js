@@ -108,6 +108,8 @@ function boot() {
     const id = nextLevel(state.save.solved, LEVELS.length);
     const level = LEVELS.find((candidate) => candidate.id === id) ?? LEVELS[0];
     yield* stage.board.prepare(level, placeFor(level.place));
+    // The night map can open a level of any place the child has reached.
+    yield* stage.game.mapAhead(level.place);
   });
   let warming = false;
   function warm() {

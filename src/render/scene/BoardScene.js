@@ -327,8 +327,9 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       // Builds the shader programs now, not at the first picture of the level, one part at a time.
       for (const part of [...scene.children]) yield () => engine.renderer?.compile?.(part, engine.camera, scene);
     },
-    *ahead(place) {
-      yield* place.steps?.(engine.preset) ?? [];
+    *ahead(place, next) {
+      if (!next || !scenery.stands(next, engine.preset)) yield* place.steps?.(engine.preset) ?? [];
+      if (next) yield () => scenery.ahead(next, place, engine.preset);
     },
     setCalm(next) {
       calm = next;
