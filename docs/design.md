@@ -117,8 +117,8 @@ Never a cross, a buzzer, "wrong" or a count of tries.
 | Garden after the rain | `garden` | 1-20 | Green, warm evening light | Bushes, flowers, puddles | `garden` |
 | Pond | `pond` | 21-50 | Turquoise, moonlight on water | Water lilies, reed, Pip on a raft | `pond` |
 | Mushroom wood | `forest` | 51-70 | Purple, glowing caps | Giant mushrooms | `forest` |
-| Beach by moonlight | `beach` | 71-100 | Sand, glowing surf | Palms, shells, stones | `pond`, until it has a tune |
-| Snow | `snow` | 101-120 | Nearly white, northern lights | Firs, snowmen | `snow` |
+| Beach by moonlight | `beach` | 71-100 | Sand, glowing surf | The sea, palms, shells, rocks, parasols, a sandcastle, crabs | `pond`, until it has a tune |
+| Snow | `snow` | 101-120 | Nearly white, northern lights | Firs, snowmen, an igloo, a cabin, a sled, berry bushes | `snow` |
 | Village roofs | `roofs` | 121-150 | Brick red, lit windows | Roofs, chimneys, arched windows in little gables, sleeping cats | `village` |
 | Crystal cave | `cave` | 151-170 | Dark blue, bright crystals | Crystals, rough rock, still pools | `cave` |
 | Above the clouds | `clouds` | 171-200 | Pink and gold, sunrise | Clouds, the rising sun, a rainbow | `field` |
