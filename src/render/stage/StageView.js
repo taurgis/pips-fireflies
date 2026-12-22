@@ -16,5 +16,6 @@ export function createStage(canvas) {
     },
     dispose() {},
     lively: false,
+    settled: true,
   };
 }

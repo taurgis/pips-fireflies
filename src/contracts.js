@@ -211,10 +211,14 @@
  *              onUp(): void, onCancel(): void, stops?(): ScreenPoint[] }} DrawHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
 
-/** Pip on the start screen and the light jars, in one canvas (`render/stage/StageView.js`). */
-/** @typedef {{ showPip(): void, showJars(places: () => { key: string, x: number, y: number, width: number, height: number }[]): void,
+/** Pip on the start screen and the light jars, in one canvas (`render/stage/StageView.js`).
+ *  `showPip`: Pip in the colours of `place`, with up to three of the `jars` beside him (names from
+ *  core/feats.js). `update` does ahead what a screen needs, one small step at a time, before anything
+ *  moves; `settled` says that everything has come in. */
+/** @typedef {{ showPip(place?: PlaceName, jars?: string[]): void,
+ *              showJars(places: () => { key: string, x: number, y: number, width: number, height: number }[]): void,
  *              dance(key?: string): void, setCalm(calm: boolean): void, update(dt: number): void,
- *              resize(): void, dispose(): void, readonly lively: boolean }} StageView */
+ *              resize(): void, dispose(): void, readonly lively: boolean, readonly settled: boolean }} StageView */
 
 /* ---------------------------------------------------------------- the screens */
 
@@ -257,13 +261,16 @@
  * }} PlayUi */
 
 /** Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'map'|'jars')`.
- *  `onLayer` puts a screen on the device's back button and returns what takes it off again. */
+ *  `onLayer` puts a screen on the device's back button and returns what takes it off again.
+ *  `onSettled`: the figures of the start screen have all come in, so heavy work may start without
+ *  making them stutter. Called once. */
 /** @typedef {{
  *   getState(): { solved: number[], feats: string[], newest: Earned|null, muted: boolean,
  *                 soundChosen: boolean, updateReady: boolean, levels: Pick<Level, 'id'|'place'|'dots'>[], evening: boolean },
  *   onPlay(levelId: number): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
  *   onUpdate(): void, onSfx(name: SoundName): void, onReadAloud(text: string): void, canReadAloud(): boolean,
- *   onLayer(kind: string, onBack: () => void): () => void, createStage(canvas: HTMLCanvasElement): StageView
+ *   onLayer(kind: string, onBack: () => void): () => void, createStage(canvas: HTMLCanvasElement): StageView,
+ *   onSettled?(): void
  * }} HomeCallbacks */
 
 /**
