@@ -120,4 +120,4 @@ A draft that fails is moved, adjusted by hand, or replaced with `npm run levels 
 
 - **Every level**, on every push, without a browser: the seven rules above, and the plan played through the real board without a screen.
 - **In the browser, on every push:** levels 1 to 10, and from every other part *show*, *peak* and *feast*, by drawing the plan with a real pointer. In parallel parts.
-- **In the browser, all of them:** by hand (`workflow_dispatch`), and before a new block of parts goes live.
+- **In the browser, all of them:** by hand (`tests/e2e/every-level.hand.mjs`), and before a new block of parts goes live.

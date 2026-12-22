@@ -107,7 +107,7 @@ Which package owns which file is in [plan.md](plan.md), one line per package. Te
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, visit, pip-shows, guard, state, menus, loop, warm-up
+src/app/                game, visit, pip-shows, place-ahead, guard, state, menus, loop, warm-up
 src/core/               rules, session, solver, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
@@ -159,7 +159,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 
 **Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. It steps down when two windows of 3 seconds stay under 26 frames a second. It climbs only at a level load, after four windows at 57 or more, on trial. An old device never climbs.
 
-**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame. The engine and the board are made after the start screen is drawn. The start screen makes its own figures the same way and says when they are all in (`onSettled`).
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame. The engine and the board are made after the start screen is drawn. The start screen makes its own figures the same way and says when they are all in (`onSettled`). The scenery of the next place is made in such steps while the last level before it is still on the screen (`app/place-ahead.js`), so a change of place does not build it at once.
 
 **First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
 

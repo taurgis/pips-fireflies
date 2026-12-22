@@ -9,12 +9,13 @@ import { length } from '../core/path.js';
 import { explain } from '../core/miss.js';
 import { createSession } from '../core/session.js';
 import { isDrawn } from '../core/session/grab.js';
-import { LEVELS_PER_PART, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
+import { isOpen, levelAt, LEVELS_PER_PART, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { goesByItself } from '../ui/play/coach-lines.js';
 import { guard, waited } from './guard.js';
 import { createPipShows } from './pip-shows.js';
+import { createPlaceAhead } from './place-ahead.js';
 import { createRewardVisit } from './visit.js';
 
 /** How far beside a light a finger may land, in CSS pixels (docs/architecture.md section 4). */
@@ -48,10 +49,11 @@ function widest(insets, covers) {
  * @param {() => void} [deps.releaseFingers]
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
+ * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
-  known, onKnown, onHome, onMap, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
+  known, onKnown, onHome, onMap, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
 }) {
   /** @type {import('../contracts.js').Level|null} */
   let level = null;
@@ -78,6 +80,7 @@ export function createGame({
 
   const sound = (name, detail) => guard(() => audio.sfx(name, detail));
   const pip = createPipShows({ board, ui: () => ui, sound });
+  const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
 
   const ui = createUi(root, {
     onGo: go,
@@ -174,6 +177,12 @@ export function createGame({
     else left.delete(level.id);
   }
 
+  /** The level after this one, and what the solved card can open. */
+  const comingUp = () => [level.id + 1, nextLevel(solved(), levels.length), otherLevel(solved(), levels.length)];
+
+  /** What the night map can open: the first level of every part that is open. */
+  const onTheMap = () => PARTS.map((_, part) => levelAt(part + 1, 1)).filter((id) => isOpen(id, solved()));
+
   function fit() {
     guard(() => board.setInsets(widest(insets(), ui.covers())));
     ui.pipAt(board.screenOf('pip'));
@@ -204,7 +213,9 @@ export function createGame({
     ui.hold(true);
     await waited(() => board.arrive());
     ui.hold(false);
-    if (mine !== run || !lesson) return;
+    if (mine !== run) return;
+    guard(() => ahead.ready(level.place, comingUp()));
+    if (!lesson) return;
     if (lesson.demo) await pip.try(level, session, { alive: () => mine === run, fly: launch, redraw: refresh });
     else if (lesson.hand !== undefined) await waited(() => board.teach(lesson));
   }
@@ -258,6 +269,7 @@ export function createGame({
       more: levels.length < LEVELS_PER_PART * PARTS.length,
     });
     fit();
+    guard(() => ahead.ready(level.place, comingUp()));
     if (!earned) return;
     if ('feat' in earned) {
       sound('jar');
@@ -334,6 +346,8 @@ export function createGame({
     close() {
       cancel();
       keep();
+      // The night map may lie behind this: a child can pick another place there.
+      if (level) guard(() => ahead.ready(level.place, onTheMap()));
       session = null;
       level = null;
       ui.close();

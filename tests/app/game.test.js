@@ -1,5 +1,5 @@
 /**
- * The game screen on the real board and the first ten levels, without a page:
+ * The game screen on the real board and the live levels, without a page:
  * what a finger does, what Pip shows by himself, and that nothing that goes
  * wrong in the picture or the sound ends a level.
  */
@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../../src/app/game.js';
 import { LEVELS } from '../../src/levels/index.js';
+import { nextLevel } from '../../src/shared/campaign.js';
 import { placeFor } from '../../src/render/places/index.js';
 import { createBoard } from '../../src/render/scene/BoardScene.js';
 import { fakeEngine } from '../render/scene/stage.js';
@@ -15,7 +16,7 @@ const NONE = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** The game with a screen that only notes what it is told. */
 function setUp({ solved = [], board: change = (board) => board, sfx = null, errors = null } = {}) {
-  const seen = { starts: [], missed: [], solved: [], sounds: [], syncs: [], flying: [], later: [], help: {} };
+  const seen = { starts: [], missed: [], solved: [], sounds: [], syncs: [], flying: [], later: [], help: {}, ahead: [] };
   const report = (error) => {
     if (!errors) throw error;
     errors.push(error);
@@ -63,6 +64,8 @@ function setUp({ solved = [], board: change = (board) => board, sfx = null, erro
       return ui;
     },
     insets: () => NONE,
+    // Only noted: the steps run when a test runs them.
+    prepareAhead: (plan) => seen.ahead.push(plan),
   });
 
   /** Play time until `ready` says so; the board is updated as the loop would. */
@@ -253,4 +256,39 @@ test('a board and a sound that throw never end a level', async () => {
   } finally {
     globalThis.setTimeout = real;
   }
+});
+
+test('the next place is made ahead at the last level before it, and not sooner', async () => {
+  const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
+  const early = setUp({ solved: upTo(11) });
+  early.game.start(12);
+  await early.wait(1);
+  early.game.close();
+  assert.equal(early.seen.ahead.length, 0, 'everything ahead is in the garden');
+
+  const { game, board, seen, wait } = setUp({ solved: upTo(19) });
+  let made = 0;
+  board.ahead = (place) => [() => { made += place === placeFor('pond') ? 1 : 100; }];
+  game.start(20);
+  await wait(1);
+  assert.equal(seen.ahead.length, 1, 'level 21 is at the pond');
+  for (const step of seen.ahead[0]()) step();
+  assert.equal(made, 1, 'the pond and nothing else');
+});
+
+test('the board makes a place ahead in the steps of its recipe, without showing it', () => {
+  const board = createBoard(fakeEngine(), {});
+  const pond = placeFor('pond');
+  const steps = [...board.ahead(pond)];
+  assert.ok(steps.length > 3);
+  for (const step of steps) step();
+  assert.equal([...board.ahead(pond)].length, 0, 'it is all made');
+  pond.build('balanced');
+});
+
+test('a save that had all of the first part goes on at level 11', () => {
+  const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
+  assert.equal(nextLevel(upTo(10), LEVELS.length), 11);
+  assert.equal(nextLevel(upTo(8), LEVELS.length), 9);
+  assert.equal(LEVELS.length, 50);
 });

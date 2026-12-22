@@ -4,6 +4,10 @@
  */
 
 import { LEVELS as PART_1 } from './part-01.js';
+import { LEVELS as PART_2 } from './part-02.js';
+import { LEVELS as PART_3 } from './part-03.js';
+import { LEVELS as PART_4 } from './part-04.js';
+import { LEVELS as PART_5 } from './part-05.js';
 
 /** @type {readonly import('../contracts.js').Level[]} */
-export const LEVELS = Object.freeze(PART_1);
+export const LEVELS = Object.freeze([PART_1, PART_2, PART_3, PART_4, PART_5].flat());

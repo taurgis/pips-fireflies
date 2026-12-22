@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 
 ![The board in each of the eight places of the night](docs/reference/places.jpg)
 
-**Status:** designed, and being built on this branch. Levels 1 to 10 can be played from start to finish; next is a test with a child ([docs/playtest.md](docs/playtest.md)). The rest of the night is not live yet. The picture is a sketch.
+**Status:** designed, and being built on this branch. Levels 1 to 50 can be played: the garden and the pond. Next is a test with a child ([docs/playtest.md](docs/playtest.md)). The rest of the night is not live yet. The picture is a sketch.
 
 | Document | What it answers |
 | --- | --- |
