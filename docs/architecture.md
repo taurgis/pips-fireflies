@@ -35,8 +35,8 @@ flowchart LR
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/{play-time,pace,settings}.js` | As in Wind-Ups |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
-| `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max)` → an instanced set with per-item values, no board logic |
-| `render/lines/` | `createLines(maxLights)`: every line in two meshes, the dots in one. `createSigns()`: the shapes at lanterns and lights, one mesh with one texture |
+| `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → an instanced set with per-item values, no board logic. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
+| `render/lines/` | `createLines(maxLights)`: every line in two meshes, the strips and the dots. `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
 | `render/places/index.js` | `placeFor(name)` → `Place` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |

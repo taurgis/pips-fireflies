@@ -139,12 +139,12 @@ export function createLines(maxLights) {
     let tint = tints.get(key);
     if (!tint) {
       tint = new Color(lightHex(name));
-      if (pale) tint.lerp(white, 0.55);
+      if (pale) tint.lerp(white, 0.2);
       tints.set(key, tint);
     }
     return tint;
   }
-  const paleInk = ink.clone().lerp(white, 0.3);
+  const paleInk = ink.clone().lerp(white, 0.12);
 
   function line(slot, { path, hues, pale }) {
     const last = Math.min(path.length, MAX_POINTS) - 1;

@@ -7,6 +7,7 @@
  * and a burning lantern has a pale board with a tick. That reads without colour.
  */
 
+import { Color } from 'three';
 import { INK } from '../../shared/colors.js';
 import { lightHex, lightName } from '../figures/shared.js';
 import { SHAPE_OF } from './atlas.js';
@@ -17,6 +18,8 @@ const BOARD = Object.freeze({ z: 0.92, y: 0.16, h: 0.58, step: 0.44, sign: 0.46 
 const BOARD_DARK = '#8fa6c4';
 const BOARD_LIT = '#fff6cf';
 const TICK = '#3fbf6a';
+const white = new Color('#ffffff');
+const tint = new Color();
 
 export function createSigns() {
   const quads = createQuads({ capacity: 64, name: 'signs', order: 10, material: { depthTest: false } });
@@ -45,27 +48,29 @@ export function createSigns() {
     },
     /**
      * The board under a lantern. `had[k]`: whether light k has been there.
-     * `blink[k]`: 0 to 1, the missing shape calls.
-     * @param {{ x: number, z: number, needs: string[], had?: number[], lit?: number, blink?: number[] }} lamp
+     * `blink[k]`: 0 to 1, the missing shape calls. `alpha`: see-through, while
+     * something passes under it.
+     * @param {{ x: number, z: number, needs: string[], had?: number[], lit?: number,
+     *           blink?: number[], alpha?: number }} lamp
      */
-    lamp({ x, z, needs, had, lit = 0, blink }) {
+    lamp({ x, z, needs, had, lit = 0, blink, alpha = 1 }) {
       const burns = lit > 0.5;
       const places = needs.length + (burns ? 1 : 0);
       const width = places * BOARD.step + 0.22;
       const at = z + BOARD.z;
-      board(x, BOARD.y, at, width, burns ? BOARD_LIT : INK, 1);
-      if (!burns) board(x, BOARD.y, at, width - 0.07, BOARD_DARK, 0.18);
+      board(x, BOARD.y, at, width, burns ? BOARD_LIT : INK, alpha);
+      if (!burns) board(x, BOARD.y, at, width - 0.07, BOARD_DARK, 0.18 * alpha);
       const first = x - ((places - 1) * BOARD.step) / 2;
       needs.forEach((color, k) => {
         const full = burns || (had?.[k] ?? 0) > 0.05;
         const call = blink?.[k] ?? 0;
         quads.add(/** @type {any} */ (full ? shape(color) : `${shape(color)}-hollow`), {
           x: first + k * BOARD.step, y: BOARD.y + 0.01, z: at, w: BOARD.sign * (1 + call * 0.45),
-          color: lightHex(color), face: true,
+          color: full ? lightHex(color) : tint.set(lightHex(color)).lerp(white, 0.3), alpha, face: true,
         });
       });
       if (!burns) return;
-      const spot = { x: first + needs.length * BOARD.step, y: BOARD.y + 0.01, z: at, face: true };
+      const spot = { x: first + needs.length * BOARD.step, y: BOARD.y + 0.01, z: at, alpha, face: true };
       quads.add('disc', { ...spot, w: 0.44, color: TICK });
       quads.add('tick', { ...spot, w: 0.34 });
     },

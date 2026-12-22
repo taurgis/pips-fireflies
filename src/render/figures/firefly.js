@@ -16,8 +16,9 @@ import { compose, createParts, lightHex } from './shared.js';
  * `color`: a colour name or its hex value. `turn`: where it looks. `light`: 0 is
  * out (asleep, or its light ran out), 1 shines. `asleep`: eyes shut, wings down.
  * `pulse`: 0..1, it swells to be noticed. `height`: above its usual height.
+ * `size`: 1 is its own, for coming in and leaving.
  * @typedef {{ x: number, z: number, color?: string, turn?: number, light?: number,
- *             asleep?: boolean, pulse?: number, height?: number }} FlyItem
+ *             asleep?: boolean, pulse?: number, height?: number, size?: number }} FlyItem
  */
 
 /** Height of the middle of the body over the ground. */
@@ -118,7 +119,7 @@ export function createFireflies(max, { preset = 'balanced' } = {}) {
     const { x, z, turn = 0, light = 1, asleep = false, pulse = 0, height = 0 } = item;
     const still = calm || asleep;
     const bob = still ? 0 : Math.sin(time * 2.4 + i * 1.7) * 0.05;
-    const size = 1 + pulse * 0.2;
+    const size = (item.size ?? 1) * (1 + pulse * 0.2);
     const y = FLY_HEIGHT + height + bob - (asleep ? 0.08 : 0);
     compose(matrix, [x, y, z], turn, size);
     const hex = lightHex(item.color ?? 'yellow');
@@ -166,6 +167,7 @@ export function createFireflies(max, { preset = 'balanced' } = {}) {
     setPreset(next) {
       if (parts.setPreset(next)) write();
     },
+    prepare: parts.prepare,
     dispose: parts.dispose,
   };
 }

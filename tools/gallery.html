@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure gallery</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b2a4c; font: 13px system-ui, sans-serif; color: #173f45; }
+  canvas { display: block; width: 100%; height: 100%; }
+  body.grey canvas { filter: grayscale(1); }
+  nav { position: fixed; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a { padding: 3px 7px; border: 2px solid #173f45; border-radius: 8px; background: #fffbf1; color: inherit; text-decoration: none; }
+  body.bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="?view=states">States</a>
+  <a href="?view=states&place=snow">On snow</a>
+  <a href="?view=states&grey">Grey</a>
+  <a href="?view=level">Level</a>
+  <a href="?view=level&place=snow">Level, snow</a>
+  <a href="?view=level&place=cave">Level, cave</a>
+  <a href="?view=level&q=saver">Saver</a>
+</nav>
+<canvas id="scene"></canvas>
+<script type="module">
+// Run with `npm run dev` and open /tools/gallery.html.
+// ?view=states|level  &place=garden|...  &q=high|balanced|saver  &grey  &bare (no links)  &still  &t=seconds
+import { Vector3 } from 'three';
+import { createEngine } from '../src/render/engine/Engine.js';
+import { createCast } from '../src/render/figures/cast.js';
+import { createLines } from '../src/render/lines/index.js';
+import { placeFor } from '../src/render/places/index.js';
+
+const query = new URLSearchParams(location.search);
+const view = query.get('view') ?? 'states';
+const quality = query.get('q') ?? 'high';
+document.body.classList.toggle('grey', query.has('grey'));
+document.body.classList.toggle('bare', query.has('bare'));
+
+const engine = createEngine(document.getElementById('scene'), { quality });
+const place = placeFor(query.get('place') ?? (view === 'states' ? 'cave' : 'garden'));
+engine.setBackground(place.background);
+engine.scene.add(place.build(engine.preset));
+
+const cast = createCast({ preset: engine.preset });
+cast.setGround(place.glow);
+const lines = createLines(4);
+engine.scene.add(cast.group, lines.group);
+
+/** The camera of the game: a long lens that looks down at 58 degrees, `width` units across. */
+function look(width) {
+  const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
+  const distance = (width * engine.height) / (2 * tan * engine.width);
+  engine.camera.position.set(0, distance * 0.848, distance * 0.53);
+  engine.camera.lookAt(new Vector3(0, 0, 0));
+  engine.camera.updateMatrixWorld();
+}
+
+const COLOURS = ['yellow', 'blue', 'red', 'green'];
+/** A gentle line through these points, about 0.12 apart. */
+function line(...points) {
+  const out = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const [ax, az] = points[i - 1];
+    const [bx, bz] = points[i];
+    const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.12);
+    for (let k = 1; k <= steps; k++) out.push([ax + ((bx - ax) * k) / steps, az + ((bz - az) * k) / steps]);
+  }
+  return out;
+}
+
+/** Every state side by side, at the size of a phone 375 wide. */
+function states() {
+  const column = (i) => -2.85 + i * 1.9;
+  const flies = [
+    ...COLOURS.map((color, i) => ({ x: column(i), z: -4.6, color, turn: 0.35 })),
+    ...COLOURS.map((color, i) => ({ x: column(i), z: -3.2, color, turn: Math.PI - 0.6 })),
+    // Asleep, asking for a line, sideways, and out at the end of its light.
+  ];
+  const later = [
+    { x: column(0), z: 3.9, color: 'yellow', asleep: true, light: 0 },
+    { x: column(1), z: 3.9, color: 'blue', ask: 1 },
+    { x: column(2), z: 3.9, color: 'red', turn: -Math.PI / 2 },
+    { x: column(3), z: 3.9, color: 'green', turn: 0.4, light: 0 },
+  ];
+  const needs = (i) => [COLOURS[i], COLOURS[(i + 1) % 4]];
+  const lamps = [
+    { x: column(0), z: -1.5, needs: needs(0) },
+    { x: column(1), z: -1.5, needs: needs(1), had: [1, 0], ring: { color: 'blue', left: 0.8 } },
+    { x: column(2), z: -1.5, needs: needs(2), had: [0, 1], ring: { color: 'green', left: 0.15 } },
+    { x: column(3), z: -1.5, needs: needs(3), had: [1, 1], lit: 1 },
+  ];
+  const sleepers = [{ x: -2.2, z: 1.4 }, { x: 0.45, z: 1.4, awake: 1 }];
+  const blooms = [{ x: 2.8, z: 1.4, color: 'red' }];
+  // Only four of each are drawn at once, as in a level: the second row is a second cast.
+  const more = createCast({ preset: engine.preset });
+  more.setGround(place.glow);
+  engine.scene.add(more.group);
+  cast.set({ flies: flies.slice(0, 4), lamps, sleepers, flowers: blooms });
+  more.set({ flies: flies.slice(4), circle: { x: column(0), z: 5.4 }, hand: { x: column(1), z: 5.2 } });
+  const third = createCast({ preset: engine.preset });
+  third.setGround(place.glow);
+  engine.scene.add(third.group);
+  third.set({ flies: later });
+  lines.set(0, line([-1, 5.4], [0.2, 5.7], [1, 5.4]), 'yellow');
+  lines.set(1, line([1.4, 5.4], [3.4, 5.6]), 'blue', { pale: true });
+  lines.rest(line([-2.8, 5.4], [-1.6, 5.5]));
+  look(8);
+  return [cast, more, third];
+}
+
+/** A full board: four lights on their way, four lanterns, a hedgehog, a flower. */
+function level() {
+  const paths = [
+    line([-2.8, 3.8], [-1.6, 1.6], [-1.8, -1.6], [0, -3.2]),
+    line([2.8, 3.8], [1.2, 0.6], [0, -3.2], [-2.2, -3.8]),
+    line([-3, -0.4], [-0.4, 0.2], [2.2, -1.4], [2.6, -3.6]),
+    line([2.9, 0.8], [1.6, 3], [-0.4, 3.4]),
+  ];
+  const where = (path, k) => path[Math.round((path.length - 1) * k)];
+  const turn = (path, k) => {
+    const [ax, az] = where(path, k);
+    const [bx, bz] = where(path, Math.min(1, k + 0.04));
+    return Math.atan2(bx - ax, bz - az);
+  };
+  const flies = paths.map((path, i) => {
+    const k = [0.45, 0.62, 0.3, 0][i];
+    const [x, z] = where(path, k);
+    return { x, z, color: COLOURS[i], turn: k ? turn(path, k) : 0 };
+  });
+  cast.set({
+    flies,
+    lamps: [
+      { x: 0, z: -3.2, needs: ['yellow', 'blue'], had: [1, 1], lit: 1 },
+      { x: -1.7, z: 0.1, needs: ['yellow', 'red'], had: [1, 0], ring: { color: 'yellow', left: 0.5 } },
+      { x: 2.4, z: -2.4, needs: ['red', 'blue'] },
+      { x: 1.6, z: 2.6, needs: ['green', 'blue'] },
+    ],
+    sleepers: [{ x: -2.3, z: -2.1 }],
+    flowers: [{ x: 0.1, z: 1.7, color: 'red' }],
+  });
+  paths.forEach((path, i) => lines.set(i, path, COLOURS[i]));
+  look(8.2);
+  return [cast];
+}
+
+const casts = ({ states, level })[view]();
+
+let time = Number(query.get('t') ?? 0.3);
+let last = performance.now();
+function frame(now) {
+  if (!query.has('still')) time += Math.min(0.05, (now - last) / 1000);
+  last = now;
+  for (const each of casts) each.update(time);
+  engine.render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.gallery = { engine, cast, lines };
+</script>
+</body>
+</html>

@@ -158,8 +158,8 @@ A play-time limit never stops a level. A break is only a nudge.
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
 - Light is painted, not real: glow is a soft disc, one mesh for all. On snow and sand it is painted over the ground, because added light vanishes there.
-- A lantern shows in shape what it wants: two halves with the two shapes, filled when that light has been there, and a tick when it burns.
-- Fireflies have a face at the front and the light at the back.
+- A lantern shows in colour and shape what it wants: glass in two halves, one of each colour, and under it a small board with the two shapes, hollow while wanted and filled when that light has been there. A burning lantern has a pale board with a tick.
+- Fireflies have a face at the front and the light at the back, with the shape of their colour on it. A firefly that comes to a lantern rises over it, so that it stays in sight.
 - The lit lanterns of a level play the next notes of one tune that ends on the octave.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
 - Calm motion (the system's setting or the game's own switch) stops bobbing, wings, confetti and shaking. The flight itself stays, because it shows what happens.

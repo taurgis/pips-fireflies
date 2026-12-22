@@ -10,7 +10,7 @@ import { blob, merge, paint, ring, soft, tube } from '../engine/geo.js';
 import { plainMaterial } from '../engine/materials.js';
 import { compose, createParts } from './shared.js';
 
-/** `awake`: 0 asleep, 1 up with wide eyes. @typedef {{ x: number, z: number, awake?: number }} SleeperItem */
+/** `awake`: 0 asleep, 1 up with wide eyes. @typedef {{ x: number, z: number, awake?: number, size?: number }} SleeperItem */
 
 const FUR = '#8a6650';
 const FACE = '#f4d4ad';
@@ -102,13 +102,13 @@ export function createHedgehogs(max, { preset = 'balanced' } = {}) {
   let calm = false;
 
   function addOne(item, i) {
-    const { x, z, awake = 0 } = item;
-    compose(matrix, [x, 0, z]);
+    const { x, z, awake = 0, size = 1 } = item;
+    compose(matrix, [x, 0, z], 0, size);
     parts.add('nest', matrix);
     // Asleep it breathes; awake it sits up and grows a little.
     const breath = calm || awake > 0 ? 0 : Math.sin(time * 1.8 + i * 2) * 0.025;
-    const wide = 1 + awake * 0.08;
-    compose(matrix, [x, awake * 0.14, z], [-awake * 0.2, 0, 0], [wide, 1 + breath + awake * 0.14, wide]);
+    const wide = size * (1 + awake * 0.08);
+    compose(matrix, [x, awake * 0.14 * size, z], [-awake * 0.2, 0, 0], [wide, size * (1 + breath + awake * 0.14), wide]);
     parts.add('body', matrix);
     parts.add(awake > 0.5 ? 'eyes-wide' : 'eyes-shut', matrix);
   }
@@ -144,6 +144,7 @@ export function createHedgehogs(max, { preset = 'balanced' } = {}) {
     setPreset(next) {
       if (parts.setPreset(next)) write();
     },
+    prepare: parts.prepare,
     dispose: parts.dispose,
   };
 }

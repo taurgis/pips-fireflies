@@ -21,9 +21,11 @@ import { compose, createParts, lightHex, mixOf } from './shared.js';
  * `needs`: the colours it wants, left to right. `had[k]`: 0 to 1, how much of
  * light k is in it now. `lit`: 0 to 1, burning. `ring`: what is left of the
  * glow of the first light. `blink[k]`: 0 to 1, a missing half calls. `pop`:
- * 0 to 1, a small jump. `color` without `needs` paints the whole glass.
+ * 0 to 1, a small jump. `size`: 1 is its own, for coming in. `color` without
+ * `needs` paints the whole glass.
  * @typedef {{ x: number, z: number, needs?: string[], had?: number[], lit?: number,
- *             ring?: { color: string, left: number } | null, blink?: number[], pop?: number, color?: string }} LampItem
+ *             ring?: { color: string, left: number } | null, blink?: number[], pop?: number, size?: number,
+ *             color?: string }} LampItem
  */
 
 /** The middle of the glass over the ground. */
@@ -135,7 +137,7 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
 
   function addLamp(item) {
     const { x, z, pop = 0 } = item;
-    const size = 1 + pop * 0.2;
+    const size = (item.size ?? 1) * (1 + pop * 0.2);
     compose(matrix, [x, 0, z], 0, size);
     parts.add('stand', matrix);
     const panes = item.needs?.length === 3 ? 3 : 2;
@@ -177,6 +179,7 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
     setPreset(next) {
       if (parts.setPreset(next)) write();
     },
+    prepare: parts.prepare,
     dispose: parts.dispose,
   };
 }

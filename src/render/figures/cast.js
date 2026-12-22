@@ -11,6 +11,7 @@
 import { Group } from 'three';
 import { NEST } from '../../core/flight.js';
 import { createGlow, createMarks, createSigns } from '../lines/index.js';
+import { atlasSteps } from '../lines/atlas.js';
 import { createFireflies, tailOf } from './firefly.js';
 import { createFlowers } from './flower.js';
 import { createHedgehogs } from './hedgehog.js';
@@ -29,7 +30,53 @@ import { lightHex, mixOf } from './shared.js';
  * }} CastState
  */
 
-export const MOST = Object.freeze({ flies: 4, lamps: 4, sleepers: 2, flowers: 2 });
+const MOST = Object.freeze({ flies: 4, lamps: 4, sleepers: 2, flowers: 2 });
+
+/** A light this far from a lantern begins to rise, and this close it is on top of it. */
+const RISE = Object.freeze({ from: 1.05, to: 0.3, height: 1.2, apart: 0.34 });
+
+const smooth = (edge0, edge1, x) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * A lantern is taller than a firefly flies, and would hide it. So a light rises
+ * over a lantern it comes to, and lights that are there together move apart.
+ * @param {CastFly[]} flies @param {{ x: number, z: number }[]} lamps @returns {CastFly[]}
+ */
+function perch(flies, lamps) {
+  const near = flies.map((fly) => {
+    let best = { lamp: -1, up: 0 };
+    lamps.forEach((lamp, i) => {
+      const up = smooth(RISE.from, RISE.to, Math.hypot(fly.x - lamp.x, fly.z - lamp.z));
+      if (up > best.up) best = { lamp: i, up };
+    });
+    return best;
+  });
+  return flies.map((fly, i) => {
+    const { lamp, up } = near[i];
+    if (lamp < 0) return fly;
+    // Where it stands among the lights at the same lantern, -0.5 to 0.5 per neighbour.
+    let place = 0;
+    near.forEach((other, j) => {
+      if (j !== i && other.lamp === lamp) place += (i > j ? 0.5 : -0.5) * other.up;
+    });
+    return { ...fly, x: fly.x + place * RISE.apart * 2 * up, height: (fly.height ?? 0) + RISE.height * up };
+  });
+}
+
+/**
+ * What a cast needs before its first picture, one small step at a time, for
+ * `Board.prepare`: the pictures of the signs, then each kind of figure of
+ * `cast`, which is made by the first step that asks for it.
+ * @yields {() => void}
+ * @param {() => ReturnType<typeof createCast>} cast
+ */
+export function* castSteps(cast) {
+  yield* atlasSteps();
+  for (const kind of ['fireflies', 'lanterns', 'hedgehogs', 'flowers']) yield () => cast()[kind].prepare();
+}
 
 /** @param {{ preset?: import('../../contracts.js').QualityPreset }} [options] */
 export function createCast({ preset = 'balanced' } = {}) {
@@ -48,6 +95,8 @@ export function createCast({ preset = 'balanced' } = {}) {
 
   /** @type {CastState} */
   let state = {};
+  /** @type {CastFly[]} */
+  let flying = [];
 
   function figure(set, items = []) {
     set.show(items.length);
@@ -55,7 +104,7 @@ export function createCast({ preset = 'balanced' } = {}) {
   }
 
   function flat() {
-    const { flies = [], lamps = [], sleepers = [], flowers: blooms = [], circle, hand } = state;
+    const { lamps = [], sleepers = [], flowers: blooms = [], circle, hand } = state;
     marks.begin();
     glow.begin();
     signs.begin();
@@ -67,7 +116,9 @@ export function createCast({ preset = 'balanced' } = {}) {
         glow.pool({ x: lamp.x, z: lamp.z, radius: 1.9, color, alpha: 0.75 * lit });
         glow.halo({ x: lamp.x, y: LANTERN_HEIGHT, z: lamp.z, radius: 1.05, color, alpha: 0.65 * lit });
       }
-      signs.lamp(lamp);
+      // A board over a light that passes lets it show through.
+      const under = flying.some((fly) => Math.abs(fly.x - lamp.x) < 0.8 && Math.abs(fly.z - lamp.z - 0.85) < 0.5);
+      signs.lamp({ ...lamp, alpha: under ? 0.7 : 1 });
     }
     for (const sleeper of sleepers) {
       marks.shade(sleeper.x, sleeper.z, 0.85);
@@ -77,7 +128,7 @@ export function createCast({ preset = 'balanced' } = {}) {
       marks.shade(bloom.x, bloom.z, 0.6);
       signs.flower({ x: bloom.x, z: bloom.z, color: bloom.color ?? 'red' });
     }
-    for (const fly of flies) {
+    for (const fly of flying) {
       const color = fly.color ?? 'yellow';
       const tail = tailOf(fly);
       const light = fly.light ?? 1;
@@ -105,7 +156,8 @@ export function createCast({ preset = 'balanced' } = {}) {
     /** @param {CastState} next */
     set(next) {
       state = next;
-      figure(fireflies, next.flies);
+      flying = perch(next.flies ?? [], next.lamps ?? []);
+      figure(fireflies, flying);
       figure(lanterns, next.lamps);
       figure(hedgehogs, next.sleepers);
       figure(flowers, next.flowers);

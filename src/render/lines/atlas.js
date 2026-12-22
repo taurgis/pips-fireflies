@@ -11,7 +11,7 @@ import { DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } f
 
 /** Cells along one side of the picture, and pixels along one side of a cell. */
 export const GRID = 4;
-const CELL = 128;
+const CELL = 96;
 /** The ink of the game, as red, green and blue. */
 const INK = [23, 63, 69];
 
@@ -98,52 +98,66 @@ const hand = (x, y) => Math.min(
 
 const SHAPES = { star, drop, heart, square };
 
-/** White with a rim of ink around it: [whiteness, coverage]. */
-const solid = (d, soft, rim) => [clamp01(0.5 - d / soft), clamp01(0.5 - (d - rim) / soft)];
-/** Only the outline: a white band inside the edge, ink on both sides of it. */
-const hollow = (d, soft, rim, band) => {
-  const white = clamp01(0.5 - (Math.abs(d + band / 2) - band / 2) / soft);
-  return [white, clamp01(0.5 - (Math.abs(d + band / 2) - band / 2 - rim * 0.8) / soft)];
-};
+/** The width of the blur at an edge: one and a half pixels. */
+const SOFT = 3 / CELL;
+/** Whiteness and coverage of the pixel that was just worked out: one place, so nothing is made for each. */
+const pixel = { white: 0, cover: 0 };
 
-/** For every cell: [whiteness, coverage] of the pixel at (x, y). */
-const DRAW = [
-  ...Object.values(SHAPES).map((shape) => (x, y, soft) => solid(shape(x, y), soft, 0.14)),
-  ...Object.values(SHAPES).map((shape) => (x, y, soft) => hollow(shape(x, y), soft, 0.14, 0.2)),
-  (x, y, soft) => solid(tick(x, y), soft, 0.13),
-  (x, y, soft) => solid(Math.hypot(x, y) - 0.8, soft, 0.1),
-  (x, y, soft) => solid(Math.abs(Math.hypot(x, y) - 0.8) - 0.065, soft, 0.055),
-  (x, y) => [1, clamp01(1 - Math.hypot(x, y)) ** 1.7],
-  (x, y, soft) => solid(hand(x, y), soft, 0.12),
-  () => [1, 1],
-];
-
-function pixels() {
-  const size = GRID * CELL;
-  const data = new Uint8Array(size * size * 4);
-  const soft = 2 / CELL;
-  DRAW.forEach((draw, cell) => {
-    const left = (cell % GRID) * CELL;
-    const bottom = Math.floor(cell / GRID) * CELL;
-    for (let j = 0; j < CELL; j++) {
-      for (let i = 0; i < CELL; i++) {
-        const [white, cover] = draw(((i + 0.5) / CELL) * 2 - 1, ((j + 0.5) / CELL) * 2 - 1, soft * 1.5);
-        const at = ((bottom + j) * size + left + i) * 4;
-        for (let c = 0; c < 3; c++) data[at + c] = Math.round(INK[c] + (255 - INK[c]) * white);
-        data[at + 3] = Math.round(cover * 255);
-      }
-    }
-  });
-  return data;
+function put(white, cover) {
+  pixel.white = white;
+  pixel.cover = cover;
 }
 
-/** @type {Uint8Array|null} */
-let drawn = null;
+/** White with a rim of ink around it. */
+const solid = (d, rim) => put(clamp01(0.5 - d / SOFT), clamp01(0.5 - (d - rim) / SOFT));
+/** Only the outline: a white band inside the edge, ink on both sides of it. */
+const hollow = (d, rim, band) => {
+  const off = Math.abs(d + band / 2) - band / 2;
+  put(clamp01(0.5 - off / SOFT), clamp01(0.5 - (off - rim * 0.8) / SOFT));
+};
+
+/** For every cell: what the pixel at (x, y) is. */
+const DRAW = [
+  ...Object.values(SHAPES).map((shape) => (x, y) => solid(shape(x, y), 0.14)),
+  ...Object.values(SHAPES).map((shape) => (x, y) => hollow(shape(x, y), 0.14, 0.2)),
+  (x, y) => solid(tick(x, y), 0.13),
+  (x, y) => solid(Math.hypot(x, y) - 0.8, 0.1),
+  (x, y) => solid(Math.abs(Math.hypot(x, y) - 0.8) - 0.065, 0.055),
+  (x, y) => put(1, clamp01(1 - Math.hypot(x, y)) ** 1.7),
+  (x, y) => solid(hand(x, y), 0.12),
+  () => put(1, 1),
+];
+
+const SIZE = GRID * CELL;
+const data = { pixels: /** @type {Uint8Array|null} */ (null), done: 0 };
+
+function drawCell(cell) {
+  data.pixels ??= new Uint8Array(SIZE * SIZE * 4);
+  const draw = DRAW[cell];
+  const left = (cell % GRID) * CELL;
+  const bottom = Math.floor(cell / GRID) * CELL;
+  for (let j = 0; j < CELL; j++) {
+    for (let i = 0; i < CELL; i++) {
+      draw(((i + 0.5) / CELL) * 2 - 1, ((j + 0.5) / CELL) * 2 - 1);
+      const at = ((bottom + j) * SIZE + left + i) * 4;
+      for (let c = 0; c < 3; c++) data.pixels[at + c] = INK[c] + (255 - INK[c]) * pixel.white + 0.5;
+      data.pixels[at + 3] = pixel.cover * 255 + 0.5;
+    }
+  }
+}
+
+/**
+ * Draw what is left of the picture, one drawing per step, ahead of its first use.
+ * @yields {() => void}
+ */
+export function* atlasSteps() {
+  while (data.done < DRAW.length) yield () => drawCell(data.done++);
+}
 
 /** A texture of its own for whoever asks, to dispose with its material. The drawing is made once. */
 export function atlasTexture() {
-  drawn ??= pixels();
-  const texture = new DataTexture(drawn, GRID * CELL, GRID * CELL);
+  for (const step of atlasSteps()) step();
+  const texture = new DataTexture(data.pixels, SIZE, SIZE);
   texture.colorSpace = SRGBColorSpace;
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearMipmapLinearFilter;

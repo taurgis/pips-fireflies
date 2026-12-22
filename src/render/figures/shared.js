@@ -58,7 +58,8 @@ export function compose(out, [x, y, z], turn = 0, size = 1) {
 /**
  * Instanced meshes, each with its ink line, that are filled from the start on
  * every write: `begin()`, `add(name, matrix, colour)`, `end()`. The shapes are
- * built for one quality and built again when `setPreset` asks for another.
+ * built at their first use (or by `prepare`), for one quality, and built again
+ * when `setPreset` asks for another.
  *
  * @param {Object} options
  * @param {QualityPreset} options.preset
@@ -71,8 +72,11 @@ export function createParts({ preset, build }) {
   let quality = preset;
   /** @type {Record<string, any>} */
   let pools = {};
+  let made = false;
 
   function make() {
+    if (made) return;
+    made = true;
     for (const [name, spec] of Object.entries(build(DETAIL[quality]))) {
       const { geometry, material, max, shadow = false, ink = false } = spec;
       const tint = material === tintedMaterial ? new InstancedBufferAttribute(new Float32Array(max * 3), 3) : null;
@@ -110,17 +114,20 @@ export function createParts({ preset, build }) {
       hull?.dispose();
     }
     pools = {};
+    made = false;
     group.clear();
   }
-  make();
 
   return {
     group,
+    /** Build the shapes now, before their first use. */
+    prepare: make,
     begin() {
       for (const { mesh } of Object.values(pools)) mesh.count = 0;
     },
     /** @param {string} name @param {Matrix4} matrix @param {Color} [colour] */
     add(name, matrix, colour) {
+      make();
       const { mesh, tint, coloured } = pools[name];
       const i = mesh.count++;
       mesh.setMatrixAt(i, matrix);
@@ -140,12 +147,11 @@ export function createParts({ preset, build }) {
       }
     },
     get preset() { return quality; },
-    /** @param {QualityPreset} next @returns {boolean} whether the shapes were built again */
+    /** @param {QualityPreset} next @returns {boolean} whether they have to be written again */
     setPreset(next) {
       if (next === quality) return false;
       free();
       quality = next;
-      make();
       return true;
     },
     dispose: free,

@@ -9,7 +9,10 @@ import { blob, CLAY, merge, soft } from '../engine/geo.js';
 import { tintedMaterial } from '../engine/materials.js';
 import { compose, createParts, lightHex } from './shared.js';
 
-/** `pop`: 0 to 1, a small jump as a light is painted. @typedef {{ x: number, z: number, color?: string, pop?: number }} FlowerItem */
+/**
+ * `pop`: 0 to 1, a small jump as a light is painted. `size`: 1 is its own.
+ * @typedef {{ x: number, z: number, color?: string, pop?: number, size?: number }} FlowerItem
+ */
 
 const PETALS = 7;
 
@@ -44,7 +47,7 @@ export function createFlowers(max, { preset = 'balanced' } = {}) {
     for (let i = 0; i < count; i++) {
       const item = items[i];
       if (!item) continue;
-      const size = 1 + (item.pop ?? 0) * 0.22;
+      const size = (item.size ?? 1) * (1 + (item.pop ?? 0) * 0.22);
       compose(matrix, [item.x, 0, item.z], 0, size);
       parts.add('bloom', matrix, colour.set(lightHex(item.color ?? 'red')));
     }
@@ -72,6 +75,7 @@ export function createFlowers(max, { preset = 'balanced' } = {}) {
     setPreset(next) {
       if (parts.setPreset(next)) write();
     },
+    prepare: parts.prepare,
     dispose: parts.dispose,
   };
 }

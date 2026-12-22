@@ -33,7 +33,7 @@ export function createMarks() {
     },
     /** Where the hedgehog sleeps; it turns red when it wakes. */
     nest({ x, z, radius, awake = 0 }) {
-      ring(x, z, radius, awake > 0.5 ? AWAKE : NEST, awake > 0.5 ? 1 : 0.8, 0.02);
+      ring(x, z, radius, awake > 0.5 ? AWAKE : NEST, awake > 0.5 ? 1 : 0.7, 0.02);
     },
     dispose: quads.dispose,
   };
