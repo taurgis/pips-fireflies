@@ -50,10 +50,10 @@ export const LEVELS = [
   // Yellow stands between two lanterns: not the nearest one first, but the one where Red is waiting.
   {
     id: 16, role: 'twist', dots: 2, place: 'garden', w: 8, h: 10.4, light: 8.5,
-    flies: [{ at: [0, -1.4], color: 'yellow' }, { at: [2.2, 4.2], color: 'blue' }, { at: [-2.2, -4.2], color: 'red' }],
-    lamps: [{ at: [1.4, -1.4], needs: ['yellow', 'blue'] }, { at: [-3, -1.4], needs: ['yellow', 'red'] }],
-    rocks: [[2.2, 2.8, 0.7]],
-    plan: [[[-3, -1.4], [1.4, -1.4]], [[1.62, 3.81], [1.19, 3.38], [1.04, 2.8], [1.4, -1.4]], [[-3, -1.4]]],
+    flies: [{ at: [1.4, 1.4], color: 'yellow' }, { at: [-2.2, -4.2], color: 'blue' }, { at: [0, 4.2], color: 'red' }],
+    lamps: [{ at: [3, 0], needs: ['yellow', 'blue'] }, { at: [2.2, 4.2], needs: ['yellow', 'red'] }],
+    rocks: [[2.2, -1.4, 0.7]],
+    plan: [[[2.2, 4.2], [3, 0]], [[1.62, -0.39], [3, 0]], [[2.2, 4.2]]],
   },
   // One gap in the long hedge: Yellow and Blue meet at it first, and then everybody goes through.
   {

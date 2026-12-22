@@ -66,7 +66,7 @@ Two rhythms take turns, so that a child does not feel a pattern. Odd parts use A
 - In *sly* and *peak* levels from part 3 on, "everybody takes the nearest lantern first, with a longer line if needed" fails. The mirror is excepted: its thinking is about left and right.
 - Never three thinking levels in a row (stretch, sly, mix, peak, twist) in play. The rhythms take care of that.
 - `dots` follows from the tries: 1 up to 1.5, 2 up to 3.5, 3 above. In the drafts that gives 91, 62 and 47 levels. The check only notes a level whose dots do not match.
-- Limited light is one length for all lights, the plan plus 25%. It is in a level only when it makes a wrong plan fail. In the drafts that is in 82 levels, never before 11.
+- Limited light is one length for all lights, the plan plus 25% (level 11 takes its length from [onboarding.md](onboarding.md) section 6). It is in a level only when it makes a wrong plan fail. In the drafts that is in 82 levels, never before 11.
 
 ## 3. When a level is good enough
 
