@@ -5,7 +5,12 @@ import { registerMessages, setLocale } from '../../../src/i18n/index.js';
 import { readLine } from '../../../src/ui/play/line.js';
 import { level, open } from './harness.js';
 
-registerMessages('try', { en: { late: '{first} was there. {other} was still here.' }, nl: { late: '{first} was er al. {other} was nog hier.' } });
+registerMessages('try', {
+  en: { late: '{first} was there. {other} was still here.', missed: 'Nearly! Try another way.', help: 'Look here.' },
+  nl: { late: '{first} was er al. {other} was nog hier.' },
+});
+
+const miss = { why: 'late', lamp: 0, first: { fly: 0, s: 1, color: 'yellow' }, s: 1, other: { fly: 1, color: 'blue', at: [0, 0] }, gap: 3 };
 
 const shown = (at) => !at.find('bubble').hidden;
 const said = (at) => at.called('say').map(([text]) => text);
@@ -15,7 +20,7 @@ const drawing = { fly: 0, color: 'yellow', spent: null, empty: false };
 function speaking(options) {
   const at = open(options);
   at.ui.start(level(), false, false);
-  at.ui.pipSays('coach.missed', 'oops');
+  at.ui.pipSays('try.missed', 'oops');
   return at;
 }
 
@@ -44,7 +49,7 @@ test('held, a line waits to be seen and heard', () => {
   const at = open();
   at.ui.start(level(), false, false);
   at.ui.hold(true);
-  at.ui.pipSays('coach.missed');
+  at.ui.pipSays('try.missed');
   assert.equal(shown(at), false);
   assert.deepEqual(said(at), []);
   at.ui.hold(false);
@@ -55,14 +60,14 @@ test('held, a line waits to be seen and heard', () => {
 test('a second miss is said again', () => {
   const at = open();
   at.ui.start(level(), false, false);
-  at.ui.missed({ why: 'late' }, 1);
-  at.ui.missed({ why: 'late' }, 2);
+  at.ui.missed(miss, 1);
+  at.ui.missed(miss, 2);
   assert.equal(said(at).length, 2);
 });
 
 test('a line that waits comes when nothing else is said', () => {
   const at = speaking();
-  at.ui.pipSaysAfter('coach.help1');
+  at.ui.pipSaysAfter('try.help');
   assert.equal(at.words(at.find('bubble')), 'Nearly! Try another way.');
   at.ui.update(4.1);
   at.ui.update(0.1);

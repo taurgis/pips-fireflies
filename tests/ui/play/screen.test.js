@@ -95,7 +95,7 @@ test('after a miss Go does not pulse until a line has changed', () => {
   at.ui.sync(state());
   at.ui.flying(true);
   at.ui.flying(false);
-  at.ui.missed({ why: 'late' }, 1);
+  at.ui.missed({ why: 'late', lamp: 0, first: { fly: 0, s: 1, color: 'yellow' }, other: { fly: 1, color: 'blue', at: [0, 0] } }, 1);
   assert.equal(glows(at.find('go')), false);
   assert.equal(at.find('go').getAttribute('aria-disabled'), 'false', 'it still works');
   at.ui.sync(state());
@@ -145,7 +145,7 @@ test('the button for help lies over Pip, and he is one', () => {
 test('a tap on Pip asks for help, and before that is offered repeats his line', () => {
   const at = open();
   at.ui.start(level(2), false, true);
-  at.ui.pipSays('coach.help2');
+  at.ui.pipSays('coach.help.lineAny');
   at.find('help').click();
   assert.equal(at.called('help').length, 0);
   assert.deepEqual(at.called('say').map(([text]) => text), ['Draw over my line.', 'Draw over my line.']);
@@ -154,7 +154,7 @@ test('a tap on Pip asks for help, and before that is offered repeats his line', 
   at.ui.start(level(4), false, true);
   at.find('help').click();
   assert.equal(at.called('help').length, 1);
-  assert.equal(at.words(at.find('bubble')), 'Look here.');
+  assert.equal(at.words(at.find('bubble')), 'This lantern can go first.');
 });
 
 test('no help while a finger draws or while the figures arrive', () => {

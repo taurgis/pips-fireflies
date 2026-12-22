@@ -65,6 +65,10 @@ The picture is built once a frame, in `update`; `lines` and the other calls only
 
 **An idea on the board** is one file in `render/scene/ideas/` and one line in its `index.js`. It is an object with a `name` and `uses(level)`, and as far as it needs them: `dress(cast, moment)` to add or change figures at one step, `stopsAt(flight)` to end the flight early, `pops(event, moment)` to let a figure jump, and `props(level, preset)` for things of its own on the board. `moment` holds the level, the Flight, the step `s`, the time and whether motion is calm. `hedgehog.js` and `flower.js` are the two to copy.
 
+**An idea in Pip's words** is one file in `ui/play/ideas/` and one line in its `index.js`, where the form is typed (`CoachIdea`). It has a `name` (the `lesson.idea` of the level that introduces it), `uses(level)`, `messages` with its own texts in Dutch and English, and as far as it needs them five hooks that each give `{ key, colors }` or null: `say`, `ask` and `win` for that level, `miss(miss, level)` and `help(help, level, miss)` for every level with the piece. What a hook leaves out comes from the common words in `coach-messages.js`. `glow.js` and `hedgehog.js` are the two to copy. A test counts the words of every idea.
+
+**The coach** (`ui/play/coach.js`) decides when Pip speaks and helps ([onboarding.md](onboarding.md) section 5). It reads the lines through `paths`, asks for help through `onHelp`, and for a hand at a light through `onNudge`.
+
 **The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back.
 
 ### The save
