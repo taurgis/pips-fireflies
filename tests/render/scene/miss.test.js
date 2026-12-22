@@ -93,7 +93,7 @@ test('nobody came with a colour: the empty pane of that lantern blinks', async (
   const at = await missed(level, [[[2.5, 0]], null]);
   assert.equal(at.miss.why, 'alone');
   assert.equal(at.miss.lamp, 1);
-  let cast = figures(at.board);
+  const cast = figures(at.board);
   assert.equal(cast.lamps[1].blink[0], 0, 'yellow has been');
   assert.equal(cast.lamps[0].blink, undefined, 'only the lantern where it went wrong');
   assert.ok(cast.lamps[1].ring);
