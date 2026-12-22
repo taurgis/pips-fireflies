@@ -49,18 +49,21 @@ export function createPops() {
 }
 
 /**
- * Lanterns grow and lights come down, one a moment after the other. `k` runs from 0 to 1.
+ * Lanterns, then lights, come in one a moment after the other. `k` runs from 0 to 1.
  * @param {CastState} cast @param {number} k
  */
 export function arriving(cast, k) {
   const part = (/** @type {number} */ n) => ease(clamp01((k * ARRIVE - Math.min(n * LATER, ARRIVE - EACH)) / EACH));
   cast.lamps.forEach((lamp, n) => {
-    // A lantern's size is 1 + pop / 5.
-    lamp.pop = -5 * (1 - part(n));
+    lamp.size = part(n);
   });
   cast.flies.forEach((fly, n) => {
-    fly.height = (fly.height ?? 0) + (1 - part(cast.lamps.length + n)) * 2.5;
+    const here = part(cast.lamps.length + n);
+    fly.size = here;
+    // And a little from above.
+    fly.height = (1 - here) * 1.5;
   });
+  for (const thing of [...cast.sleepers, ...cast.flowers]) thing.size = part(0);
 }
 
 /**
@@ -70,11 +73,10 @@ export function arriving(cast, k) {
 export function goodNight(cast, level, k) {
   const e = ease(k);
   cast.flies.forEach((fly, i) => {
+    // At a lantern a light rises by itself, and two there stand side by side.
     const [x, z] = level.lamps[i % level.lamps.length].at;
-    const side = Math.floor(i / level.lamps.length) % 2 === 0 ? -0.3 : 0.3;
-    fly.x += (x + side - fly.x) * e;
+    fly.x += (x - fly.x) * e;
     fly.z += (z - fly.z) * e;
-    fly.height = (fly.height ?? 0) + (1.15 - (fly.height ?? 0)) * e;
     fly.turn *= 1 - e;
   });
 }

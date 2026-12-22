@@ -19,24 +19,8 @@ import { at, position } from '../../core/path.js';
  *             calm: boolean, pop: (key: string) => number }} Moment
  */
 
-/** Within this of a lantern's middle a light rises over it, so that the glass does not hide it. */
-const NEAR = 0.9;
-const RISE = 1.1;
-/** And each light keeps its own side up there, so that two never sit inside each other. */
-const ASIDE = Object.freeze([[-0.36, 0], [0.36, 0], [0, 0.4], [0, -0.3]]);
 /** Steps over which the warmth of a first light fades at its end. */
 const FADE = 0.5;
-
-const smooth = (k) => k * k * (3 - 2 * k);
-
-/** Where a light is drawn when its line has it at (x, z). */
-function overLantern(/** @type {Level} */ level, /** @type {number} */ i, /** @type {number} */ x, /** @type {number} */ z) {
-  let near = 0;
-  for (const lamp of level.lamps) near = Math.max(near, 1 - Math.hypot(x - lamp.at[0], z - lamp.at[1]) / NEAR);
-  if (near <= 0) return { x, z, height: 0 };
-  const k = smooth(Math.min(1, near * 1.6));
-  return { x: x + ASIDE[i][0] * k, z: z + ASIDE[i][1] * k, height: RISE * k };
-}
 
 /** A light whose line the child draws. */
 const drawable = (/** @type {Level} */ level, /** @type {number} */ i) => !level.flies[i].route && level.flies[i].mirrors === undefined;
@@ -56,8 +40,10 @@ function light(/** @type {Moment} */ { level, flight, s, drawing, time, calm }, 
     turn = Math.atan2(dir[0], dir[1]);
   }
   const asks = drawable(level, i) && track.path.length < 2 && drawing !== i;
+  // Over a lantern it rises by itself (`figures/cast.js`).
   return {
-    ...overLantern(level, i, px, pz),
+    x: px,
+    z: pz,
     color: colourAt(track.hues, Math.max(0, local)),
     turn,
     asleep,

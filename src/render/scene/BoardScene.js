@@ -6,10 +6,10 @@
  * rule. Every picture is built once a frame, in `update`.
  */
 
-import { createCast, MOST } from '../figures/cast.js';
+import { castSteps, createCast } from '../figures/cast.js';
 import { createLines } from '../lines/index.js';
 import { anchors } from '../places/anchors.js';
-import { createDrawing } from './drawing.js';
+import { createDrawing, LIGHTS } from './drawing.js';
 import { ARRIVE, createPops } from './effects.js';
 import { createFit } from './fit.js';
 import { createFlyer } from './flyer.js';
@@ -66,8 +66,8 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
   const { scene } = engine;
   let preset = engine.preset;
   const cast = createCast({ preset });
-  const lines = createLines(MOST.flies);
-  const drawing = createDrawing(lines, MOST.flies);
+  const lines = createLines(LIGHTS);
+  const drawing = createDrawing(lines);
   scene.add(cast.group, lines.group);
   const fit = createFit(engine);
   const scenery = createScenery(scene);
@@ -310,6 +310,8 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       level?.lamps.forEach((_, k) => pops.start(`lamp${k}`, time + 0.15 + k * 0.12));
     },
     *prepare(next, place) {
+      yield* castSteps(() => cast);
+      yield* place.steps?.(engine.preset) ?? [];
       yield () => scenery.prepare(next, place, engine.preset);
       // Builds the shader programs now, not at the first picture of the level.
       yield () => engine.renderer?.compile?.(scene, engine.camera);

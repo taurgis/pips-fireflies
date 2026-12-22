@@ -4,18 +4,11 @@
  * built for each level.
  */
 
+import { freeScenery } from '../places/index.js';
+
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Place} Place */
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
-
-/** Geometry is each build's own. A material is only freed when it says that it is (`userData.own`). */
-function free(/** @type {any} */ object) {
-  object.traverse((part) => {
-    part.geometry?.dispose();
-    if (part.material?.userData?.own) part.material.dispose();
-    if (part.isInstancedMesh) part.dispose();
-  });
-}
 
 /** @param {any} scene a Three.js scene */
 export function createScenery(scene) {
@@ -29,18 +22,14 @@ export function createScenery(scene) {
   function prepare(/** @type {Level} */ level, /** @type {Place} */ place, /** @type {QualityPreset} */ preset) {
     const key = keyOf(level, preset);
     if (ground?.key === key) return;
-    if (ground) {
-      scene.remove(ground.object);
-      free(ground.object);
-    }
+    if (ground) freeScenery(ground.object);
     ground = { key, object: place.build(preset) };
     scene.add(ground.object);
   }
 
   function clear() {
     if (!rocks) return;
-    scene.remove(rocks);
-    free(rocks);
+    freeScenery(rocks);
     rocks = null;
   }
 
@@ -55,9 +44,7 @@ export function createScenery(scene) {
     },
     dispose() {
       clear();
-      if (!ground) return;
-      scene.remove(ground.object);
-      free(ground.object);
+      if (ground) freeScenery(ground.object);
       ground = null;
     },
   };

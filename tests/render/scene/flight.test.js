@@ -75,16 +75,6 @@ test('a flight takes as long as its longest line, and the lights are where their
   board.dispose();
 });
 
-test('two lights that rest at one lantern hover above it, apart from each other', async () => {
-  const flight = fly(SIMPLE, planLines(SIMPLE));
-  const { board } = open(SIMPLE);
-  await until(board, board.fly(flight));
-  const [a, b] = figures(board).flies;
-  assert.ok(a.height > 0.8 && b.height > 0.8);
-  assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.4);
-  board.dispose();
-});
-
 test('a sound that throws does not stop the flight', async () => {
   const errors = [];
   const flight = fly(SIMPLE, planLines(SIMPLE));

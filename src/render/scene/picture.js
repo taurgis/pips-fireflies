@@ -4,8 +4,8 @@
  * lines of the Flight. A part that throws is left out and the rest goes on.
  */
 
-import { MOST } from '../figures/cast.js';
 import { arriving, goodNight } from './effects.js';
+import { LIGHTS } from './drawing.js';
 import { castAt } from './moment.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -106,7 +106,7 @@ export function createPicture({ cast, drawing, help, ideas, report }) {
       guard('help', () => help.dress(next, moment));
       for (const [name, change] of dresses) guard(`dress ${name}`, () => change(next, moment));
       for (const { idea, prop } of props) guard(idea.name, () => prop.update?.(moment));
-      for (let i = 0; i < MOST.flies; i++) {
+      for (let i = 0; i < LIGHTS; i++) {
         const track = flight.tracks[i];
         const own = track ? { path: track.path, hues: track.hues } : null;
         drawing.set(i, traces.get(i) ?? (own && help.trace(level, i, own)));

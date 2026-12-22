@@ -105,16 +105,16 @@ test('in calm motion nothing bobs, nothing glides and nothing asks for frames', 
 test('figures arrive within half a second and never hold up the finger', async () => {
   const { board } = open(LEVEL);
   const arrival = board.arrive();
-  assert.ok(figures(board).flies[0].height > 1);
-  assert.ok(figures(board).lamps[0].pop < -4);
+  assert.equal(figures(board).flies[0].size, 0);
+  assert.equal(figures(board).lamps[0].size, 0);
   const seconds = await until(board, arrival, 1 / 60);
   assert.ok(seconds <= 0.5, `${seconds} s`);
-  assert.equal(figures(board).flies[0].height, 0);
+  assert.equal(figures(board).flies[0].size ?? 1, 1);
   board.arrive();
   const yellow = line(0, [-3, 0]);
   board.lines(flightOf(yellow, null), { fly: 0, s: length(yellow) });
   play(board, 0.05);
-  assert.equal(figures(board).flies[0].height, 0);
+  assert.equal(figures(board).flies[0].size ?? 1, 1);
   board.dispose();
 });
 

@@ -6,15 +6,18 @@
 /** @typedef {import('../../contracts.js').Path} Path */
 /** @typedef {{ path: Path, hues: { s: number, color: string }[], pale?: boolean }} Trace */
 
+/** A board has at most this many lights (docs/design.md section 3). */
+export const LIGHTS = 4;
+
 const sameHues = (a, b) => a.length === b.length && a.every((hue, i) => hue.s === b[i].s && hue.color === b[i].color);
 
 const same = (/** @type {Trace|null} */ a, /** @type {Trace|null} */ b) => a === b || Boolean(a && b
   && a.path === b.path && Boolean(a.pale) === Boolean(b.pale) && sameHues(a.hues, b.hues));
 
-/** @param {ReturnType<typeof import('../lines/index.js').createLines>} lines @param {number} count */
-export function createDrawing(lines, count) {
+/** @param {ReturnType<typeof import('../lines/index.js').createLines>} lines made for `LIGHTS` */
+export function createDrawing(lines) {
   /** @type {(Trace|null)[]} */
-  const shown = Array(count).fill(null);
+  const shown = Array(LIGHTS).fill(null);
 
   return {
     /** @param {number} i @param {Trace|null} trace */
