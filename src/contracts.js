@@ -153,10 +153,12 @@
  * The scenery of one part of the night (`render/places/<name>.js`). `build` gives everything that
  * stays from level to level, in at most two meshes. `rocks` gives the obstacles of one level, one
  * mesh. `glow`: how strongly light shows on this ground, 1 in the cave and under 0.7 on snow and
- * sand, where light is painted and not added.
+ * sand, where light is painted and not added. `steps` does ahead what `build` needs, in small
+ * pieces, for a warm-up; `build` works without it.
  */
 /** @typedef {{ background: number, glow: number, build(preset: QualityPreset): any,
- *              rocks(rocks: Rock[], preset: QualityPreset): any }} Place */
+ *              rocks(rocks: Rock[], preset: QualityPreset): any,
+ *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
 
 /** Space in CSS pixels that the buttons take, which the camera keeps free. */
 /** @typedef {{ top: number, right: number, bottom: number, left: number }} Insets */
