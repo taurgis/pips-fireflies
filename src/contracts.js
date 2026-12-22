@@ -275,7 +275,9 @@
  * Made by `audio/index.js`: `createAudio()`. For `lit`, `nth` of `of` lanterns: together they play
  * one tune that ends on the octave. `glow` is a note that hangs, `lit` closes its chord, and `out`
  * lets it die away softly. `keep`: play it when a sleeping context wakes, within a second.
- * `then`: what Pip says after the effect. Pip never talks over 'late', 'wake' and 'solved'.
+ * `then`: what Pip says after the effect. Pip never talks over 'late', 'wake', 'solved', 'map' and
+ * 'jar'. `nth` counts from 1. `side`: the part of the lantern, for 'glow' and 'out'. `color`: the
+ * light, for 'pick', and its new colour for 'paint'.
  */
 /** @typedef {{
  *   unlock(): void, setMuted(muted: boolean): void,
