@@ -21,6 +21,7 @@ export function createSession(level) {
   const history = [];
   let helped = 0;
   let attempts = 0;
+  let won = false;
 
   const flight = () => fly(level, paths);
   const change = (next) => {
@@ -77,7 +78,9 @@ export function createSession(level) {
     flight,
     launch() {
       attempts += 1;
-      return flight();
+      const next = flight();
+      won = won || next.ok;
+      return next;
     },
     help() {
       helped = Math.min(3, helped + 1);
@@ -87,6 +90,6 @@ export function createSession(level) {
     get attempts() { return attempts; },
     get ready() { return paths.every(Boolean); },
     get canUndo() { return history.length > 0; },
-    get solved() { return flight().ok; },
+    get solved() { return won; },
   };
 }

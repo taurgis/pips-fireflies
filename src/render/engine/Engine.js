@@ -7,7 +7,7 @@
  * models follows at the next level, because they read `preset`.
  *
  * The shadow map is redrawn with every lively picture, and otherwise only ten
- * times a second: the furniture never moves and the toys hardly do.
+ * times a second: the scenery never moves and the figures hardly do.
  */
 
 import {
@@ -21,7 +21,7 @@ import { GRADE } from './tone.js';
 
 installToonShading();
 
-/** How often the shadows follow a toy that breathes. */
+/** How often the shadows follow a figure that breathes. */
 const SHADOW_FPS = 10;
 
 /** What `quality.js` wants to know about this device. */
@@ -53,7 +53,7 @@ export function createEngine(canvas, { quality } = {}) {
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new Scene();
-  // A long lens: the mat looks almost flat on, and tiles far and near stay alike.
+  // A long lens: the board looks almost flat on, and near and far stay alike.
   const camera = new PerspectiveCamera(22, 1, 1, 200);
   const sun = addLights(scene, { shadows: true });
   const shadows = createTicker(SHADOW_FPS);

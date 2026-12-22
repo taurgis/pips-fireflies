@@ -1,0 +1,26 @@
+export default {
+  nl: {
+    home: 'Naar het begin',
+    level: 'Level {number}',
+    go: 'Vlieg!',
+    undo: 'Stap terug',
+    clear: 'Wissen',
+    help: 'Vraag Pip',
+    solved: 'Alle lantaarns branden!',
+    next: 'Volgende',
+    again: 'Nog eens',
+    missed: 'Bijna! Probeer een andere weg.',
+  },
+  en: {
+    home: 'To the start',
+    level: 'Level {number}',
+    go: 'Go!',
+    undo: 'Step back',
+    clear: 'Wipe',
+    help: 'Ask Pip',
+    solved: 'Every lantern is lit!',
+    next: 'Next',
+    again: 'Again',
+    missed: 'Nearly! Try another way.',
+  },
+};

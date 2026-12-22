@@ -23,12 +23,12 @@ export const DETAIL = Object.freeze({
   saver: { level: 0, box: 0, big: [8, 6], mid: [6, 4], small: [5, 3], tiny: [4, 3], sides: 6, ring: [3, 6], tube: [4, 4] },
 });
 
-/** Rooms on High: round things get more corners; flat boxes would gain nothing. */
+/** Places on High: round things get more corners; flat boxes would gain nothing. */
 export const ROUND = Object.freeze({ level: 2, box: 1, big: [18, 12], mid: [12, 8], small: [8, 5], tiny: [6, 3], sides: 16, ring: [6, 16], tube: [10, 7] });
 /**
  * Pip per quality: he is the largest thing a child looks at. Old iPads play on
- * Balanced, where a finer Pip would take the room that new toys need, so there
- * only his head and tail are a step rounder than a toy.
+ * Balanced, where a finer Pip would take the room that other figures need, so there
+ * only his head and tail are a step rounder than the rest.
  */
 export const PIP_DETAIL = Object.freeze({
   high: { level: 2, box: 1, big: [18, 12], mid: [11, 8], small: [8, 5], tiny: [5, 3], sides: 12, ring: [5, 14], tube: [10, 11] },
@@ -114,7 +114,7 @@ export function soft(hex) {
   return { dark: new Color(hex).multiplyScalar(0.72), light: new Color(hex).lerp(new Color(1, 1, 1), 0.08) };
 }
 
-/** Shades of grey that take the toy's colour where `tint` is above 0. */
+/** Shades of grey that take the item's colour where `tint` is above 0. */
 export const CLAY = Object.freeze({ dark: new Color(0.7, 0.7, 0.7), light: new Color(1, 1, 1) });
 
 const matrix = new Matrix4();
@@ -241,7 +241,7 @@ export function surfaceZ({ c, r }, x, y, inset = 0) {
   return c[2] + r[2] * Math.sqrt(Math.max(0, k)) - inset;
 }
 
-/** Half a millimetre of the mat, so that the sines of one corner land together. */
+/** Half a millimetre of the board, so that the sines of one corner land together. */
 const GRID = 2000;
 /** A very sharp point would grow a long spike; this is the most a line is stretched. */
 const MITRE = 1.75;

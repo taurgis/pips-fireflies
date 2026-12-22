@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 
 ![The board in each of the eight places of the night](docs/reference/places.jpg)
 
-**Status:** designed, and being built on this branch. Nothing to play yet. The picture is a sketch.
+**Status:** designed, and being built on this branch. The foundation is there, with one test level of plain boxes; there is no game to play yet. The picture is a sketch.
 
 | Document | What it answers |
 | --- | --- |
@@ -23,6 +23,7 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 npm ci
 npm run dev                             # the game, on this computer
 npm run verify                          # every check, and the build
+npm run e2e                             # the built game in a real browser (needs: npx playwright install chromium)
 node docs/reference/rules/check.mjs     # the rules, on eight example levels
 node docs/reference/ideas/check.mjs     # the six further ideas
 ```

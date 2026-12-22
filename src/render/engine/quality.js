@@ -10,7 +10,7 @@ import { QUALITY_PRESETS } from '../../shared/settings.js';
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 
 /**
- * `actorInk` is the ink line around toys and Pip, `sceneInk` the one around the room,
+ * `actorInk` is the ink line around figures and Pip, `sceneInk` the one around the scenery,
  * `fill` the cool light from behind.
  * @type {Readonly<Record<QualityPreset, {
  *   pixelRatio: number, maxPixels: number, shadows: boolean, shadowMapSize: number,

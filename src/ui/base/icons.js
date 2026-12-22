@@ -11,8 +11,6 @@ const PATHS = {
   chevronBack: 'M15 5l-7 7 7 7',
   chevronNext: 'M9 5l7 7-7 7',
   home: 'M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5',
-  rooms: 'M5 21V4h14v17M3 21h18M15 12v1',
-  shelf: 'M3 11h18M3 20h18M5 11V6h4v5M14 11a2.5 3 0 0 1 5 0M6 20v-4a2 2 0 0 1 4 0v4M13 20v-5h6v5',
   // What a button does.
   undo: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3',
   restart: 'M19 12a7 7 0 1 1-2.5-5.4M17 2.5V7h-4.5',
@@ -43,24 +41,8 @@ const PATHS = {
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   water: 'M6 4h12l-1.6 16H7.6zM6.8 11.5c1.8-1.3 3.4 1.3 5.2 0s3.4 1.3 5.2 0',
   moon: 'M19 14.5A8 8 0 0 1 9.5 5a8 8 0 1 0 9.5 9.5zM15 4h5l-5 5h5',
-  chest: 'M3 11h18v9H3zM3 11c0-4 2.5-6 5-6h8c2.5 0 5 2 5 6M10 11v3h4v-3',
-  // A wind-up key: the card's picture when the board has none.
-  key: 'M12 13v8M9 18h6M12 13c-2-3-8-6-8-1s6 3 8 1zm0 0c2-3 8-6 8-1s-6 3-8 1z',
   // Its fingertip is at (11, 2) of a 32 by 40 box; play.css counts on that.
   hand: 'M8 21V5a3 3 0 0 1 6 0v12a3 3 0 0 1 5.5 0 3 3 0 0 1 5.5 1 3 3 0 0 1 5 2v7c0 7-4 11-10 11h-2c-4 0-6-2-8-5l-7-10c-1.5-2.5 2-5 4.5-2.5z',
-  // What a clever moment was, beside the tick (signs.js).
-  dots2: 'M7 12h.01M17 12h.01',
-  dots3: 'M4 12h.01M12 12h.01M20 12h.01',
-  flag: 'M6 21V4M6 4h12l-3 4 3 4H6',
-  hat: 'M12 4 6 19h12zM12 4V2M9 15h6',
-  jack: 'M5 14h14v7H5zM9 14l6-2-6-2 6-2M10 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
-  mat: 'M4 4h16v16H4zM4 12h16M12 4v16',
-  // One per room: a block, a duck, a teapot, a flower, a roof with a window.
-  room1: 'M4 9h11v11H4zM4 9l5-5h11v11l-5 5M15 9l5-5',
-  room2: 'M9 10a4 4 0 1 1 7.5-2H20l-3 2.5c3 1 4 3 4 4.5 0 3-3 5-8 5s-9-2-9-7c3 1.5 5 1 7-1zM13 7.5v.5',
-  room3: 'M6 11a6 6 0 0 1 12 0v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM6 14 2.5 8M18 11a3.5 3.5 0 0 1 0 7M9 5h6M12 3v2',
-  room4: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 9.5C9 9 9 3 12 3s3 6 0 6.5zM14.5 12c.5-3 6.5-3 6.5 0s-6 3-6.5 0zM12 14.5c3 .5 3 6.5 0 6.5s-3-6 0-6.5zM9.5 12c-.5 3-6.5 3-6.5 0s6-3 6.5 0z',
-  room5: 'M2 14 12 4l10 10M5 11v9h14v-9M12 11.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
 };
 
 /** @typedef {keyof typeof PATHS} IconName */

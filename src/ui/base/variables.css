@@ -1,11 +1,13 @@
 :root {
   color-scheme: light;
 
-  /* The ink of the Pip series, the same as the outlines of the 3D toys. */
+  /* The ink of the Pip series, the same as the outlines of the 3D figures. */
   --ink: #173f45;
   --ink-soft: #425e66;
   --paper: #fffbf1;
-  --room: #f6e2bd;
+  --room: #1b2a4c;
+  /* Text straight on the night; on paper it is --ink. */
+  --on-night: #fffbf1;
   --sun: #ffc53d;
   --mint: #8fd0c2;
   --coral: #ff6f61;
@@ -48,7 +50,7 @@
 /* Korean breaks a line between words, not inside one. */
 :root:lang(ko) * { word-break: keep-all; overflow-wrap: break-word; }
 
-/* A tablet has larger buttons (ui/play/play.css), so the mat leaves more room. */
+/* A tablet has larger buttons (ui/play/play.css), so the board leaves more room. */
 @media (min-width: 700px) and (min-height: 700px) {
   :root { --hud-top: 92px; --hud-bottom: 112px; }
 }

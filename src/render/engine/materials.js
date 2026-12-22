@@ -58,12 +58,12 @@ export function installToonShading() {
 
 const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
 
-/** Vertex colours only: the room, Pip and every part that keeps its own colour. */
+/** Vertex colours only: the scenery, Pip and every part that keeps its own colour. */
 export const plainMaterial = soft();
 
 /**
  * Vertex colours times a colour per instance, as far as the `tint` of a vertex
- * says: 1 takes the toy's colour, 0 keeps its own, in between is a lighter shade.
+ * says: 1 takes the item's colour, 0 keeps its own, in between is a lighter shade.
  * Needs the attributes `tint` and (per instance) `instanceTint`.
  */
 export const tintedMaterial = soft();
@@ -72,7 +72,7 @@ tintedMaterial.onBeforeCompile = (shader) => {
     .replace('#include <common>', '#include <common>\nattribute float tint;\nattribute vec3 instanceTint;')
     .replace('#include <color_vertex>', '#include <color_vertex>\n\tvColor.rgb *= mix( vec3( 1.0 ), instanceTint, tint );');
 };
-tintedMaterial.customProgramCacheKey = () => 'wind-up-tint';
+tintedMaterial.customProgramCacheKey = () => 'pip-tint';
 
 /**
  * Back faces pushed out along `inkNormal` (geo.js), or along the normal for a
@@ -118,7 +118,7 @@ function inkMaterial(thickness, { foot, floor }) {
   });
 }
 
-/** Around toys and Pip. The engine hides it on Battery saver. */
+/** Around figures and Pip. The engine hides it on Battery saver. */
 export const actorInk = inkMaterial(0.022, { foot: 0, floor: 0 });
-/** Around the room. The engine hides it below High. */
+/** Around the scenery. The engine hides it below High. */
 export const sceneInk = inkMaterial(0.022, { foot: FLOOR, floor: FLOOR + 0.045 });

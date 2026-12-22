@@ -1,6 +1,6 @@
 /**
- * @file The light of every picture the game draws: the board, the toy on the
- * card after a level, and the shelf with Pip.
+ * @file The light of every picture the game draws: the board, and Pip and the
+ * jars on the screens.
  */
 
 import { DirectionalLight, HemisphereLight } from 'three';
@@ -11,7 +11,7 @@ const SKY_ALONE = 1.75;
 
 /**
  * Warm sky from above and a low sun from the front left. With `shadows`, as on
- * the board, the sun can also cast one over the mat, and a cool fill comes from
+ * the board, the sun can also cast one over the board, and a cool fill comes from
  * behind. The engine decides per quality whether it does cast.
  *
  * @param {import('three').Scene} scene
@@ -28,7 +28,7 @@ export function addLights(scene, { shadows = false } = {}) {
   }
   sun.position.set(-5, 12, 7);
   sun.target.position.set(0, 0, 1);
-  // Covers the largest mat with the chest and Pip below it.
+  // Covers the board with Pip below it.
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 7, bottom: -7, near: 2, far: 32 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.035;

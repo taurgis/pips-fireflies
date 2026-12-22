@@ -1,0 +1,55 @@
+/* The screen lies over the board and takes no finger itself, only its buttons. */
+.play { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+#ui-root > .play { pointer-events: none; }
+.play .btn, .play-card { pointer-events: auto; }
+.play-icon { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.play-top {
+  position: absolute;
+  top: max(var(--space-2), var(--safe-top));
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--on-night);
+}
+.play-top h1 { font-size: 22px; }
+.play-bottom {
+  position: absolute;
+  bottom: max(var(--space-3), var(--safe-bottom));
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+}
+.play-go { min-width: 120px; }
+/* Beside Pip, not over his face. */
+.play-pip { position: absolute; transform: translate(24px, -50%); }
+.play-bubble {
+  position: absolute;
+  bottom: calc(var(--hud-bottom) + var(--safe-bottom));
+  left: var(--space-3);
+  right: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  color: var(--ink);
+}
+.play-card {
+  position: absolute;
+  bottom: max(var(--space-3), var(--safe-bottom));
+  left: var(--space-3);
+  right: var(--space-3);
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  text-align: center;
+  color: var(--ink);
+}
+.play-card h2 { width: 100%; font-size: 22px; }

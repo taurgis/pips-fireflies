@@ -1,0 +1,18 @@
+.home {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--on-night);
+  background: var(--room);
+}
+.home-play { flex-direction: column; min-width: 200px; min-height: 80px; }
+.home-play small { font-size: 0.75em; }

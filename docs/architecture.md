@@ -20,7 +20,7 @@ flowchart LR
 
 ## 2. Contracts
 
-[`src/contracts.js`](../src/contracts.js) holds the types and what each call means. It is there already, before any code. Changing it is a small commit of its own by the package that owns it at that moment ([plan.md](plan.md), "Shared files"), and the message names the packages it affects.
+[`src/contracts.js`](../src/contracts.js) holds the types and what each call means. It was there before any code. `npm run typecheck` checks it and every file in `src/` that names it. Changing it is a small commit of its own by the package that owns it at that moment ([plan.md](plan.md), "Shared files"), and the message names the packages it affects.
 
 | Module | Interface |
 | --- | --- |

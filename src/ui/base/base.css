@@ -38,6 +38,7 @@ h1, h2, h3 { font-family: var(--display); }
   gap: var(--space-3);
   padding: var(--space-4);
   text-align: center;
+  color: var(--on-night);
   background: var(--room);
   pointer-events: auto;
 }
