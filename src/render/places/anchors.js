@@ -1,10 +1,18 @@
 /**
- * @file Where Pip and the moon stand and what the camera keeps in view, the same
- * in every place. A stand-in; package G1 owns this file. The ground is y = 0.
+ * @file The board's size, where Pip and the moon stand, and what the camera
+ * keeps in view. The same in every place, so that no place frames differently.
+ * The ground is y = 0; x runs to the right, z towards the camera.
  */
 
+/** Every level and device has this board (docs/design.md section 3). */
+export const BOARD = Object.freeze({ w: 8, h: 10.4 });
+
+/** Room that standing things leave around Pip and the moon. */
+export const PIP_ROOM = 0.9;
+export const MOON_ROOM = 0.8;
+
 /** @param {number} w @param {number} h the board */
-export function anchors(w, h) {
+export function anchors(w = BOARD.w, h = BOARD.h) {
   return {
     pip: { x: -w / 2 + 0.7, y: 0, z: h / 2 + 0.9, turn: 0.4 },
     moon: { x: w / 2 - 0.7, y: 0, z: -h / 2 - 0.9 },

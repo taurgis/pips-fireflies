@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a4c; font: 13px system-ui, sans-serif; }
+  #scene { width: 100%; height: 100%; display: block; }
+  form { position: fixed; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: rgb(0 0 0 / 0.55); color: #fff; }
+  output { flex-basis: 100%; }
+  body.bare form { display: none; }
+  body.grey #scene { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<!--
+  A look at each place, for the one who builds it: `npm run dev`, then
+  /tools/places.html. It shows the board with the obstacles of a draft level,
+  and counts what the place and the obstacles add to a frame.
+  In the address: ?level=12&place=pond&quality=saver&grey&lines&bare
+-->
+<canvas id="scene"></canvas>
+<form>
+  <label>place <select name="place"></select></label>
+  <label>level <select name="level"></select></label>
+  <label>quality <select name="quality"><option>high</option><option selected>balanced</option><option>saver</option></select></label>
+  <label><input type="checkbox" name="lines"> lines of the plan</label>
+  <label><input type="checkbox" name="grey"> grey</label>
+  <output></output>
+</form>
+<script type="module">
+  import drafts from '../docs/reference/level-drafts.json';
+  import { createSession } from '../src/core/session.js';
+  import { createEngine } from '../src/render/engine/Engine.js';
+  import { freeScenery, placeFor } from '../src/render/places/index.js';
+  import { createBoard } from '../src/render/scene/BoardScene.js';
+  import { PARTS } from '../src/shared/campaign.js';
+
+  const levels = Array.isArray(drafts) ? drafts : drafts.levels;
+  const form = document.querySelector('form');
+  const out = document.querySelector('output');
+  const query = new URLSearchParams(location.search);
+
+  for (const name of new Set(PARTS)) form.place.add(new Option(name));
+  for (const level of levels) form.level.add(new Option(`${level.id} (${level.rocks.length} obstacles)`, level.id));
+  const firstWithRocks = levels.find((level) => level.rocks.length > 1) ?? levels[0];
+  form.level.value = query.get('level') ?? firstWithRocks.id;
+  form.place.value = query.get('place') ?? levels.find((level) => String(level.id) === form.level.value).place;
+  form.quality.value = query.get('quality') ?? 'balanced';
+  form.lines.checked = query.has('lines');
+  form.grey.checked = query.has('grey');
+  document.body.classList.toggle('bare', query.has('bare'));
+
+  const engine = createEngine(document.getElementById('scene'), { quality: form.quality.value });
+  const board = createBoard(engine);
+  // About the room that the buttons of a level take.
+  board.setInsets({ top: 64, right: 0, bottom: 96, left: 0 });
+
+  /** The board asks for its scenery; keep what it got, to count it and to free it. */
+  let made = [];
+  function show() {
+    for (const object of made) freeScenery(object);
+    made = [];
+    const real = placeFor(form.place.value);
+    const keep = (object) => {
+      made.push(object);
+      return object;
+    };
+    const watched = { ...real, build: (preset) => keep(real.build(preset)), rocks: (rocks, preset) => keep(real.rocks(rocks, preset)) };
+    const level = levels.find((entry) => String(entry.id) === form.level.value);
+    const session = createSession(level);
+    engine.setQuality(form.quality.value);
+    board.load(level, session.flight(), watched);
+    if (form.lines.checked) {
+      for (let step = 0; step < 3; step++) session.help();
+      board.lines(session.flight());
+    }
+    document.body.classList.toggle('grey', form.grey.checked);
+    count();
+  }
+
+  /** What one frame costs with and without the scenery. */
+  function count() {
+    const draw = () => {
+      engine.render(true);
+      return { ...engine.renderer.info.render };
+    };
+    const all = draw();
+    const part = made.map((object) => {
+      object.visible = false;
+      const without = draw();
+      object.visible = true;
+      return { calls: all.calls - without.calls, triangles: all.triangles - without.triangles };
+    });
+    draw();
+    const [place, rocks] = part;
+    window.__places = { place, rocks, all: { calls: all.calls, triangles: all.triangles }, held: engine.renderer.info.memory.geometries };
+    out.textContent = `place ${place.calls} calls, ${place.triangles} triangles; obstacles ${rocks.calls} calls, ${rocks.triangles} triangles; frame ${all.calls} calls, ${all.triangles} triangles`;
+  }
+
+  form.addEventListener('change', (event) => {
+    if (event.target === form.level) form.place.value = levels.find((entry) => String(entry.id) === form.level.value).place;
+    show();
+  });
+  window.addEventListener('resize', () => {
+    engine.resize();
+    show();
+  });
+  show();
+  let last = performance.now();
+  const frame = (now) => {
+    board.update(Math.min(0.1, (now - last) / 1000));
+    last = now;
+    engine.render(true);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
