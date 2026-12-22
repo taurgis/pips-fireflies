@@ -2,7 +2,7 @@
 
 Written on 2026-12-22. Why it looks like this: [research/levels.md](research/levels.md). The rules of every idea: [design.md](design.md) sections 3 and 4. The packages that make the levels: [plan.md](plan.md).
 
-There is a draft for every place: [`reference/level-drafts.json`](reference/level-drafts.json), in the form of `Level` in `src/contracts.js`, with plans that pass the strict check. The extra field `draft` holds the ideas, the tries of a simulated child, and what is wrong with it. **A program chose the drafts. Nobody has looked at them.** Levels 21 to 50 are built and do not use their drafts ([progress/L2.md](progress/L2.md)).
+There is a draft for every place: [`reference/level-drafts.json`](reference/level-drafts.json), in the form of `Level` in `src/contracts.js`, with plans that pass the strict check. The extra field `draft` holds the ideas, the tries of a simulated child, and what is wrong with it. **A program chose the drafts. Nobody has looked at them.** Levels 21 to 100 are built and do not use their drafts ([progress/L2.md](progress/L2.md), [progress/L3.md](progress/L3.md)).
 
 ## 1. Twenty parts of ten levels
 
@@ -15,11 +15,11 @@ A part is ten levels in one place, in one file: `src/levels/part-01.js` to `part
 | 3 | 21-30 | Pond | Two of one colour | twins |
 | 4 | 31-40 | Pond | Hedgehog | hedgehog |
 | 5 | 41-50 | Pond | | twins; hedgehog; none |
-| 6 | 51-60 | Mushroom wood | Sleepyhead | sleepyhead |
+| 6 | 51-60 | Mushroom wood | Sleepyhead | sleepyhead; once with hedgehog |
 | 7 | 61-70 | Mushroom wood | | sleepyhead; hedgehog; twins |
-| 8 | 71-80 | Beach | Mirror | mirror |
+| 8 | 71-80 | Beach | Mirror | mirror; once with sleepyhead |
 | 9 | 81-90 | Beach | Three colours | three; three + twins; three + hedgehog |
-| 10 | 91-100 | Beach | | mirror; three + sleepyhead; twins |
+| 10 | 91-100 | Beach | | mirror; three + sleepyhead; twins; once three + mirror |
 | 11 | 101-110 | Snow | Old firefly | round |
 | 12 | 111-120 | Snow | | round + twins; sleepyhead + three; mirror + sleepyhead |
 | 13 | 121-130 | Roofs | In turn | turn |
