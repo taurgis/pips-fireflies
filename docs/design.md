@@ -40,7 +40,7 @@ These are exact. [`reference/rules/`](reference/rules/) implements them, and `no
 
 **Lines.** A line starts at its firefly and may end anywhere. It may pass the same lantern twice. A light without a line stays at home. A line slides past bushes, stones and long hedges and never fails on them: it stays 0.42 from their edge, and 0.45 from the edge of the board.
 
-**Lantern.** It wants two lights, usually of different colours. A light is *at* a lantern when its line comes within 1.0; the moment is its closest point. The first light keeps the lantern warm for 2 steps. If the other is there within that time, before or after, the lantern lights up and stays lit. It counts at any visit, by any two different lights of the right colours.
+**Lantern.** It wants two lights, usually of different colours. A light is *at* a lantern when its line comes within 1.0; the moment is its closest point. The first light keeps the lantern warm for 2 steps (a little longer in a few of the first levels, `level.warm`). If the other is there within that time, before or after, the lantern lights up and stays lit. It counts at any visit, by any two different lights of the right colours.
 
 **Sleeping hedgehog.** One light at a time may pass within 1.2 of it. When two are there at the same moment it wakes, and the night has to be tried again.
 
@@ -93,19 +93,22 @@ If the child test says that nine ideas are too many, the old firefly or the thre
 **Flying along.** While a line is being drawn, the other lights stand on their own lines at the same number of steps. Lanterns glow and light up in this preview exactly as they will in the real flight. When the finger lifts, all glide home in 0.45 s.
 If that proves too busy in the child test: show only the lights that share a lantern with the one being drawn.
 
-**After a miss.** The lines stay. The board shows it first, words come second:
+**After a miss.** The lines stay. The flight goes back to the moment it went wrong and holds there, 2.6 to 3 seconds; a tap goes on. Then the lights go home, and only then Pip says something.
 
-| What happened | The board shows | Pip says, for example |
-| --- | --- | --- |
-| Too far apart (`late`) | The lantern wobbles. A white circle on the line of the late light marks where it was when the first one came | "Nearly! When Blue was at this lantern, Yellow was still at the white circle" |
-| Only one light came (`alone`) | The empty half of the lantern blinks in the shape that is missing | "This lantern wants two lights" |
-| A sleepyhead was never fetched (`abed`) | It snores and its bed blinks | "Sleepyhead is still in bed" |
-| Lights came before the lantern's turn (`order`) | The dots of the lantern that has to burn first blink | "First the lantern with one dot" |
-| The hedgehog woke (`wake`) | The hedgehog sits up, its circle turns red, the two lights blink | "Two lights at once! Let one fly around" |
+| What happened | The board shows |
+| --- | --- |
+| Too far apart (`late`) | The early light waits at its lantern, and a ring around it shrinks. A white circle stands around the late light, on its line, and the piece it still had to fly blinks |
+| A light never came (`alone`) | The early light waits; the empty part of the lantern blinks in the shape that is missing |
+| It never came because its light ran out | It stands dark at the end of its line; the rest of the way blinks |
+| The hedgehog woke (`wake`) | The hedgehog sits up, its circle turns red, both lights stand still in it |
+| A sleepyhead was never fetched (`abed`) | It snores and its bed blinks |
+| Lights came before the lantern's turn (`order`) | The dots of the lantern that has to burn first blink |
 
-**Help comes in three steps,** each after a tap on Pip or a longer quiet spell: the lantern that can light first; then one line drawn; then the whole plan. Pip never takes over by himself beyond the first step.
+Never a cross, a buzzer, "wrong" or a count of tries.
 
-**Teaching.** How the first levels teach that two lights must arrive *together* is worked out separately and leads for levels 1 to 10, Pip's lines and what a miss shows: `docs/onboarding.md`, with its research in `docs/research/onboarding.md`. Where it differs from this section, that document counts. Until it is there, nobody fixes the order or the contents of levels 1 to 10. Known already: a level can start with a line that is already drawn (`given`), and the save keeps how much help each idea still needs (together, order, light, hedgehog, ...), so that help fades when a child succeeds and returns when it is stuck.
+**Help comes in three steps:** a light or lantern to think about; a pale line that the child draws over; all lines, after which the child taps Go. After repeated misses the first two come by themselves. The third comes only when the child taps Pip.
+
+**Teaching.** [onboarding.md](onboarding.md) leads for how the game teaches that two lights must arrive *together*: levels 1 to 10, Pip's words, what a miss shows, when help comes, and the form in which every later idea is introduced (**Pip tries, his mistake shows the rule, the child mends one line**). Where it differs from this document, onboarding.md counts. Its reasons: [research/onboarding.md](research/onboarding.md).
 
 ## 6. Eight places in one night
 
@@ -167,7 +170,7 @@ It runs beside the build, as soon as levels 1 to 10 are online. One or two child
 
 | Question | Good sign | If not |
 | --- | --- | --- |
-| Is "arriving together" clear? | Level 2 works without an explanation | See `docs/onboarding.md` |
+| Is "arriving together" clear? | Level 4 works without the pale line | See [onboarding.md](onboarding.md) section 8, which leads for this test |
 | Does the child see the others fly along? | It looks at them, or waits for them, while drawing | Show only the lights that need the same lantern |
 | What changes after a miss? | It draws another route, not a squiggle | More levels with two lights before three |
 | Later: are the mirror, the old firefly and the dots clear? | It needs no words | Another picture, or leave the idea out |

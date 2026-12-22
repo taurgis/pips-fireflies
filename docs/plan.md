@@ -12,8 +12,7 @@ flowchart LR
   C1[C1 Rules] --> T1[T1 Level tools]
   A0 --> T1
   G1 & F1 & C1 --> B1[B1 Board]
-  O{{docs/onboarding.md}} --> ON[ON First levels, coach]
-  T1 & U1 & B1 --> ON
+  T1 & U1 & B1 --> ON[ON First levels, coach]
   U1 --> H1[H1 Start, night map]
   P1 --> S1[S1 Settings]
   A2[A2 Sound] --> D1
@@ -35,7 +34,7 @@ A package can start when what it needs is done. "Done" means that `docs/progress
 | 2 | G1, F1, U1, P1 | A0 |
 | | T1 | A0, C1 |
 | 3 | B1 | C1, G1, F1 |
-| | ON | `docs/onboarding.md`, C1, T1, U1; its board part after B1's first push |
+| | ON | C1, T1, U1; its board part after B1's first push |
 | | H1 | A0, U1 |
 | | S1 | P1 |
 | | G2, G3 | G1 |
@@ -97,9 +96,9 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 **Read.** design.md sections 3 to 5, architecture.md section 2, `docs/reference/{rules,ideas}/`.
 **Build.**
 1. `path.js` from `reference/rules/path.mjs`: bushes and hedges, and fast enough for every frame (architecture.md, "A line under the finger").
-2. `flight.js` from `reference/ideas/rules.mjs`, which already holds the basic rules and all six ideas, split into readable parts. It returns the `Flight` of the contract.
-3. `miss.js`: the one thing the child can do most about, for every `why`.
-4. `session.js`: grabbing (a light, the end of a line, a line halfway), a stroke with limited light, undo without limit, wipe that can be undone, lines that are `given`.
+2. `flight.js` from `reference/ideas/rules.mjs`, which already holds the basic rules and all six ideas, split into readable parts. It returns the `Flight` of the contract, uses `level.warm` where it is given, and has the event `out`.
+3. `miss.js`: the earliest moment that went wrong, for every `why`, with the facts of [onboarding.md](onboarding.md) sections 4 and 9.
+4. `session.js`: grabbing (a light, the end of a line, a line halfway), a stroke with limited light, undo without limit, wipe that can be undone, lines that are `given`, Pip's own lines (`demo`), and the pale line of help step 2, for which the light's own line makes way.
 5. `solver.js`: from `reference/level-study/solve.mjs`, which knows all ideas, rewritten to be read. `help.js` on top of it: three steps, and the plan that is closest to what the child has drawn.
 6. `feats.js`: about eight clever moments (design.md section 7). A thinking level is one with `dots` 2 or 3.
 
@@ -109,7 +108,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 **Goal.** Everything you hear.
 **Files.** `src/audio/`, `tools/sound-levels.mjs`, `tools/sounds.html`.
 **Read.** design.md section 9, `docs/reference/music/README.md`, the lines on sound in lessons.md.
-**Build.** The engine, Pip's voice, the reader and the watch over the context from Wind-Ups. The eight tunes and themes. The effects of `SoundName`: `glow` is a soft question, `lit` its answer, `up` a yawn that turns into a hum, `wake` a sleepy snuffle and not a fright, `late` never sounds like a punishment. The lit lanterns of a level play one tune that ends on the octave. Beach borrows the tune of the pond.
+**Build.** The engine, Pip's voice, the reader and the watch over the context from Wind-Ups. The eight tunes and themes. The effects of `SoundName`: `glow` is a note that hangs, `lit` closes its chord, `out` lets it die away softly ([onboarding.md](onboarding.md) section 5, "Sound"), `up` a yawn that turns into a hum, `wake` a sleepy snuffle and not a fright, `late` never sounds like a punishment. The lit lanterns of a level play one tune that ends on the octave. Beach borrows the tune of the pond.
 **Done when.** Every sound has a test for length and peak. `sound-levels.mjs` puts music between -21 and -25 LUFS and every effect within its target. The song test passes for eight themes, and notes stay under 6 MB per theme. No audio exists before the first tap, and none while muted. `tools/sounds.html` plays everything for an adult.
 
 ## 3. Parts (wave 2)
@@ -117,7 +116,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### T1 Level tools
 **Needs.** A0, C1. **Files.** `tools/levels.mjs`, `tools/levels/`, `tests/tools/`, `tests/levels/`.
 **Read.** level-plan.md sections 2, 3 and 5, `docs/reference/level-study/README.md`.
-**Build.** `npm run levels check` with the seven rules, for every `part-NN.js` in the folder, also when it is not live yet. `show 37` writes a picture (SVG, outside the repository) with lights, lanterns, obstacles and the plan, and prints what the solver knows. `draft 37` prints the draft as level data. `find 37 --count 20` searches boards for that place. Same seed, same answer.
+**Build.** `npm run levels check` with the seven rules and the exceptions for teaching (section 3), for every `part-NN.js` in the folder, also when it is not live yet. `show 37` writes a picture (SVG, outside the repository) with lights, lanterns, obstacles and the plan, and prints what the solver knows. `draft 37` prints the draft as level data. `find 37 --count 20` searches boards for that place. Same seed, same answer.
 **Done when.** `check` accepts at least 180 of the 200 drafts and says for the others which rule they break; the report lists them. It refuses one made-up bad level for each rule. A check of 200 levels takes under 60 seconds, in parallel processes. `find` fills *show*, *sly* and *peak* places of parts 3, 8, 13 and 20 within a minute each.
 
 ### G1 Place kit and garden
@@ -134,8 +133,8 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 
 ### U1 Play screen
 **Needs.** A0. Uses the stub board. **Files.** `src/ui/play/` except `coach.js` and `ideas/`.
-**Read.** design.md sections 5, 7 and 8, architecture.md section 4 ("Fingers", "Board on the screen").
-**Build.** Go, Step back, Wipe, Home, the level, the light bar (only where light is limited), Pip as the button for help with its sign, the bubble with read-aloud, the solved card, the tired card, the card at the end of a part with two equal buttons. The bubble makes room while a finger draws. A seam for the coach: it decides what is said, U1 only shows it.
+**Read.** design.md sections 5, 7 and 8, architecture.md section 4 ("Fingers", "Board on the screen"), [onboarding.md](onboarding.md) sections 2 and 9.3.
+**Build.** In the first levels a button appears when it is first of use; a level that was solved before shows them all. Go, Step back, Wipe, Home, the level, the light bar (only where light is limited), Pip as the button for help with its sign, the bubble with read-aloud, the solved card, the tired card, the card at the end of a part with two equal buttons. The bubble makes room while a finger draws. A seam for the coach: it decides what is said, U1 only shows it.
 **Done when.** Tests for every state and button. Screenshots at 375x667, 320x568, 667x375 and 1024x768 in Dutch, with German-length text and in Arabic direction, without cut-off text and with the board at its smallest size or larger. Left-handed too.
 
 ### P1 Platform and save
@@ -150,7 +149,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 **Needs.** C1, G1, F1. **Files.** `src/render/scene/` except `teach.js`, `miss.js` and `ideas/{twins,sleepyhead,mirror,three,round,turn}.js`; `src/input/`.
 **Read.** design.md sections 2, 3, 5 and 9, architecture.md section 2 and "A line under the finger", `reference/prototype/game.js` for the feel.
 **Build.**
-1. **First push: a board that loads, draws and flies**, with the empty seams `teach.js`, `miss.js` and `ideas/`, so that ON and the ideas can start.
+1. **First push: a board that loads, draws and flies**, with the empty seams `teach.js`, `miss.js` and `ideas/`, so that ON and the ideas can start. The board can show a flight at any step, forwards and back, because a miss returns to its moment ([onboarding.md](onboarding.md) section 9.4).
 2. Conductor and parts: fit of the camera with the space of the buttons kept free, lines, flight, arriving, glide home, help, party, good night.
 3. While a finger draws, the others stand on their own lines at the same number of steps, and lanterns glow exactly as they will in the flight.
 4. `ideas/hedgehog.js` and `ideas/flower.js` as the first two, which set the form for the others. Write that form down in architecture.md.
@@ -161,11 +160,11 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 
 ### ON First levels and the coach
 **Goal.** A child understands without reading that the lights must arrive **together**. The owner asked for this in particular.
-**Needs.** `docs/onboarding.md` (made outside this plan; **do not start without it**), C1, T1, U1, and B1's first push for the board part. One package, never split over two threads at the same time.
+**Needs.** C1, T1, U1, and B1's first push for the board part. One package, never split over two threads at the same time.
 **Files.** `src/levels/part-01.js`, `src/ui/play/coach.js` and its messages, `src/ui/play/ideas/index.js`, `src/render/scene/{teach,miss}.js`.
-**Read.** `docs/onboarding.md` and `docs/research/onboarding.md`, all of it. They lead where they differ from design.md or level-plan.md. Also their heading "Needs from other packages".
-**Build.** Levels 1 to 10. The demonstrations of `teach`. What a miss shows, before Pip says anything. Pip's lines at a start, after a miss and as help. The coach: how much help each idea still needs, stored as `help` in the save, fading when a child succeeds and back when it is stuck. The lines and help for limited light and for the hedgehog.
-**Done when.** `npm run levels check` passes for part 1. A test for each level proves what it teaches. A test for each kind of miss proves that the picture comes before the words and points at the right lantern. Tests of the coach: a child that succeeds hears less, a child that is stuck gets the next step, Pip never draws a line unasked. Every line is at most six words in Dutch and English, twelve after a miss. With sound off and nothing read, levels 1 to 3 can still be understood from the picture; the report shows the pictures and says why.
+**Read.** [onboarding.md](onboarding.md) and [research/onboarding.md](research/onboarding.md), all of it. They lead where they differ from design.md or level-plan.md. Section 9 of the first is worked into the contracts and this plan.
+**Build.** Levels 1 to 10, from the data in section 2 there. The demonstrations of `teach`. What a miss shows, before Pip says anything. Pip's lines at a start, after a miss and as help. The coach of section 5. Pip's own try (section 3) in a form that every later idea can use. The words, the miss and the help for `glow`, `hedgehog` and `flower` (section 6).
+**Done when.** `npm run levels check` passes for part 1. Every line of section 7 there has a test. A test for each kind of miss proves that the picture comes before the words and points at the right lantern. A child that succeeds hears less, a child that is stuck gets the next step, and a pale line never counts as a line. Every line is at most six words in Dutch and English, twelve after a miss. With sound off and nothing read, levels 1 to 3 can still be understood from the picture; the report shows the pictures and says why.
 
 ### H1 Start screen and night map
 **Needs.** A0, U1 (for the same buttons and cards). **Files.** `src/ui/home/`, `src/render/stage/`.
@@ -181,7 +180,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### D1 First playable version
 **Goal.** Levels 1 to 10 from start to finish, online, on a real device.
 **Needs.** A2, B1, H1, ON, P1. **Files.** `src/main.js`, `src/app/`, `src/levels/index.js`, `index.html`, `package.json`, `tests/e2e/`, `docs/playtest.md`.
-**Build.** Replace the last stubs. Read all reports in `docs/progress/` and handle the wishes in them. Prepare the first level behind the start screen. A browser test that solves all ten levels by drawing, makes each kind of miss, steps back, wipes, leaves through Home, reloads and goes on. `docs/playtest.md`: one page for an adult in Dutch and English, from design.md section 10 and `docs/onboarding.md`.
+**Build.** Replace the last stubs. Read all reports in `docs/progress/` and handle the wishes in them. Prepare the first level behind the start screen. A browser test that solves all ten levels by drawing, makes each kind of miss, steps back, wipes, leaves through Home, reloads and goes on. `docs/playtest.md`: one page for an adult in Dutch and English, from section 8 of [onboarding.md](onboarding.md).
 **Done when.** The browser test passes upright and on its side. The page is live and works in flight mode after one visit. After a miss all lines are still there. Going Home and back brings the lines back. A step that throws in the board or the sound never ends a level. Calls and triangles are measured for the fullest level. **The report says in its first line that the child test can start.**
 
 ### Child test (people, not a thread)
@@ -205,7 +204,7 @@ An adult plays on a real phone or tablet and then lets a child play, following `
 | L4 | 11-15 | 101-150 |
 | L5 | 16-20 | 151-200 |
 
-**Read.** [level-plan.md](level-plan.md), all of it.
+**Read.** [level-plan.md](level-plan.md), all of it, and [onboarding.md](onboarding.md) section 6 for the first level of a part with something new. L1 to L5 write the `lesson` of that level with `demo`; its words come from ON or from I1 to I3.
 **Build.** Start from the drafts. **They were chosen by a program and not by eye.** Look at every board in the picture of `levels show`. Keep, adjust, or replace. Drafts 3, 9, 28, 119 and 143 are made again. Write one sentence above each level that says what is special. L1 to L5 do not touch `index.js`.
 **Done when.** `npm run levels check` passes for all parts together, after a rebase. The report has a table with number, ideas, tries, dots and the sentence, and shows the boards. It says how many drafts were kept, changed and replaced.
 
@@ -219,7 +218,8 @@ The rules are in C1. This is what a child sees, hears and is told. **Need.** B1;
 | I3 | `round`, `turn` | 101, 121 |
 
 **Files.** `src/render/scene/ideas/<idea>.js`, `src/render/figures/<idea>.js` where a figure is new, `src/ui/play/ideas/<idea>.js`, and `lantern.js` in the order of "Shared files".
-**Build.** The look from design.md section 4, what a miss shows for it, one line from Pip at its first level, its help. With one new figure or sign at most per idea.
+**Read.** [onboarding.md](onboarding.md) sections 3 to 6: every idea is introduced in the same form. Section 6 has the mistake, the miss and the line for each.
+**Build.** The look from design.md section 4, Pip's own try, what a miss shows for it, his words, its help. With one new figure or sign at most per idea.
 **Done when.** The example of `reference/ideas/` can be played in the browser, upright and on its side. The idea reads in greyscale and without words, shown in a picture. The mirrored line draws itself in the same frame. The fullest draft with that idea is within budget. Taking the idea out is: its files, one line in each `index.js`, and its levels.
 
 ### R1 Rewards
@@ -269,4 +269,3 @@ The page is built like that of Wind-Ups, from what the build really does. It nee
 - S1, BR, R1 and the languages can come later without holding up a level.
 - If an idea is late, the parts before it still go live. If it is taken out: level-plan.md section 1.
 - If the child test changes how together is taught, only CT follows. If it changes a rule, C1's files, T1's check and all levels are affected, so say so at once in this file.
-- If the first ten levels wait too long for `docs/onboarding.md`, D1 can go ahead with drafts 1 to 10 as stand-ins. They are then not put before a child.

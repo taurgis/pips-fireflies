@@ -55,7 +55,7 @@ Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 | `solved: number[]` | Level numbers. The map, the next level and the parts follow from it and are not stored |
 | `feats: string[]` | Clever moments, in the order they were earned |
 | `newest: Earned \| null` | What was earned last |
-| `help: { [idea]: number }` | How much help an idea still needs (`docs/onboarding.md`) |
+| `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 5) |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in Wind-Ups |
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. A test says so. Nobody changes the save object in place.

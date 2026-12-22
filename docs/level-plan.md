@@ -10,7 +10,7 @@ A part is ten levels in one place, in one file: `src/levels/part-01.js` to `part
 
 | Part | Levels | Place | New | Ideas, used in turn |
 | --- | --- | --- | --- | --- |
-| 1 | 1-10 | Garden | Arriving together | none. **Led by `docs/onboarding.md`, not by the drafts** |
+| 1 | 1-10 | Garden | Arriving together | none. **Levels, roles and order come from [onboarding.md](onboarding.md) section 2, not from the drafts** |
 | 2 | 11-20 | Garden | Limited light, three lanterns | none |
 | 3 | 21-30 | Pond | Two of one colour | twins |
 | 4 | 31-40 | Pond | Hedgehog | hedgehog |
@@ -32,6 +32,8 @@ A part is ten levels in one place, in one file: `src/levels/part-01.js` to `part
 | 20 | 191-200 | Clouds | | twins + three; round + flower; sleepyhead + hedgehog; mirror + three |
 
 `twins` is two of one colour, `round` the old firefly, `turn` the lanterns that light in turn. Not together: twins with hedgehog, mirror, sleepyhead or turn, and hedgehog with mirror. At most two ideas in one level, besides limited light.
+
+**The first level of a part with something new** follows [onboarding.md](onboarding.md) section 6: at most two lights to think about, no other new thing, and a `lesson` with `demo`, in which Pip's lines go wrong in exactly the way that shows the rule. Levels 11, 31 and 141 have an example there. The drafts for these places have no lesson yet, and some have three lights.
 
 After part 15 nothing new comes. Parts 16 to 20 live from combinations.
 
@@ -88,6 +90,8 @@ A draft that fails is moved, adjusted by hand, or replaced with `npm run levels 
 - 3, 9, 28, 119, 143: too much like another draft. Make them again.
 - 32, 34, 40, 48, 62, 65, 83, 89, 130, 146, 189, 196: a shaky finger wins less than 90% in our second model.
 - 89, 119, 149, 159, 169, 179, 193: one simulated child in ten needs 12 tries or more. Keep at most half of them, and make sure that the help solves it in three steps.
+
+**Exceptions for teaching.** Levels with `idea: 'together'` may have a plan with a detour of up to 4 steps. In part 1 the ranges of the roles do not count, and "nearest first fails" counts only in levels 6, 8 and 9. A `demo` has to fail with the miss it is meant to show. The other tests of [onboarding.md](onboarding.md) section 7 belong to package ON.
 
 ## 4. Going live
 

@@ -63,7 +63,7 @@ While playing: "Mooi! Nu het andere lichtje." · *Nice! Now the other light.* "K
 
 ### Level data
 
-Checked: every plan wins with the strict rules, and every demonstration fails as meant. Add `w: 8, h: 10.4` to each. `warm`, `hand`, `auto` and `demo` are wishes, see section 9.
+Checked: every plan wins with the strict rules, and every demonstration fails as meant. Add `w: 8, h: 10.4` to each. `warm`, `hand`, `auto` and `demo` are in the contract, see section 9.
 
 ```js
 { id: 1, role: 'show', dots: 1, place: 'garden', warm: 4,
@@ -287,6 +287,8 @@ One adult, one child of about 7, no explanation beforehand. **Say nothing during
 
 ## 9. Needs from other packages
 
+**Worked into `src/contracts.js`, [plan.md](plan.md), design.md and level-plan.md on 2026-12-22.** The contract leads for the exact names: point 4 became `Miss.s`, `other.rest` and `other.spent`, and point 3 a flag `isNew` when a level starts.
+
 Everything is optional data, so other levels do not change. In brackets: what to do if it is not wanted.
 
 1. **`Level.warm?: number`** (rules, contract). The kind window in steps, 2 by default. Used in levels 1 to 4 and 7. The strict check stays at 1. (Without it the levels still work, and forgive less.)
@@ -302,7 +304,7 @@ Everything is optional data, so other levels do not change. In brackets: what to
 7. **Help step 2 as a pale line** (session, board). The session drops the old line of only that light, as one change that Step back undoes.
 8. **The save** keeps `help` per idea, a number from 0 to 9. `known` and `onKnown` in `PlayCallbacks` fit as they are.
 
-It differs from design.md section 5 in two things: after repeated misses help goes on to the pale line by itself, and `alone` does not say "this lantern wants two lights" but names the colour that is missing.
+design.md section 5 was changed with it: after repeated misses help goes on to the pale line by itself, and `alone` does not say "this lantern wants two lights" but names the colour that is missing.
 
 ## 10. For the other Pip games
 

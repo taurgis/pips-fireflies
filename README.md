@@ -12,6 +12,7 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 | --- | --- |
 | [docs/plan.md](docs/plan.md) | The work packages, their order, who owns which file and what "done" means |
 | [docs/design.md](docs/design.md) | What the game is: rules, ideas, places, Pip, screens |
+| [docs/onboarding.md](docs/onboarding.md) | How the first levels teach "together", what a miss shows, when Pip helps |
 | [docs/architecture.md](docs/architecture.md) | How the code is split, the budgets, and the contracts between the parts |
 | [docs/level-plan.md](docs/level-plan.md) | 200 levels: what each part brings and when a level is good enough |
 | [docs/lessons.md](docs/lessons.md) | What the two earlier Pip games taught us, as requirements |
