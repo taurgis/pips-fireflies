@@ -22,7 +22,7 @@ export const LEVELS = [
   // Three lanterns above a signpost of hedges, and one of them wants three lights.
   {
     id: 153, role: 'sly', dots: 3, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [1.75, 3.75], color: 'red' }, { at: [-2.75, -4.75], color: 'yellow' }, { at: [-3, -1], color: 'red' }, { at: [3.5, 2.75], color: 'blue' }],
+    flies: [{ at: [1.75, 3.75], color: 'red' }, { at: [-2.75, -4.75], color: 'yellow' }, { at: [-3.3, -0.7], color: 'red' }, { at: [3.5, 2.75], color: 'blue' }],
     lamps: [{ at: [0, -3.6], needs: ['blue', 'red', 'red'] }, { at: [-2.4, -2.4], needs: ['yellow', 'red'] }, { at: [2.4, -2.9], needs: ['blue', 'red'] }],
     rocks: [[0, -1.4, 0, 1.4, 0.3], [-2.4, 0.6, 2.4, 0.6, 0.25]],
     plan: [[[3, 0.95], [0, -3.6]], [[-2.4, -2.4]], [[-2.4, -2.4], [2.4, -2.9], [0, -3.6]], [[2.4, -2.9], [0, -3.6]]],
@@ -72,7 +72,7 @@ export const LEVELS = [
   // Three lanterns in a triangle round a crystal, and little light to spend.
   {
     id: 159, role: 'peak', dots: 3, place: 'cave', w: 8, h: 10.4, light: 14.5,
-    flies: [{ at: [-3.25, 2.75], color: 'green' }, { at: [-2.75, -3.5], color: 'green' }, { at: [2.5, -3.5], color: 'yellow' }, { at: [3, 2.75], color: 'blue' }],
+    flies: [{ at: [-3.1, 3.2], color: 'green' }, { at: [-2.75, -3.5], color: 'green' }, { at: [2.5, -3.5], color: 'yellow' }, { at: [2.85, 3.35], color: 'blue' }],
     lamps: [{ at: [0.25, -4.1], needs: ['green', 'yellow', 'green'] }, { at: [-2.5, 1.2], needs: ['green', 'blue'] }, { at: [2.5, 1.2], needs: ['green', 'yellow'] }],
     rocks: [[0, -0.4, 0.9]],
     plan: [[[2.5, 1.2], [0.25, -4.1]], [[-1.54, -1.66], [-2.5, 1.2], [0.25, -4.1]], [[3.67, -0.52], [2.5, 1.2], [0.25, -4.1]], [[-2.5, 1.2]]],

@@ -30,7 +30,7 @@ export const LEVELS = [
   // Two round hills, and three lanterns in the valley between them.
   {
     id: 174, role: 'stretch', dots: 2, place: 'clouds', w: 8, h: 10.4, light: 11.5,
-    flies: [{ at: [-2.5, -2.75], color: 'green' }, { at: [-2.25, 1.25], color: 'green' }, { at: [0.25, -4.75], color: 'blue' }],
+    flies: [{ at: [-2.5, -2.75], color: 'green' }, { at: [-3, 0.8], color: 'green' }, { at: [0.25, -4.75], color: 'blue' }],
     lamps: [{ at: [0, 2.6], needs: ['green', 'blue'] }, { at: [-1.95, -0.35], needs: ['green', 'green'] }, { at: [2.2, -0.6], needs: ['blue', 'green'] }],
     rocks: [[-2.3, 3, 1.1], [2.3, 3, 1.1], [0, -1.6, 0.6]],
     plan: [[[-1.95, -0.35]], [[-1.95, -0.35], [2.2, -0.6], [0, 2.6]], [[2.2, -0.6], [0, 2.6]]],

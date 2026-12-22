@@ -114,7 +114,7 @@ A draft that fails is moved, adjusted by hand, or replaced with `npm run levels 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
 - **A level number never changes its level** once it is online. Levels that are not in `index.js` yet may still change.
 - Parts can be drawn long before their ideas are in the game, because the rules and the tool know all ideas.
-- After the last part that is live, the card says that more night is coming, and offers the map.
+- All twenty parts are live. The card after the last level says that the whole night glows, and offers the map. (The card that was to say that more night is coming, while parts were still missing, was not built.)
 
 ## 5. Tests that grow with the levels
 

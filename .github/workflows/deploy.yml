@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -70,7 +70,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # `npm run e2e`, with a share of the files. The option goes before the files.
       - run: npm run build
-      - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
+      - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/5 tests/e2e/*.e2e.mjs
 
   deploy:
     needs: [checks, e2e]

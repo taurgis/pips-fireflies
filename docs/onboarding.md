@@ -199,7 +199,7 @@ Everything also works without it. With sound on, arriving together is **one phra
 
 ## 6. Later pieces, taught the same way
 
-The same form each time: **Pip tries, his mistake shows the rule, the child mends one line.** First level of a part, at most two lights to think about, no other new thing. The help for that idea starts at 0. Level 121 is the exception: there the child mends both lines, because with one line right Pip could not get the order wrong.
+The same form each time: **Pip tries, his mistake shows the rule, the child mends one line.** First level of a part, at most two lights to think about, no other new thing. The help for that idea starts at 0. Level 121 is the exception: with one line right Pip could not get the order wrong, so both of his lines are wrong. Mending one of them would only bring a second miss, so he takes both away again (`demo.wipe`) and the child draws the board.
 
 The first three are playable and checked. The six others, two of one colour, sleepyhead, mirror, three colours, old firefly and in turn, have their picture and their lines in the game (`render/scene/ideas/`, `ui/play/ideas/`).
 

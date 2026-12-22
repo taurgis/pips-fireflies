@@ -119,6 +119,14 @@ test('Pip tries level 3 first: the lights fly, the picture comes, then his quest
   assert.equal(game.busy, false);
 });
 
+test('where Pip has both lines wrong he takes them away again, and the board is as it opened', async () => {
+  const { game, seen, until } = setUp({ solved: Array.from({ length: 120 }, (_, i) => i + 1) });
+  game.start(121);
+  await until(() => seen.missed.length);
+  assert.equal(seen.missed[0].miss.why, 'order');
+  assert.deepEqual(seen.syncs.at(-1), { drawn: 0, total: 2, ready: false, canUndo: false });
+});
+
 test('a tap skips to the question, also while he draws', async () => {
   const { game, seen, until, wait } = setUp({ solved: [1, 2] });
   game.start(3);
@@ -330,5 +338,6 @@ test('a save from a version before goes on at the first level that is new to it'
   assert.equal(nextLevel(upTo(10), LEVELS.length), 11);
   assert.equal(nextLevel(upTo(8), LEVELS.length), 9);
   assert.equal(nextLevel(upTo(50), LEVELS.length), 51);
-  assert.equal(LEVELS.length, 100);
+  assert.equal(nextLevel(upTo(100), LEVELS.length), 101);
+  assert.equal(LEVELS.length, 200);
 });

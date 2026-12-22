@@ -78,7 +78,7 @@ export const LEVELS = [
   // A butterfly with the yellow flower for a head: the drop flies through it and reaches a lower wing as a star.
   {
     id: 149, role: 'peak', dots: 3, place: 'roofs', w: 8, h: 10.4,
-    flies: [{ at: [-0.15, 3.6], color: 'green' }, { at: [-3.55, 0.3], color: 'red' }, { at: [2.65, -0.5], color: 'blue' }],
+    flies: [{ at: [-0.15, 3.6], color: 'green' }, { at: [-3.55, 0.3], color: 'red' }, { at: [3.1, -0.35], color: 'blue' }],
     lamps: [{ at: [-2.25, -2.3], needs: ['red', 'green'] }, { at: [2.15, -1.95], needs: ['blue', 'red'] }, { at: [-1.8, 2.2], needs: ['yellow', 'green'] }, { at: [1.9, 2.25], needs: ['blue', 'green'] }],
     rocks: [[0.1, -1.2, 0.1, 1.65, 0.3]],
     flowers: [{ at: [0.25, -3.4], color: 'yellow' }],

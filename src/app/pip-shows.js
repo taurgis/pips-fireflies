@@ -78,6 +78,9 @@ export function createPipShows({ board, ui, sound }) {
       }
       if (!alive()) return;
       demoing = false;
+      // His try is one change. Where more than one of his lines is wrong he takes it back: mending
+      // one of two would only bring a second miss.
+      if (level.lesson.demo.wipe) session.undo();
       redraw();
       if (miss) ui().missed(miss, 0);
     },

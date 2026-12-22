@@ -28,9 +28,10 @@ export async function playThrough(game, { name, viewport, levels }) {
     }
     await shot(page, `${name}-${level.id}`);
     for (const [fly, points] of level.plan.entries()) {
-      // A given line is there, and after his own try all but one of Pip's lines fit already.
-      if (level.flies[fly].given || level.flies[fly].mirrors !== undefined) continue;
-      if (level.lesson?.demo && level.lesson.demo.redo !== fly) continue;
+      // A given line is there, and after his own try all but one of Pip's lines fit already,
+      // unless he took them away again.
+      if (level.flies[fly].given || level.flies[fly].route || level.flies[fly].mirrors !== undefined) continue;
+      if (level.lesson?.demo && !level.lesson.demo.wipe && level.lesson.demo.redo !== fly) continue;
       await draw(page, fly, points);
     }
     await shot(page, `${name}-${level.id}-drawn`);

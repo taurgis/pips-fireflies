@@ -2,14 +2,14 @@
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // Up the stairs: the lantern with one dot first. Pip has both lines the wrong way round, so both change.
+  // Up the stairs: the lantern with one dot first. Pip has both lines the wrong way round, so he takes them away.
   {
     id: 121, role: 'show', dots: 1, place: 'roofs', w: 8, h: 10.4,
     flies: [{ at: [-2.05, 2.15], color: 'green' }, { at: [0.25, 4.15], color: 'blue' }],
     lamps: [{ at: [1.8, 0.8], needs: ['blue', 'green'], n: 1 }, { at: [-1.05, -2.2], needs: ['green', 'blue'], n: 2 }],
     rocks: [[-3.55, 0.3, -1.6, 0.1, 0.3], [1.85, -1.35, 3.45, -1.35, 0.3]],
     plan: [[[1.8, 0.8], [-1.05, -2.2]], [[1.8, 0.8], [-1.05, -2.2]]],
-    lesson: { idea: 'turn', demo: { lines: [[[-1.05, -2.2], [1.8, 0.8]], [[-1.05, -2.2], [1.8, 0.8]]], redo: 0 } },
+    lesson: { idea: 'turn', demo: { lines: [[[-1.05, -2.2], [1.8, 0.8]], [[-1.05, -2.2], [1.8, 0.8]]], redo: 0, wipe: true } },
   },
   // Under the roof: the heart lights the lower lantern first and then climbs to the upper one.
   {

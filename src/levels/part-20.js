@@ -21,7 +21,7 @@ export const LEVELS = [
   // A hedgehog asleep in the middle and a firefly asleep at the side: wake one, not the other.
   {
     id: 193, role: 'sly', dots: 3, place: 'clouds', w: 8, h: 10.4,
-    flies: [{ at: [-2.75, -3.75], color: 'blue' }, { at: [-2.75, -0.75], color: 'red', asleep: true }, { at: [1, -3], color: 'yellow' }],
+    flies: [{ at: [-2.75, -3.75], color: 'blue' }, { at: [-3.05, -0.9], color: 'red', asleep: true }, { at: [1, -3], color: 'yellow' }],
     lamps: [{ at: [-2, -2.2], needs: ['yellow', 'blue'] }, { at: [2, 2.2], needs: ['yellow', 'red'] }],
     rocks: [[-2.6, 0.4, 0.5], [2.6, -0.4, 0.5]],
     sleepers: [{ at: [0, 0] }],

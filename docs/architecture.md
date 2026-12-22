@@ -182,7 +182,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 - **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
 - **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
-- **The browser test takes long.** Run it in four parts: `PIP_PART=1 PIP_PARTS=4 npm run e2e`.
+- **The browser test takes long.** The workflow shares its files out over five runners. One share of it: `node --import ./tests/helpers/register.mjs --test --test-shard=1/5 tests/e2e/*.e2e.mjs`, after `npm run build`.
 - **A brush note carries MIDI 60.** Tests for "in key" skip notes without a pitch.
 
 ## 6. Where code comes from
