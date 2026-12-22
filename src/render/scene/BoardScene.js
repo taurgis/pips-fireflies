@@ -1,217 +1,368 @@
 /**
- * @file The board: the level as boxes and plain lines, seen from above. A
- * stand-in that keeps to the contract; package B1 makes the board.
+ * @file The board: the conductor. It holds which step of which Flight is on the
+ * screen, moves that step (the finger, the flight, the glide home) and hands the
+ * picture to its parts: figures (`moment.js`, `ideas/`), lines (`drawing.js`),
+ * camera (`fit.js`), place (`scenery.js`), help, miss and lesson. It decides no
+ * rule. Every picture is built once a frame, in `update`.
  */
 
-import { Raycaster, Vector2, Vector3 } from 'three';
-import { position } from '../../core/path.js';
-import { LIGHT_COLOURS } from '../../shared/colors.js';
-import { createFireflies } from '../figures/firefly.js';
-import { createLanterns } from '../figures/lantern.js';
+import { createCast, MOST } from '../figures/cast.js';
 import { createLines } from '../lines/index.js';
 import { anchors } from '../places/anchors.js';
-import { createPip } from '../pip/Pip.js';
+import { createDrawing } from './drawing.js';
+import { ARRIVE, createPops } from './effects.js';
+import { createFit } from './fit.js';
+import { createFlyer } from './flyer.js';
+import { createHelpShow } from './help.js';
+import { createHost } from './host.js';
+import { IDEAS } from './ideas/index.js';
+import { createMissShow } from './miss.js';
+import { createPicture } from './picture.js';
+import { createScenery } from './scenery.js';
+import { createTeach } from './teach.js';
+import { createTimeline } from './timeline.js';
 
 /** @typedef {import('../../contracts.js').Board} Board */
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Flight} Flight */
+/** @typedef {import('../figures/cast.js').CastState} CastState */
+/** @typedef {import('./moment.js').Moment} Moment */
+/** @typedef {import('./drawing.js').Trace} Trace */
 
-/** Seconds a light takes for one step. */
-const STEP_SECONDS = 0.25;
-const DARK = '#5a5872';
-const LIT = '#fff3b8';
+/**
+ * What `miss.js` and `teach.js` work with. `show` puts the flight at a step at once, `glide` moves
+ * there, forwards or back. `dress` adds figures or marks to every picture until it is given null.
+ * `trace` shows a line of its own for light `i`, `rest` the white piece a light still had to fly.
+ * `token` gives a function that says false once the board has moved on (a skip or a new level).
+ * @typedef {{
+ *   level: () => Level, flight: () => Flight, readonly step: number, readonly calm: boolean,
+ *   show: (s: number) => void, glide: (s: number, seconds: number) => Promise<void>,
+ *   wait: (seconds: number) => Promise<void>, tween: (seconds: number, step: (k: number) => void) => Promise<void>,
+ *   dress: (name: string, change: ((cast: CastState, moment: Moment) => void) | null) => void,
+ *   trace: (i: number, trace: Trace | null) => void, rest: (path: import('../../contracts.js').Path | null) => void,
+ *   token: () => () => boolean, stir: (seconds?: number) => void
+ * }} BoardContext
+ */
 
-/** @param {import('../../contracts.js').Engine} engine @returns {Board} */
-export function createBoard(engine) {
-  const { scene, camera, canvas } = engine;
-  const fireflies = createFireflies(4);
-  const lanterns = createLanterns(4);
-  const lines = createLines(4);
-  const pip = createPip();
-  scene.add(fireflies.mesh, lanterns.mesh, lines.group, pip.group);
+/** Seconds the lights take to glide home under a lifted finger. */
+const GLIDE = 0.45;
+/** Seconds of a good night. */
+const NIGHT = 1.6;
+
+const smooth = (k) => k * k * (3 - 2 * k);
+const later = (error) => {
+  globalThis.setTimeout(() => {
+    throw error;
+  });
+};
+
+/**
+ * @param {import('../../contracts.js').Engine} engine
+ * @param {{ report?: (error: unknown) => void, ideas?: import('./ideas/index.js').BoardIdea[],
+ *           miss?: typeof createMissShow, teach?: typeof createTeach }} [options] a test passes its own
+ * @returns {Board & { pictured: () => { cast: CastState|null, traces: readonly (Trace|null)[] } }}
+ */
+export function createBoard(engine, { report = later, ideas = IDEAS, miss = createMissShow, teach = createTeach } = {}) {
+  const { scene } = engine;
+  let preset = engine.preset;
+  const cast = createCast({ preset });
+  const lines = createLines(MOST.flies);
+  const drawing = createDrawing(lines, MOST.flies);
+  scene.add(cast.group, lines.group);
+  const fit = createFit(engine);
+  const scenery = createScenery(scene);
+  const timeline = createTimeline(report);
+  const pops = createPops();
+  const help = createHelpShow();
+  const host = createHost(scene, preset, timeline);
+  const picture = createPicture({ cast, drawing, help, ideas, report });
 
   /** @type {Level|null} */
   let level = null;
   /** @type {Flight|null} */
   let flight = null;
-  let scenery = [];
+  /** The step on the screen. */
+  let s = 0;
+  /** @type {number|null} the light under the finger */
+  let finger = null;
   let insets = { top: 0, right: 0, bottom: 0, left: 0 };
   let calm = false;
-  let flying = null;
+  let time = 0;
   let stirred = 0;
-
-  /** Far enough back to hold the board and Pip between the buttons. */
-  function frame() {
-    if (!level) return;
-    const { bounds } = anchors(level.w, level.h);
-    const width = Math.max(1, engine.width - insets.left - insets.right);
-    const height = Math.max(1, engine.height - insets.top - insets.bottom);
-    const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const distance = Math.max(
-      ((bounds.maxX - bounds.minX) * engine.height) / (2 * tan * width),
-      ((bounds.maxZ - bounds.minZ) * engine.height) / (2 * tan * height),
-    );
-    const z = (bounds.minZ + bounds.maxZ) / 2;
-    camera.position.set(0, distance * 0.85, z + distance * 0.53);
-    camera.lookAt(0, 0, z);
-    camera.setViewOffset(engine.width, engine.height, (insets.right - insets.left) / 2,
-      (insets.bottom - insets.top) / 2, engine.width, engine.height);
-    camera.updateMatrixWorld();
-  }
-
-  /** Every light where it is after `s` steps along its line; without `s` at home. */
-  function place(s = 0) {
-    level.flies.forEach((light, i) => {
-      const track = flight.tracks[i];
-      const [x, z] = s > 0 ? position(track.path, track.len, Math.min(s, track.end)) : light.at;
-      fireflies.set(i, { x, z, color: LIGHT_COLOURS[light.color] });
-    });
-  }
-
-  function lamps(lit) {
-    level.lamps.forEach((lamp, i) => lanterns.set(i, { x: lamp.at[0], z: lamp.at[1], color: lit(i) ? LIT : DARK }));
-  }
-
-  function lineUp() {
-    level.flies.forEach((light, i) => {
-      const track = flight.tracks[i];
-      lines.set(i, track.path, LIGHT_COLOURS[light.color]);
-    });
-  }
+  let arrived = 1;
+  let night = 0;
+  let skips = 0;
 
   const stir = (seconds = 0.3) => {
     stirred = Math.max(stirred, seconds);
   };
 
-  function land() {
-    const done = flying;
-    flying = null;
-    done?.resolve();
+  /** @returns {Moment} */
+  const moment = () => ({
+    level, flight, s, drawing: finger, time, calm, pop: (key) => pops.value(key, time),
+  });
+
+  /** The figures and lines of this moment. `dt` 0 turns every light at once. */
+  function paint(dt = 0) {
+    if (level) picture.paint(moment(), { arrived, night, dt });
+  }
+
+  /** Stop whatever moves the step by itself. */
+  function halt() {
+    timeline.stop('glide');
+    if (flyer.on) {
+      s = 0;
+      flyer.land();
+    }
+  }
+
+  function glide(to, seconds) {
+    if (calm || seconds <= 0 || s === to) {
+      timeline.stop('glide');
+      s = to;
+      stir();
+      return Promise.resolve();
+    }
+    const from = s;
+    return timeline.run('glide', seconds, (k) => {
+      s = from + (to - from) * smooth(k);
+    });
+  }
+
+  /** @type {BoardContext} */
+  const context = {
+    level: () => level,
+    flight: () => flight,
+    get step() { return s; },
+    get calm() { return calm; },
+    show(next) {
+      timeline.stop('glide');
+      s = next;
+      stir();
+    },
+    glide,
+    wait: (seconds) => timeline.run(Symbol('wait'), seconds),
+    tween: (seconds, step) => timeline.run(Symbol('tween'), seconds, step),
+    dress(name, change) {
+      if (change) picture.dresses.set(name, change);
+      else picture.dresses.delete(name);
+      picture.mend(name);
+      stir();
+    },
+    trace(i, trace) {
+      if (trace) picture.traces.set(i, trace);
+      else picture.traces.delete(i);
+      stir();
+    },
+    rest(path) {
+      lines.rest(path);
+      stir();
+    },
+    token() {
+      const mine = skips;
+      return () => mine === skips;
+    },
+    stir,
+  };
+  const flyer = createFlyer({ picture, pops, host, moment, report });
+  const missShow = miss(context);
+  const teaching = teach(context);
+
+  /** Whether a figure moves that the player of the frames cannot know of. */
+  const moving = () => flyer.on || timeline.busy || stirred > 0 || pops.busy(time)
+    || (!calm && help.moving);
+
+  /** The camera, for this level and these buttons. */
+  function frame() {
+    if (!level) return;
+    fit.frame(anchors(level.w, level.h).bounds, insets);
+    stir();
+  }
+
+  /** Everything that was going on for the level before. */
+  function forget() {
+    skips += 1;
+    halt();
+    timeline.skip();
+    help.show(null, time);
+    missShow.clear();
+    teaching.clear();
+    picture.forget(scene);
+    lines.rest(null);
+    pops.clear();
+    finger = null;
+    s = 0;
+    arrived = 1;
+    night = 0;
+  }
+
+  /** A change of quality shows in the figures at the next level. */
+  function follow() {
+    if (engine.preset === preset) return;
+    preset = engine.preset;
+    cast.setPreset(preset);
+    host.rebuild(preset);
   }
 
   return {
-    load(next, nextFlight, where) {
-      land();
+    load(next, nextFlight, place) {
+      forget();
+      engine.nextLevel();
+      follow();
       level = next;
       flight = nextFlight;
-      for (const object of scenery) scene.remove(object);
-      scenery = [where.build(engine.preset), where.rocks(level.rocks, engine.preset)];
-      scene.add(...scenery);
-      engine.setBackground(where.background);
-      fireflies.show(level.flies.length);
-      lanterns.show(level.lamps.length);
-      const spot = anchors(level.w, level.h).pip;
-      pip.group.position.set(spot.x, spot.y, spot.z);
-      pip.group.rotation.y = spot.turn;
+      scenery.show(level, place, preset);
+      engine.setBackground(place.background);
+      cast.setGround(place.glow);
+      picture.build(scene, level, preset);
+      host.stand(level.w, level.h);
       frame();
-      place();
-      lamps(() => false);
-      lineUp();
+      paint();
       stir();
     },
     lines(nextFlight, live = null) {
+      if (flyer.on) halt();
+      timeline.stop('arrive');
+      arrived = 1;
       flight = nextFlight;
-      lineUp();
-      place(live?.s ?? 0);
-      lamps((i) => Boolean(live) && flight.lamps[i].lit);
+      help.settle();
+      finger = live ? live.fly : null;
+      if (live) {
+        timeline.stop('glide');
+        // The others stand where they are when the finger's light is at the tip of its line.
+        const from = flight.tracks[live.fly].from;
+        s = (from < Infinity ? from : 0) + live.s;
+      } else if (!timeline.has('glide')) {
+        s = 0;
+      }
       stir();
     },
     goHome() {
-      place();
-      lamps(() => false);
-      stir();
+      finger = null;
+      glide(0, GLIDE);
+      stir(GLIDE);
     },
     fly(nextFlight, onCue) {
-      land();
+      halt();
+      timeline.stop('arrive');
+      arrived = 1;
       flight = nextFlight;
-      lineUp();
-      onCue?.('leave');
-      return new Promise((resolve) => {
-        flying = { s: 0, next: 0, lit: new Set(), onCue, resolve };
-      });
+      help.show(null, time);
+      pops.clear();
+      finger = null;
+      s = 0;
+      return flyer.start(level, flight, onCue);
     },
-    // Nothing to show yet: resolved at once, so the words follow.
-    miss: () => Promise.resolve(),
-    help(help) {
-      if (help?.step === 2) lines.set(help.fly, help.path, LIGHT_COLOURS[level.flies[help.fly].color]);
-      if (help?.step === 3) help.paths.forEach((path, i) => lines.set(i, path, LIGHT_COLOURS[level.flies[i].color]));
-      if (!help && level) lineUp();
+    miss(found) {
+      if (!found) {
+        missShow.clear();
+        stir();
+        return Promise.resolve();
+      }
+      return missShow.show(found);
+    },
+    help(next) {
+      help.show(next, time);
       stir();
     },
-    teach: () => Promise.resolve(),
-    skip: land,
-    toGround(x, y) {
-      const box = canvas.getBoundingClientRect();
-      const ray = new Raycaster();
-      ray.setFromCamera(new Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), camera);
-      const k = -ray.ray.origin.y / ray.ray.direction.y;
-      return [ray.ray.origin.x + ray.ray.direction.x * k, ray.ray.origin.z + ray.ray.direction.z * k];
-    },
-    unitsFor(pixels) {
-      const distance = camera.position.length();
-      return (pixels * 2 * distance * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, engine.height);
-    },
-    screenOf(what) {
-      let point;
-      if (what === 'pip') point = pip.group.position.clone().setY(0.8);
-      else {
-        const [x, z] = 'fly' in what ? level.flies[what.fly].at : level.lamps[what.lamp].at;
-        point = new Vector3(x, 0.2, z);
+    teach(lesson) {
+      if (!lesson) {
+        teaching.clear();
+        stir();
+        return Promise.resolve();
       }
-      point.project(camera);
-      const box = canvas.getBoundingClientRect();
-      return { x: box.left + ((point.x + 1) / 2) * box.width, y: box.top + ((1 - point.y) / 2) * box.height };
+      return teaching.show(lesson);
     },
-    arrive: () => Promise.resolve(),
-    goodNight: () => Promise.resolve(),
-    party() {
-      pip.setPose('jump');
+    skip() {
+      skips += 1;
+      if (flyer.on) halt();
+      timeline.skip();
+      stir();
+    },
+    toGround: fit.toGround,
+    unitsFor: fit.unitsFor,
+    screenOf(what) {
+      if (what === 'pip') return fit.screenOf(...host.head());
+      const [x, z] = 'fly' in what ? level.flies[what.fly].at : level.lamps[what.lamp].at;
+      return fit.screenOf(x, 0, z);
+    },
+    arrive() {
+      if (calm || !level) return Promise.resolve();
+      arrived = 0;
+      paint();
+      return timeline.run('arrive', ARRIVE, (k) => {
+        arrived = k;
+      });
+    },
+    goodNight() {
+      host.mood('wave');
       stir(1);
+      if (calm) {
+        night = 1;
+        return Promise.resolve();
+      }
+      return timeline.run('night', NIGHT, (k) => {
+        night = k;
+      });
     },
-    *prepare(next, where) {
-      yield () => where.build(engine.preset);
+    party() {
+      host.mood('cheer');
+      level?.lamps.forEach((_, k) => pops.start(`lamp${k}`, time + 0.15 + k * 0.12));
+    },
+    *prepare(next, place) {
+      yield () => scenery.prepare(next, place, engine.preset);
+      // Builds the shader programs now, not at the first picture of the level.
+      yield () => engine.renderer?.compile?.(scene, engine.camera);
     },
     setCalm(next) {
       calm = next;
-      pip.setCalm(next);
+      host.setCalm(next);
       stir();
     },
-    setQuality(preset) {
-      engine.setQuality(preset);
+    setQuality(next) {
+      engine.setQuality(next);
+      follow();
       frame();
     },
     setInsets(next) {
       insets = next;
       frame();
-      stir();
     },
     pipMood(mood) {
-      pip.setPose(mood === 'cheer' ? 'jump' : mood === 'talk' ? 'idle' : mood);
+      host.mood(mood);
       stir(1);
     },
     update(dt) {
-      pip.update(dt);
+      time += dt;
       stirred = Math.max(0, stirred - dt);
-      if (!flying) return;
-      flying.s += dt / STEP_SECONDS;
-      while (flying.next < flight.events.length && flight.events[flying.next].s <= flying.s) {
-        const event = flight.events[flying.next++];
-        if (event.type === 'lit') flying.lit.add(event.lamp);
-        flying.onCue?.(event.type, { lamp: event.lamp, side: event.side, nth: flying.lit.size, of: level.lamps.length });
+      try {
+        let done = false;
+        if (flyer.on) ({ s, done } = flyer.advance(dt));
+        timeline.update(dt);
+        host.update(dt);
+        paint(dt);
+        if (done) flyer.land();
+      } catch (error) {
+        report(error);
+        // The level still ends where the flight ends.
+        if (flyer.on) {
+          s = flyer.end;
+          flyer.land();
+        }
       }
-      place(flying.s);
-      lamps((i) => flying.lit.has(i));
-      if (flying.s >= flight.end + 0.5) land();
     },
-    get lively() { return Boolean(flying) || stirred > 0; },
+    get lively() { return moving(); },
     get calm() { return calm; },
     stir,
+    pictured: picture.pictured,
     dispose() {
-      land();
-      fireflies.dispose();
-      lanterns.dispose();
+      forget();
+      picture.dispose(scene);
+      scenery.dispose();
+      scene.remove(cast.group, lines.group);
+      cast.dispose();
       lines.dispose();
-      pip.dispose();
+      host.dispose();
     },
   };
 }

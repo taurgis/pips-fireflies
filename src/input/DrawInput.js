@@ -1,48 +1,105 @@
 /**
- * @file One finger draws on the canvas; others are ignored. A first version;
- * package B1 adds the keyboard and the care a small hand needs.
+ * @file One finger draws on the canvas. Made for a small, unsteady hand: a finger
+ * that lands on nothing (a resting palm) takes no turn, a second finger changes
+ * nothing, the points of one frame arrive together, and a touch that the system
+ * takes away puts the old line back. The keyboard does the same (`keyboard.js`).
  */
+
+import { createKeyboard } from './keyboard.js';
 
 /** @typedef {import('../contracts.js').DrawHandlers} DrawHandlers */
 /** @typedef {import('../contracts.js').DrawInput} DrawInput */
+/** @typedef {import('../contracts.js').ScreenPoint} ScreenPoint */
 
 /** @param {HTMLCanvasElement} canvas @param {DrawHandlers} handlers @returns {DrawInput} */
-export function createDrawInput(canvas, { onDown, onMove, onUp, onCancel }) {
+export function createDrawInput(canvas, handlers) {
+  const { onDown, onMove, onUp, onCancel } = handlers;
   let enabled = true;
   /** @type {number|null} */
   let finger = null;
+  /** @type {ScreenPoint[]} points that wait for the next frame */
+  const waiting = [];
+  let frame = 0;
+  const keyboard = createKeyboard(canvas, handlers, () => enabled && finger === null);
+
+  /** At most once a frame: the first points at once, so that the line answers in this frame. */
+  function push(/** @type {ScreenPoint[]} */ points) {
+    if (frame) {
+      waiting.push(...points);
+      return;
+    }
+    frame = window.requestAnimationFrame(flush);
+    onMove(points);
+  }
+
+  function flush() {
+    frame = 0;
+    if (waiting.length) push(waiting.splice(0));
+  }
+
+  /** The finger is gone; hand on what is still waiting, or forget it. */
+  function letGo(/** @type {boolean} */ keep) {
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+    const rest = waiting.splice(0);
+    finger = null;
+    if (keep && rest.length) onMove(rest);
+    if (keep) onUp();
+    else onCancel();
+  }
 
   const down = (event) => {
-    if (!enabled || finger !== null || !event.isPrimary) return;
+    if (!enabled || finger !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    keyboard.stop();
+    // Not on a light or a line: it may be a palm, and the next finger still counts.
     if (!onDown(event.clientX, event.clientY)) return;
     finger = event.pointerId;
-    canvas.setPointerCapture?.(event.pointerId);
+    try {
+      canvas.setPointerCapture?.(event.pointerId);
+    } catch {
+      // The pointer is gone already; the line still follows while it is over the canvas.
+    }
     event.preventDefault();
   };
   const move = (event) => {
-    if (event.pointerId === finger) onMove([{ x: event.clientX, y: event.clientY }]);
-  };
-  const end = (handler) => (event) => {
     if (event.pointerId !== finger) return;
-    finger = null;
-    handler();
+    const all = event.getCoalescedEvents?.();
+    push((all?.length ? all : [event]).map((one) => ({ x: one.clientX, y: one.clientY })));
   };
+  const up = (event) => {
+    if (event.pointerId === finger) letGo(true);
+  };
+  const lost = (event) => {
+    if (event.pointerId === finger) letGo(false);
+  };
+  // A long press must not open a menu over the line.
+  const menu = (event) => event.preventDefault();
+  const away = () => release();
+
+  function release() {
+    if (finger !== null) letGo(false);
+    keyboard.stop();
+  }
+
   /** @type {[string, EventListener][]} */
-  const listeners = [['pointerdown', down], ['pointermove', move], ['pointerup', end(onUp)], ['pointercancel', end(onCancel)]];
+  const listeners = [
+    ['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', lost],
+    ['lostpointercapture', lost], ['contextmenu', menu],
+  ];
   for (const [type, listener] of listeners) canvas.addEventListener(type, listener);
+  window.addEventListener('blur', away);
 
   return {
     setEnabled(next) {
       enabled = next;
-      if (!next) this.release();
+      if (!next) release();
     },
-    release() {
-      if (finger === null) return;
-      finger = null;
-      onCancel();
-    },
+    release,
     dispose() {
+      release();
       for (const [type, listener] of listeners) canvas.removeEventListener(type, listener);
+      window.removeEventListener('blur', away);
+      keyboard.dispose();
     },
   };
 }

@@ -47,6 +47,26 @@ flowchart LR
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }` |
 | `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
 
+### The board
+`render/scene/BoardScene.js` holds which step of which Flight is on the screen, and moves that step: with the finger, with the flight, with a glide. Everything else is a part of its own:
+
+| File | |
+| --- | --- |
+| `moment.js` | The figures at one step, forwards and back. No state |
+| `picture.js`, `drawing.js` | One picture: the moment, the ideas, help, miss and lesson, and the lines |
+| `flyer.js`, `playback.js` | The flight at 1.7 steps a second, its cues, its end |
+| `fit.js` | The camera, and finger to ground and back |
+| `scenery.js`, `host.js` | The place, and Pip beside it |
+| `timeline.js`, `effects.js` | What takes time: glide, waits, arriving, good night, jumps |
+| `help.js` | The three steps of help |
+| `miss.js`, `teach.js` | What a miss and a lesson show. They get a `BoardContext` (typed in `BoardScene.js`): `show` and `glide` to a step, `wait`, `tween`, `dress` to add to every picture, `trace` for a line of their own, `rest` for the white piece, `token` to know that they were skipped |
+
+The picture is built once a frame, in `update`; `lines` and the other calls only say what it has to show. A part that throws is left out and reported, and the flight still ends where the Flight says.
+
+**An idea on the board** is one file in `render/scene/ideas/` and one line in its `index.js`. It is an object with a `name` and `uses(level)`, and as far as it needs them: `dress(cast, moment)` to add or change figures at one step, `stopsAt(flight)` to end the flight early, `pops(event, moment)` to let a figure jump, and `props(level, preset)` for things of its own on the board. `moment` holds the level, the Flight, the step `s`, the time and whether motion is calm. `hedgehog.js` and `flower.js` are the two to copy.
+
+**The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back.
+
 ### The save
 Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 
