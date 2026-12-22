@@ -266,9 +266,53 @@
  *   onLayer(kind: string, onBack: () => void): () => void, createStage(canvas: HTMLCanvasElement): StageView
  * }} HomeCallbacks */
 
+/**
+ * What `ui/settings/` asks of `app/`. `getSave` is read on every redraw, `onChange` applies and
+ * stores a patch at once. `onImport` answers 'ok', 'invalid' or 'storage_failed'. `privacyPage`
+ * is the address of the privacy page, absent or '' while there is none: then no link is shown.
+ *
+ * @typedef {{
+ *   getSave(): Record<string, any>,
+ *   onChange(patch: Record<string, any>): void,
+ *   onReset(): void,
+ *   onExport(): string,
+ *   onImport(text: string): 'ok'|'invalid'|'storage_failed',
+ *   storageWorks(): boolean,
+ *   hasVoice(): boolean,
+ *   onVoices(listener: () => void): void,
+ *   onSfx(name: SoundName): void,
+ *   installWay(): InstallWay,
+ *   offlineReady(): boolean,
+ *   onInstall(): void,
+ *   onInstallChange(listener: () => void): void,
+ *   crashAvailable(): boolean,
+ *   privacyPage?(): string,
+ *   onExtraTime(): void,
+ *   onLayer(kind: string, onBack: () => void): () => void,
+ *   onClose(): void
+ * }} SettingsCallbacks */
+
+/** What `ui/prompts/` asks of `app/`. `privacyPage` as for the settings. */
+/**
+ * @typedef {{
+ *   onLayer(kind: string, onBack: () => void): () => void,
+ *   onReadAloud(text: string): void, canReadAloud(): boolean, privacyPage?(): string
+ * }} PromptCallbacks */
+
+/**
+ * Made by `ui/prompts/index.js`: `createPrompts(callbacks)`, what lies over the start screen.
+ * `tired`: today's time is up; `onMoreTime` leads to the sum. `added`: more time was given.
+ * `askGrownUp` runs `onPass` only after the right answer. `crash`: the question after a crash.
+ *
+ * @typedef {{
+ *   askGrownUp(onPass: () => void): void,
+ *   tired(actions: { onMoreTime(): void }): void,
+ *   added(actions: { onPlay(): void }): void,
+ *   crash(answers?: { onGrownups(): void, onNo(): void }): void
+ * }} Prompts */
+
 /** Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups'|'language')`.
- *  `open('grownups', { part })` asks the sum, then opens 'time', 'game', 'saves', 'access' or 'about'.
- *  The callbacks are those of Pip's Wind-Ups; package S1 copies their type to this place. */
+ *  `open('grownups', { part })` asks the sum, then opens 'time', 'game', 'saves', 'access' or 'about'. */
 /** @typedef {{ open(name: string, options?: { part?: string }): void, close(): void }} Screen */
 
 /* ---------------------------------------------------------------- sound */
