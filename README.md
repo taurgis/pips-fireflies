@@ -25,6 +25,7 @@ npm ci
 npm run dev                             # the game, on this computer
 npm run verify                          # every check, and the build
 npm run e2e                             # the built game in a real browser (needs: npx playwright install chromium)
+npm run images                          # icons, launch images and name, from tools/brand/
 node docs/reference/rules/check.mjs     # the rules, on eight example levels
 node docs/reference/ideas/check.mjs     # the six further ideas
 ```

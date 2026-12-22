@@ -7,6 +7,7 @@
 
 import { getLocale, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
+import { wordmark } from '../base/brand.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { jarSign, mapSign, placeSign } from './art.js';
@@ -88,8 +89,8 @@ export function createStart({ callbacks, go }) {
   const node = el('main', { class: `home home--start home-at--${place}` }, [
     el('div', { class: 'home-land', 'aria-hidden': 'true' }),
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
-    // The name is text until the brand package draws it.
-    el('h1', { class: 'home-title', dir: 'ltr', text: t('home.name') }),
+    // The name is a drawing; its words are there for a screen reader.
+    el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), wordmark()]),
     stage,
     el('div', { class: 'home-actions' }, actions),
   ]);

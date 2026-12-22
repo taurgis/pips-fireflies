@@ -97,11 +97,8 @@
   85% { transform: rotate(-6deg); }
 }
 
-/* The name as text until it is drawn: gold, with the ink of the series behind it. */
-.home h1.home-title {
-  color: var(--sun);
-  text-shadow: 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink), 0 6px 18px rgba(255, 197, 61, 0.35);
-}
+/* The name is drawn (`ui/base/brand.js`): this is only its place and size. */
+.home h1.home-title { width: 100%; line-height: 0; }
 
 /* The canvas of Pip takes what is left. */
 .home > .home-stage { position: relative; flex: 1 1 0; width: 100%; max-width: 520px; max-height: 360px; min-height: 0; }
