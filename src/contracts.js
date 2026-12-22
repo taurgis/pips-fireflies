@@ -125,7 +125,7 @@
 
 /**
  * One level being played (`core/session.js`). `paths[i]` is null while light i has no line; a
- * light that nobody draws cannot be grabbed, and `ready` does not wait for it. `undo`
+ * light that nobody draws or whose line is given cannot be grabbed, and `ready` does not wait for the first. `undo`
  * takes back the last change of a line, `clear` wipes all drawn lines and can be undone. `flight`
  * works out what the lines would do now. `help` goes one step further each time. At step 2 the
  * light's own line makes way for the pale one, which is not a line: `ready` stays false until the
