@@ -325,9 +325,10 @@ test('the bushes and stones of a level that is to come are built once', () => {
   board.dispose();
 });
 
-test('a save that had all of the first part goes on at level 11', () => {
+test('a save from a version before goes on at the first level that is new to it', () => {
   const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
   assert.equal(nextLevel(upTo(10), LEVELS.length), 11);
   assert.equal(nextLevel(upTo(8), LEVELS.length), 9);
-  assert.equal(LEVELS.length, 50);
+  assert.equal(nextLevel(upTo(50), LEVELS.length), 51);
+  assert.equal(LEVELS.length, 100);
 });
