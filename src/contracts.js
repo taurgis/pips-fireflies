@@ -42,10 +42,11 @@
  * try, and when the level is solved. `hand`: the light at which a hand shows how to drag, at once.
  * `auto`: the flight starts by itself as soon as every light has a line. `demo`: Pip tries first and
  * misses. He draws `lines` (points like `plan`, one list for each light) and asks the child to mend
- * the line of light `redo`.
+ * the line of light `redo`. `wipe`: more than one of his lines is wrong, so he takes them all away
+ * again and the child draws the board (level 121).
  */
 /** @typedef {{ idea: string, say?: string, ask?: string, win?: string, hand?: number, auto?: true,
- *              demo?: { lines: Point[][], redo: number } }} Lesson */
+ *              demo?: { lines: Point[][], redo: number, wipe?: true } }} Lesson */
 
 /** @typedef {'show'|'use'|'twist'|'breather'|'stretch'|'sly'|'mix'|'peak'|'feast'} Role */
 
