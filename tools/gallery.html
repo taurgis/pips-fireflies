@@ -47,6 +47,8 @@ engine.scene.add(place.build(engine.preset));
 const cast = createCast({ preset: engine.preset });
 cast.setGround(place.glow);
 const lines = createLines(4);
+lines.setGround(place.glow);
+lines.setPreset(engine.preset);
 engine.scene.add(cast.group, lines.group);
 
 /**
@@ -157,6 +159,7 @@ function frame(now) {
   if (!query.has('still')) time += Math.min(0.05, (now - last) / 1000);
   last = now;
   for (const each of casts) each.update(time);
+  lines.update(time);
   engine.render();
   requestAnimationFrame(frame);
 }

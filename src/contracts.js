@@ -13,7 +13,7 @@
  * World units, shared by the rules, the places and the board. The board is `w` x `h` with its
  * middle at [0, 0]. x runs to the right, z towards the camera (down on the screen), y is up and
  * 0 is the ground. A light flies one unit per step, and one step is the distance between two
- * white dots on a line.
+ * white shapes on a line.
  */
 /** @typedef {[number, number]} Point  x, z */
 /** A line as it was drawn: points about 0.12 apart, the first one at the light's home. */

@@ -1,220 +1,285 @@
 /**
- * @file The lines of all lights in two meshes: the strips, each with a dark edge
- * around the light's colour, and one white dot for every step of flying. A pale
- * line is dashed and has no dots. One strip more is for the white piece that a
- * late light still had to fly.
+ * @file The lines of all lights in two meshes: the ribbons, and the soft light
+ * around them. A ribbon is two strips over the same points, the dark edge and the
+ * light inside it; `ribbon.js` works out the picture. On it lies the light's own
+ * shape at every step of flying. A pale line is thin and dashed. One line more is
+ * for the white piece that a late light still had to fly.
  *
- * The buffers are made once for the longest lines and only filled. Each line
- * lies a little higher than the one before it, so that where two cross, one is
- * wholly on top and nothing flickers.
+ * The buffers are made once for the longest lines and only filled, and every
+ * line has its own part of them: drawing one line rewrites only that one.
  */
 
-import {
-  BufferAttribute, BufferGeometry, CircleGeometry, Color, DynamicDrawUsage, Group, InstancedMesh, Mesh,
-  MeshBasicMaterial,
-} from 'three';
-import { MAX_POINTS, STEP } from '../../core/path.js';
-import { lightHex } from '../figures/shared.js';
-import { LINE } from './style.js';
+import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh } from 'three';
+import { MAX_POINTS } from '../../core/path.js';
+import { lightHex, lightName } from '../figures/shared.js';
+import { CELLS, SHAPE_OF } from './atlas.js';
+import { createRibbon, KIND, screenColour } from './ribbon.js';
 
 /** @typedef {import('../../contracts.js').Path} Path */
+/** @typedef {import('../../contracts.js').Flight} Flight */
+/** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 /** @typedef {{ s: number, color: string }} Hue  from `s` units along the line on */
 
-const BASE = 0.03;
-const LAYER = 0.005;
-const DOTS_EACH = Math.ceil((MAX_POINTS * STEP) / 1) + 2;
+/** Height of all lines over the ground. What lies on top follows from the order in which it is drawn, see `join`. */
+const HEIGHT = 0.03;
+/**
+ * The dark edge is drawn this many rows (one and a half steps) ahead of the light in the same line. So a
+ * later part covers an earlier one, and a loop shows which way it goes, but a bend does not cut through itself.
+ */
+const AHEAD = 12;
+/** Under this `glow` of a place its ground is light. */
+const LIGHT_GROUND = 0.7;
+const WHITE = '#ffffff';
+/** A colour that changes on the way takes at most this many rows more. */
+const EXTRA = 24;
+/** Further than any strip reaches. */
+const FAR = 9;
+/** How often each point moves towards its neighbours. */
+const ROUNDING = 3;
+/** Rows of one strip: the points, both round ends, and the changes of colour. */
+const ROWS = MAX_POINTS + 2 + EXTRA;
+const VERTICES = ROWS * 2 * 2;
 
-const ink = new Color(LINE.edge.color);
-const white = new Color('#ffffff');
+/** Where a change of colour shows: not halfway a shape, which stands at every whole step. */
+function changeAt(/** @type {number} */ s, /** @type {number} */ length) {
+  const off = s - Math.round(s);
+  if (off <= -0.3 || off >= 0.2 || s > length - 0.5) return s;
+  return Math.round(s) + (off < -0.05 ? -0.3 : 0.2);
+}
 
 /** @param {number} maxLights */
 export function createLines(maxLights) {
   const slots = maxLights + 1;
-  // Two strips a line, two vertices a point, and two rounded ends for every dash.
-  const vertices = slots * (MAX_POINTS * 4 + 4 * (LINE.endSegments + 2) + 600);
-  const position = new BufferAttribute(new Float32Array(vertices * 3), 3);
-  const color = new BufferAttribute(new Float32Array(vertices * 3), 3);
-  const index = new BufferAttribute(new Uint16Array(vertices * 3), 1);
-  for (const attribute of [position, color, index]) attribute.setUsage(DynamicDrawUsage);
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', position);
-  geometry.setAttribute('color', color);
-  geometry.setIndex(index);
-  geometry.setDrawRange(0, 0);
-  const strips = new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
-  strips.name = 'lines';
-
-  const dots = new InstancedMesh(
-    new CircleGeometry(LINE.dot.radius, 10).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ color: LINE.dot.color, toneMapped: false }),
-    maxLights * DOTS_EACH,
-  );
-  dots.name = 'line dots';
-  dots.count = 0;
-  for (const mesh of [strips, dots]) mesh.frustumCulled = false;
+  const make = (/** @type {number} */ size) => new BufferAttribute(new Float32Array(slots * VERTICES * size), size);
+  const attributes = {
+    position: make(3),
+    /** The direction to this side of the line, on the ground. */
+    aSide: make(2),
+    /** How far the strip may reach (its sign is the side), -1 or 1 past an end, and the steps along the line. */
+    aLine: make(3),
+    /** The shape (a cell of the atlas, or -1), the line it belongs to, and the kind of strip. */
+    aMark: make(3),
+    /** Where the nearest whole step of flying lies on the ground. */
+    aStep: make(2),
+    aColor: new BufferAttribute(new Uint8Array(slots * VERTICES * 3), 3, true),
+  };
+  const index = new BufferAttribute(new Uint16Array(slots * ROWS * 2 * 6), 1);
+  const softIndex = new BufferAttribute(new Uint16Array(slots * ROWS * 6), 1);
+  const ribbon = createRibbon(slots);
+  const mesh = (/** @type {string} */ name, /** @type {BufferAttribute} */ order, /** @type {any} */ material, /** @type {number} */ when) => {
+    const geometry = new BufferGeometry();
+    for (const [key, attribute] of Object.entries(attributes)) geometry.setAttribute(key, attribute);
+    geometry.setIndex(order);
+    geometry.setDrawRange(0, 0);
+    material.side = DoubleSide;
+    const made = new Mesh(geometry, material);
+    made.name = name;
+    made.frustumCulled = false;
+    made.renderOrder = when;
+    made.visible = false;
+    return made;
+  };
+  for (const attribute of [...Object.values(attributes), index, softIndex]) attribute.setUsage(DynamicDrawUsage);
+  // After what stands on the ground, before the shades and circles that lie over a line.
+  const soft = mesh('line glow', softIndex, ribbon.soft, 0.4);
+  const strips = mesh('lines', index, ribbon.body, 0.5);
   const group = new Group();
-  group.add(strips, dots);
+  group.add(soft, strips);
 
-  /** @type {({ path: Path, hues: Hue[], pale: boolean } | null)[]} */
-  const held = Array(maxLights).fill(null);
-  /** @type {Path|null} */
-  let rest = null;
-  let nv = 0;
-  let ni = 0;
+  /** For every line the rows of a strip, and after which rows it is not joined to the next. */
+  const held = Array.from({ length: slots }, () => ({ rows: 0, cuts: /** @type {number[]} */ ([]), glows: false }));
+  let glowing = true;
+  /** The line being written: the way flown at each point, the points without their sharp corners, and the nearest steps. */
+  const along = new Float32Array(MAX_POINTS);
+  const xs = new Float32Array(MAX_POINTS);
+  const zs = new Float32Array(MAX_POINTS);
+  const stepX = new Float32Array(MAX_POINTS);
+  const stepZ = new Float32Array(MAX_POINTS);
+  /** @type {Map<string, number[]>} */
+  const colours = new Map();
+  const colourOf = (/** @type {string} */ name) => {
+    let found = colours.get(name);
+    if (!found) {
+      found = screenColour(name === WHITE ? WHITE : lightHex(name)).map((c) => Math.round(c * 255));
+      colours.set(name, found);
+    }
+    return found;
+  };
+  const cellOf = (/** @type {string} */ name) => CELLS[SHAPE_OF[lightName(name)]] ?? -1;
 
-  function vertex(x, y, z, tint) {
-    position.array[nv * 3] = x;
-    position.array[nv * 3 + 1] = y;
-    position.array[nv * 3 + 2] = z;
-    color.array[nv * 3] = tint.r;
-    color.array[nv * 3 + 1] = tint.g;
-    color.array[nv * 3 + 2] = tint.b;
-    return nv++;
-  }
-
-  function triangle(a, b, c) {
-    index.array[ni++] = a;
-    index.array[ni++] = b;
-    index.array[ni++] = c;
-  }
-
-  /** Half a disc at an end, `(dx, dz)` pointing out of the line. */
-  function cap(x, y, z, dx, dz, half, tint) {
-    const middle = vertex(x, y, z, tint);
-    const start = Math.atan2(dz, dx) - Math.PI / 2;
-    let before = -1;
-    for (let i = 0; i <= LINE.endSegments; i++) {
-      const angle = start + (i / LINE.endSegments) * Math.PI;
-      const next = vertex(x + Math.cos(angle) * half, y, z + Math.sin(angle) * half, tint);
-      if (before >= 0) triangle(middle, next, before);
-      before = next;
+  /**
+   * Work out the points of a line. A finger draws sharp corners and shivers a little; the picture
+   * rounds both off, a tenth of a unit at most in an ordinary corner. `along` stays the way that is really flown.
+   */
+  function trace(path, last) {
+    along[0] = 0;
+    for (let i = 0; i <= last; i++) {
+      [xs[i], zs[i]] = path[i];
+      if (i) along[i] = along[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
+    }
+    for (let pass = 0; pass < ROUNDING; pass++) {
+      for (const list of [xs, zs]) {
+        let before = list[0];
+        for (let i = 1; i < last; i++) {
+          const here = list[i];
+          list[i] = (before + 2 * here + list[i + 1]) / 4;
+          before = here;
+        }
+      }
+    }
+    let j = 0;
+    for (let i = 0; i <= last; i++) {
+      const step = Math.min(Math.round(along[i]), along[last]);
+      while (j > 0 && along[j] > step) j--;
+      while (j < last - 1 && along[j + 1] < step) j++;
+      const part = (step - along[j]) / Math.max(along[j + 1] - along[j], 1e-6);
+      stepX[i] = xs[j] + (xs[j + 1] - xs[j]) * part;
+      stepZ[i] = zs[j] + (zs[j + 1] - zs[j]) * part;
     }
   }
 
-  /** The stretch of `path` from point `from` to point `to`, `half` wide on each side. */
-  function strip(path, from, to, y, half, tintAt) {
-    if (to <= from) return;
+  /** The direction of the line at a point, into `way`; false where it has none. */
+  const way = [0, 1];
+  function tangent(i, last) {
+    const x = xs[Math.min(last, i + 1)] - xs[Math.max(0, i - 1)];
+    const z = zs[Math.min(last, i + 1)] - zs[Math.max(0, i - 1)];
+    const long = Math.hypot(x, z);
+    if (long < 1e-6) return false;
+    way[0] = x / long;
+    way[1] = z / long;
+    return true;
+  }
+
+  /** How far from the line the crosswise rows of two neighbours meet: positive on one side, negative on the other. */
+  function fold(i, j, last) {
+    if (i < 0 || j > last || !tangent(i, last)) return FAR;
+    const [ax, az] = way;
+    if (!tangent(j, last)) return FAR;
+    const turn = ax * way[1] - az * way[0];
+    if (Math.abs(turn) < 1e-3) return FAR;
+    return (0.92 * Math.hypot(xs[j] - xs[i], zs[j] - zs[i])) / turn;
+  }
+
+  /** Fill one strip of a line, from vertex `nv` on. */
+  function strip(nv, slot, last, hues, kind, plain) {
+    const { position, aSide, aLine, aMark, aStep, aColor } = attributes;
+    const item = held[slot];
+    let colour = colourOf(hues[0].color);
+    let cell = plain ? -1 : cellOf(hues[0].color);
     let dx = 0;
     let dz = 1;
-    let first = null;
-    for (let i = from; i <= to; i++) {
-      const a = path[Math.max(from, i - 1)];
-      const b = path[Math.min(to, i + 1)];
-      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (length > 1e-6) {
-        dx = (b[0] - a[0]) / length;
-        dz = (b[1] - a[1]) / length;
+    let inside = 1;
+    let room = FAR;
+    item.rows = 0;
+    item.cuts.length = 0;
+
+    const row = (/** @type {number} */ i, /** @type {number} */ past) => {
+      for (let side = -1; side <= 1; side += 2) {
+        const v3 = nv * 3;
+        position.array[v3] = xs[i];
+        position.array[v3 + 1] = HEIGHT;
+        position.array[v3 + 2] = zs[i];
+        aSide.array[nv * 2] = dz * side;
+        aSide.array[nv * 2 + 1] = -dx * side;
+        aLine.array[v3] = side * (side === inside ? room : FAR);
+        aLine.array[v3 + 1] = past;
+        aLine.array[v3 + 2] = along[i];
+        aStep.array[nv * 2] = stepX[i];
+        aStep.array[nv * 2 + 1] = stepZ[i];
+        aMark.array[v3] = cell;
+        aMark.array[v3 + 1] = slot;
+        aMark.array[v3 + 2] = kind;
+        aColor.array[v3] = colour[0];
+        aColor.array[v3 + 1] = colour[1];
+        aColor.array[v3 + 2] = colour[2];
+        nv++;
       }
-      const tint = tintAt(i);
-      const left = vertex(path[i][0] + dz * half, y, path[i][1] - dx * half, tint);
-      vertex(path[i][0] - dz * half, y, path[i][1] + dx * half, tint);
-      if (i > from) {
-        triangle(left - 2, left - 1, left);
-        triangle(left - 1, left + 1, left);
-      } else {
-        first = [dx, dz];
-      }
-    }
-    cap(path[from][0], y, path[from][1], -first[0], -first[1], half, tintAt(from));
-    cap(path[to][0], y, path[to][1], dx, dz, half, tintAt(to));
-  }
-
-  /** Where each point is along the line. */
-  const along = new Float32Array(MAX_POINTS);
-  function measure(path, last) {
-    along[0] = 0;
-    for (let i = 1; i <= last; i++) {
-      along[i] = along[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-    }
-  }
-
-  const tints = new Map();
-  function tintOf(name, pale) {
-    const key = pale ? `pale ${name}` : name;
-    let tint = tints.get(key);
-    if (!tint) {
-      tint = new Color(lightHex(name));
-      if (pale) tint.lerp(white, LINE.pale.toWhite);
-      tints.set(key, tint);
-    }
-    return tint;
-  }
-  const paleInk = ink.clone().lerp(white, LINE.pale.edgeToWhite);
-
-  function line(slot, { path, hues, pale }) {
-    const last = Math.min(path.length, MAX_POINTS) - 1;
-    measure(path, last);
-    const y = BASE + slot * LAYER;
-    const hueAt = (i) => {
-      let name = hues[0].color;
-      for (const hue of hues) if (hue.s <= along[i] + 1e-6) name = hue.color;
-      return tintOf(name, pale);
+      item.rows++;
     };
-    if (!pale) {
-      strip(path, 0, last, y, LINE.edge.width / 2, () => ink);
-      strip(path, 0, last, y + 0.001, LINE.core.width / 2, hueAt);
-      return;
-    }
-    const period = LINE.pale.on + LINE.pale.off;
-    for (let from = 0; from < last;) {
-      let to = from;
-      const begin = along[from];
-      while (to < last && along[to + 1] - begin <= LINE.pale.on + 0.01) to++;
-      if (to === from) to++;
-      strip(path, from, to, y, LINE.core.width / 2, () => paleInk);
-      strip(path, from, to, y + 0.001, LINE.core.width / 3.2, hueAt);
-      let next = to + 1;
-      while (next < last && along[next] - begin < period) next++;
-      from = next;
-    }
-  }
 
-  function steps(slot, { path }) {
-    const last = Math.min(path.length, MAX_POINTS) - 1;
-    measure(path, last);
-    const y = BASE + slot * LAYER + 0.0025;
-    const matrices = dots.instanceMatrix.array;
-    let s = 1;
-    for (let i = 1; i <= last && s < DOTS_EACH; i++) {
-      while (s <= along[i] && s < DOTS_EACH) {
-        const k = (s - along[i - 1]) / (along[i] - along[i - 1] || 1);
-        const n = dots.count++ * 16;
-        matrices.fill(0, n, n + 16);
-        matrices[n] = matrices[n + 5] = matrices[n + 10] = matrices[n + 15] = 1;
-        matrices[n + 12] = path[i - 1][0] + (path[i][0] - path[i - 1][0]) * k;
-        matrices[n + 13] = y;
-        matrices[n + 14] = path[i - 1][1] + (path[i][1] - path[i - 1][1]) * k;
-        s++;
+    let next = 1;
+    for (let i = 0; i <= last; i++) {
+      if (tangent(i, last)) [dx, dz] = [way[0], way[1]];
+      // On the inside of a bend a strip stops where it would cross the piece before or after it.
+      const before = fold(i - 1, i, last);
+      const after = fold(i, i + 1, last);
+      const tight = Math.abs(before) < Math.abs(after) ? before : after;
+      inside = tight > 0 ? -1 : 1;
+      room = Math.abs(tight);
+      if (i === 0) row(0, -1);
+      while (next < hues.length && changeAt(hues[next].s, along[last]) <= along[i] + 1e-6) {
+        if (i > 0 && item.cuts.length < EXTRA) {
+          row(i, 0);
+          item.cuts.push(item.rows - 1);
+        }
+        colour = colourOf(hues[next].color);
+        if (!plain) cell = cellOf(hues[next].color);
+        next++;
       }
+      row(i, 0);
     }
+    row(last, 1);
+    return nv;
   }
 
-  function write() {
-    nv = 0;
-    ni = 0;
-    dots.count = 0;
-    held.forEach((item, slot) => {
-      if (!item) return;
-      line(slot, item);
-      if (!item.pale) steps(slot, item);
+  /** Join the rows of every line in the order they are painted: line after line, and in a line from its firefly to its end. */
+  function join() {
+    let count = 0;
+    let softCount = 0;
+    const piece = (/** @type {Uint16Array} */ into, /** @type {number} */ n, /** @type {number} */ a) => {
+      into[n] = a;
+      into[n + 1] = a + 1;
+      into[n + 2] = a + 2;
+      into[n + 3] = a + 1;
+      into[n + 4] = a + 3;
+      into[n + 5] = a + 2;
+      return n + 6;
+    };
+    held.forEach(({ rows, cuts, glows }, slot) => {
+      const edge = slot * VERTICES;
+      const light = edge + rows * 2;
+      for (let r = -AHEAD; r < rows - 1; r++) {
+        const ahead = r + AHEAD;
+        if (ahead < rows - 1 && !cuts.includes(ahead)) {
+          count = piece(index.array, count, edge + ahead * 2);
+          if (glows) softCount = piece(softIndex.array, softCount, edge + ahead * 2);
+        }
+        if (r >= 0 && !cuts.includes(r)) count = piece(index.array, count, light + r * 2);
+      }
     });
-    if (rest) {
-      const last = Math.min(rest.length, MAX_POINTS) - 1;
-      const y = BASE + maxLights * LAYER;
-      strip(rest, 0, last, y, LINE.core.width * 0.55, () => ink);
-      strip(rest, 0, last, y + 0.001, LINE.core.width * 0.34, () => white);
-    }
-    for (const [attribute, used] of [[position, nv * 3], [color, nv * 3], [index, ni]]) {
+    for (const [attribute, used] of /** @type {[BufferAttribute, number][]} */ ([[index, count], [softIndex, softCount]])) {
       attribute.clearUpdateRanges();
       attribute.addUpdateRange(0, used);
       attribute.needsUpdate = true;
     }
-    geometry.setDrawRange(0, ni);
-    strips.visible = ni > 0;
-    dots.visible = dots.count > 0;
-    dots.instanceMatrix.needsUpdate = true;
+    strips.geometry.setDrawRange(0, count);
+    soft.geometry.setDrawRange(0, softCount);
+    strips.visible = count > 0;
+    soft.visible = glowing && softCount > 0;
   }
-  write();
+
+  /** Put one line into its part of the buffers. */
+  function put(slot, path, hues, { pale = false, plain = false } = {}) {
+    const item = held[slot];
+    if (!path || path.length < 2) {
+      if (!item.rows) return;
+      item.rows = 0;
+      join();
+      return;
+    }
+    const last = Math.min(path.length, MAX_POINTS) - 1;
+    trace(path, last);
+    const first = slot * VERTICES;
+    const middle = strip(first, slot, last, hues, pale ? KIND.paleEdge : KIND.edge, pale || plain);
+    const end = strip(middle, slot, last, hues, pale ? KIND.paleLight : KIND.light, pale || plain);
+    item.glows = !pale && !plain;
+    ribbon.lines[slot].set(path[last][0], path[last][1], along[last], -1);
+    for (const attribute of Object.values(attributes)) {
+      attribute.addUpdateRange(first * attribute.itemSize, (end - first) * attribute.itemSize);
+      attribute.needsUpdate = true;
+    }
+    join();
+  }
 
   return {
     group,
@@ -226,22 +291,38 @@ export function createLines(maxLights) {
      * @param {{ pale?: boolean }} [options]
      */
     set(i, path, hues, { pale = false } = {}) {
-      held[i] = path && path.length > 1
-        ? { path, hues: typeof hues === 'string' ? [{ s: 0, color: hues }] : hues, pale }
-        : null;
-      write();
+      put(i, path, typeof hues === 'string' ? [{ s: 0, color: hues }] : hues, { pale });
     },
     /** The piece a late light still had to fly, in white; null takes it away. @param {Path|null} path */
     rest(path) {
-      rest = path && path.length > 1 ? path : null;
-      write();
+      put(maxLights, path, [{ s: 0, color: WHITE }], { plain: true });
+    },
+    /** How strongly light shows on the ground of the place (`Place.glow`). @param {number} value */
+    setGround(value) {
+      ribbon.setGround(value >= LIGHT_GROUND);
+    },
+    /** Battery saver leaves out the light around the lines. @param {QualityPreset} preset */
+    setPreset(preset) {
+      glowing = preset !== 'saver';
+      soft.visible = glowing && soft.geometry.drawRange.count > 0;
+    },
+    /**
+     * Once for every picture. The light in a line flows to its end, not in calm motion. With a
+     * `flight` that stands at step `s`, a line lights up behind the light that flies along it.
+     * @param {number} now seconds
+     * @param {{ calm?: boolean, flight?: Flight|null, s?: number }} [motion]
+     */
+    update(now, { calm = false, flight = null, s = 0 } = {}) {
+      ribbon.setTime(calm ? 0 : now);
+      for (let i = 0; i < maxLights; i++) {
+        const track = flight?.tracks[i];
+        ribbon.lines[i].w = track && s > track.from ? Math.min(s - track.from, track.end - track.from) : -1;
+      }
     },
     dispose() {
-      geometry.dispose();
-      strips.material.dispose();
-      dots.geometry.dispose();
-      dots.material.dispose();
-      dots.dispose();
+      strips.geometry.dispose();
+      soft.geometry.dispose();
+      ribbon.dispose();
     },
   };
 }

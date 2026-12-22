@@ -36,7 +36,7 @@ flowchart LR
 | `shared/{play-time,pace,settings}.js` | As in Wind-Ups |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
 | `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → an instanced set with per-item values, no board logic. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
-| `render/lines/` | `createLines(maxLights)`: every line in two meshes, the strips and the dots. `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
+| `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
 | `render/places/index.js` | `placeFor(name)` → `Place`, and `freeScenery(object)` for what a place made. A place is a recipe for `kit.js`, which says what it holds; `garden.js` shows one. `steps(preset)` does the work of `build` ahead, in small pieces |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
@@ -91,7 +91,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 ### A line under the finger
 The hardest moment for an old iPad: on every frame the line grows, is smoothed, the whole Flight is worked out, and the meshes change. So:
 - Points of one frame are handled together, and the picture is built once per frame, not once per pointer event.
-- The buffers for lines, dots and signs are made once, at their largest size, and only filled. No new geometry while drawing.
+- The buffers for lines and signs are made once, at their largest size, and only filled. No new geometry while drawing.
 - `smooth` and `fly` stay under 4 ms together for the fullest level on the build machine. Allocate little.
 
 ## 3. Folders and import rules
@@ -147,7 +147,7 @@ The counts include the shadow and ink passes, for the fullest level: 4 lights, 4
 | Lanterns: stump and frame, two or three panes | 8 |
 | Hedgehogs and flowers | 8 |
 | Pip | 6 |
-| Lines, dots, signs, glow, pools of light, marks | 10 |
+| Lines and their glow, signs, pools of light, marks | 10 |
 
 Of the triangles of a frame, the place and the obstacles of a level take at most 60,000 on High, 30,000 on Balanced and 14,000 on Battery saver, shadow and ink passes included. To stay there, only the obstacles cast a shadow; what stands around the board has its shadow painted on the ground. `tests/render/places/` holds every place to this.
 
@@ -171,7 +171,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 - **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` from Wind-Ups as it is.
 - **Crash reports.** Sentry's own defaults send more than we want. Take `platform/crash-reports.js` from Wind-Ups with its tests, and keep it out of a build without `VITE_SENTRY_DSN`.
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
-- **Depth.** Lines, dots, signs and glow all lie on the ground. Give each its own height or `renderOrder`, or they flicker on old devices.
+- **Depth.** Lines, signs and glow all lie on the ground. Give each its own height or `renderOrder`, or they flicker on old devices. Lines write no depth: what lies on top follows from the order of their triangles in the index.
 - **Added light** (`AdditiveBlending`) disappears on snow and sand. Places with `glow` under 0.7 paint it instead.
 - **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
 - **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.

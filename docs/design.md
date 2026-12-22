@@ -32,7 +32,7 @@ Pip wanders through one night, from dusk in the garden to sunrise above the clou
 
 ## 3. Rules
 
-These are exact. [`reference/rules/`](reference/rules/) implements them, and `node docs/reference/rules/check.mjs` runs them. Sizes are world units; one **step** is one unit of flying and the distance between two white dots on a line.
+These are exact. [`reference/rules/`](reference/rules/) implements them, and `node docs/reference/rules/check.mjs` runs them. Sizes are world units; one **step** is one unit of flying and the distance between two white shapes on a line.
 
 **Board.** 8 wide and 10.4 high, the same for every level and device.
 
@@ -125,7 +125,7 @@ Never a cross, a buzzer, "wrong" or a count of tries.
 
 The start screen has the theme `menu`. Light and dark places take turns. A **part** is ten levels in a row, so the night has twenty parts.
 
-Every line has a dark edge, so that it reads on snow as well as in the cave.
+Every line has a dark edge, so that it reads on snow as well as in the cave (section 9).
 
 ## 7. Pip and rewards
 
@@ -158,11 +158,12 @@ A play-time limit never stops a level. A break is only a nudge.
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
 - Light is painted, not real: glow is a soft disc, one mesh for all. On snow and sand it is painted over the ground, because added light vanishes there.
+- A line is a glowing ribbon. It starts narrow at its firefly, grows to its full width and runs out into a round knob, where a finger takes it further. The shape of its light (star, drop, heart, square) stands on the knob and at every step of flying, so lines can be told apart without colour and steps can be counted. A slow wave of light runs to the end and shows the direction, and in the flight a line lights up behind its firefly. At a crossing the later line lies on top, in a loop the later part. A line of the help is thin, pale and dashed, without shapes or knob. The owner chose this look out of four on 2026-12-22: [research/lines.md](research/lines.md).
 - A lantern shows in colour and shape what it wants: glass in two halves, one of each colour, and under it a small board with the two shapes, hollow while wanted and filled when that light has been there. A burning lantern has a pale board with a tick.
 - Fireflies have a face at the front and the light at the back, with the shape of their colour on it. A firefly that comes to a lantern rises over it, so that it stays in sight.
 - The lit lanterns of a level play the next notes of one tune that ends on the octave.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
-- Calm motion (the system's setting or the game's own switch) stops bobbing, wings, confetti and shaking. The flight itself stays, because it shows what happens.
+- Calm motion (the system's setting or the game's own switch) stops bobbing, wings, confetti, shaking and the wave of light in a line. The flight itself stays, because it shows what happens.
 
 ## 10. The child test
 
