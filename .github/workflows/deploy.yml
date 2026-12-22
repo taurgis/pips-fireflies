@@ -50,10 +50,16 @@ jobs:
         with:
           path: dist
 
-  # The game played in a real browser, on the production build.
+  # The game played in a real browser, on the production build. The files of
+  # tests/e2e are shared out over several runners: on one runner the browsers
+  # slow each other, and all of them together take too long.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -62,7 +68,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      # `npm run e2e`, with a share of the files. The option goes before the files.
+      - run: npm run build
+      - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
 
   deploy:
     needs: [checks, e2e]

@@ -10,7 +10,7 @@
  * when it is solved. A key in the level's own `lesson` comes first. Without
  * `say`, a level with a demonstration starts with "Look, Pip is trying.".
  * `miss` and `help` work on every level that `uses` the piece; `help` is asked
- * for step 1 (a lantern pulses) and step 2 (a pale line).
+ * for step 1 (a lantern pulses, or a sleeper left in bed) and step 2 (a pale line).
  *
  * A line is at most six words; `ask`, and what `miss` and `help` give, at most
  * twelve. A light is named with a placeholder, and `colors` says which one it
