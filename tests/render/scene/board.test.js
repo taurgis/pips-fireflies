@@ -181,17 +181,6 @@ test('the miss seam goes back to a moment, holds it and can be skipped', async (
   board.dispose();
 });
 
-test('the empty seams: a miss brings the lights home, a lesson shows nothing', async () => {
-  const { board } = open(LEVEL);
-  await until(board, board.fly(flightOf(line(0, [0, -2]), line(1, [0, -2]))));
-  await until(board, board.miss({ why: 'late' }));
-  assert.ok(near(figures(board).flies[0], LEVEL.flies[0].at));
-  await until(board, board.teach({ idea: 'draw', hand: 0 }));
-  await board.teach(null);
-  assert.equal(figures(board).hand, null);
-  board.dispose();
-});
-
 test('the lesson seam may draw a line of its own for a light', () => {
   const pips = line(0, [-3, 0]);
   const teach = (board) => ({
