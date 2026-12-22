@@ -12,6 +12,8 @@ import { createQuads } from './quads.js';
 const RING_AT = 0.8;
 const NEST = '#fff4d6';
 const AWAKE = '#ff5d6c';
+/** The green light is as dark as the grass and the water it stands on: its ring is paler. */
+const PALE_RING = Object.freeze({ [lightHex('green')]: '#bdf7ac' });
 
 export function createMarks() {
   const quads = createQuads({ capacity: 32, name: 'marks', order: 2 });
@@ -29,7 +31,8 @@ export function createMarks() {
     },
     /** A circle: white for where a late light was, a light's colour under one that has no line. */
     circle({ x, z, radius = 0.55, color = '#ffffff', alpha = 1 }) {
-      ring(x, z, radius, lightHex(color), alpha, 0.075);
+      const hex = lightHex(color);
+      ring(x, z, radius, PALE_RING[hex] ?? hex, alpha, 0.075);
     },
     /** Where the hedgehog sleeps; it turns red when it wakes. */
     nest({ x, z, radius, awake = 0 }) {
