@@ -1,0 +1,164 @@
+/**
+ * @file The night map: one road through the places of the night, a lantern for
+ * every part of ten that can be played, lit when all of it is solved. A tap on a
+ * lantern shows the levels of that part. Nothing shows what is missing: no lock,
+ * no empty place and no count; further on the road just runs into the night.
+ */
+
+import './map.css';
+import { t } from '../../i18n/index.js';
+import { LEVELS_PER_PART, levelAt, partOf } from '../../shared/campaign.js';
+import { el } from '../base/dom.js';
+import { pipEmblem } from '../base/brand.js';
+import { lantern, placeSign, road } from './art.js';
+import { partsOf, stretches, waitingLevel } from './progress.js';
+
+/** Where the road is, 0 to 100 from the left, `s` parts from its start: it passes
+ *  the stops in the middle, to the right, in the middle and to the left. */
+const bend = (s) => 50 + 23 * Math.sin((s * Math.PI) / 2);
+/** Steps of the road in one row. */
+const STEPS = 12;
+
+/** "11–20", the same in every language and direction. */
+const range = (part) => `${levelAt(part, 1)}–${levelAt(part, LEVELS_PER_PART)}`;
+
+/**
+ * @param {Object} deps
+ * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
+ * @param {HTMLElement} deps.back the button to the screen before
+ */
+export function createMap({ callbacks, back }) {
+  const { levels, solved, newest } = callbacks.getState();
+  const parts = partsOf(levels, solved);
+  const next = waitingLevel(levels, solved);
+  const here = next === null ? null : partOf(next);
+  const fresh = newest && 'part' in newest ? newest.part : null;
+
+  const title = el('h1', { text: t('home.mapTitle') });
+  const head = el('header', { class: 'home-head' }, [back, title]);
+  const node = el('main', { class: 'home home--map' }, [head]);
+  /** @type {HTMLElement} the road, or the levels of one part */
+  let body;
+  /** Takes the levels of a part off the device's back button. */
+  let leavePart = null;
+  /** The part that is open. */
+  let open = null;
+  const stops = new Map();
+
+  function stop(part) {
+    const classes = ['btn home-stop', part.lit ? 'is-lit' : '', part.part === here ? 'is-here' : '', part.part === fresh ? 'is-new' : ''];
+    const button = el('button', {
+      class: classes.filter(Boolean).join(' '), 'data-key': `part-${part.part}`,
+      'aria-label': `${t(`home.place.${part.place}`)}, ${t('home.levels', { from: levelAt(part.part, 1), to: levelAt(part.part, LEVELS_PER_PART) })}`,
+      onClick: () => showPart(part),
+    }, [lantern(), el('span', { class: 'home-range', dir: 'ltr', text: range(part.part) })]);
+    stops.set(part.part, button);
+    return button;
+  }
+
+  function roadBody() {
+    stops.clear();
+    let index = 0;
+    const sections = stretches(parts).map((stretch) => {
+      const rows = stretch.parts.map((part, n) => {
+        const i = index++;
+        const at = bend(i);
+        const across = Array.from({ length: STEPS + 3 }, (_, k) => bend(i - 0.5 + (k - 1) / STEPS));
+        // The road is lit from a finished lantern on to the next one, so it changes
+        // under a lantern. Past the last part there is nothing: it ends there.
+        const middle = STEPS / 2 + 1;
+        const row = el('div', { class: `home-row${part.lit ? ' is-lit' : ''}` },
+          [road(across, { to: middle, lit: (parts[i - 1] ?? part).lit })]);
+        if (i < parts.length - 1) row.append(road(across, { from: middle, lit: part.lit }));
+        // Something of the place grows where the road is not, at both ends of the stretch.
+        if (n === 0 || n === stretch.parts.length - 1) {
+          row.append(placeSign(stretch.place, at >= 50 - 1e-6 ? 'home-grows--left' : 'home-grows--right'));
+        }
+        if (part.reached) {
+          const spot = el('div', { class: 'home-spot' }, [stop(part)]);
+          spot.style.left = `${at}%`;
+          row.append(spot);
+          if (part.part === here) {
+            // On the side with the most room.
+            const side = at > 51 ? 'left' : 'right';
+            const pip = el('span', { class: `home-pip home-pip--${side}`, 'aria-hidden': 'true' }, [pipEmblem()]);
+            pip.style.left = `${at}%`;
+            row.append(pip);
+          }
+        }
+        return row;
+      });
+      return el('section', { class: `home-stretch home-at--${stretch.place}`, 'aria-label': t(`home.place.${stretch.place}`) }, rows);
+    });
+    return el('div', { class: 'home-night' }, [el('div', { class: 'home-road' }, sections)]);
+  }
+
+  function levelButton({ id, state }) {
+    const done = state === 'done';
+    return el('button', {
+      class: `btn home-level is-${state}`, 'data-key': `level-${id}`,
+      'aria-label': done ? t('home.levelDone', { number: id }) : t('home.level', { number: id }),
+      onClick: () => callbacks.onPlay(id),
+    }, [...(done ? [lantern()] : []), el('span', { text: String(id) })]);
+  }
+
+  function partBody(part) {
+    return el('div', { class: `home-night home-inside home-at--${part.place}` }, [
+      placeSign(part.place, 'home-grows--top'),
+      el('p', { class: 'home-range', dir: 'ltr', text: range(part.part) }),
+      // Only what can be played: the others come as the child gets there.
+      el('div', { class: 'home-levels' }, part.slots.filter((slot) => slot.state !== 'ahead').map(levelButton)),
+    ]);
+  }
+
+  function put(page) {
+    body?.remove();
+    body = page;
+    node.append(body);
+  }
+
+  /** Bring the stop where the child is, or the one just left, into view. */
+  function look(part) {
+    const button = stops.get(part ?? here) ?? [...stops.values()].at(-1);
+    button?.scrollIntoView?.({ block: 'center' });
+    return button;
+  }
+
+  function showPart(part) {
+    open = part.part;
+    title.textContent = t(`home.place.${part.place}`);
+    put(partBody(part));
+    leavePart = callbacks.onLayer('part', () => {
+      leavePart = null;
+      closePart();
+    });
+    back.focus();
+  }
+
+  function closePart() {
+    leavePart?.();
+    leavePart = null;
+    const left = open;
+    open = null;
+    title.textContent = t('home.mapTitle');
+    put(roadBody());
+    look(left)?.focus();
+  }
+
+  put(roadBody());
+  return {
+    node,
+    /** Call once the node is on the page. @returns {HTMLElement} what to focus */
+    draw: () => look() ?? back,
+    /** The back button: from the levels of a part to the road. @returns {boolean} whether it did */
+    back() {
+      if (open === null) return false;
+      closePart();
+      return true;
+    },
+    close() {
+      leavePart?.();
+      leavePart = null;
+    },
+  };
+}

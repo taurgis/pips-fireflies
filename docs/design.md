@@ -143,7 +143,7 @@ About 28 lasting rewards over 200 levels. Why so few: [research in Wind-Ups](htt
 | Screen | Contents |
 | --- | --- |
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the night map and the jars. Two columns on a device on its side |
-| Night map | The night as one winding road through eight places and twenty parts. Finished parts are lit. Tapping a part shows its ten levels |
+| Night map | The night as one winding road through eight places and twenty parts. Finished parts are lit. A lantern stands only at a part that can be played, and tapping it shows the levels of it that can be played |
 | Game | Top: Home and the level. The light bar only where light is limited. Bottom: Go, large and yellow, with Step back and Wipe beside it. Pip stands at the edge of the board and is the button for help, with a sign that says so. His bubble hides while a finger draws |
 | Solved | Low card at the edge. Pip and the lanterns stay in view |
 | End of a part | See section 7 |
