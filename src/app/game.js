@@ -15,6 +15,7 @@ import { createPlayUi } from '../ui/play/index.js';
 import { goesByItself } from '../ui/play/coach-lines.js';
 import { guard, waited } from './guard.js';
 import { createPipShows } from './pip-shows.js';
+import { createRewardVisit } from './visit.js';
 
 /** How far beside a light a finger may land, in CSS pixels (docs/architecture.md section 4). */
 const FINGER = 28;
@@ -56,6 +57,8 @@ export function createGame({
   let level = null;
   /** @type {import('../contracts.js').Session|null} */
   let session = null;
+  /** @type {ReturnType<typeof createRewardVisit>|null} what counts for a light jar */
+  let visit = null;
   /** Levels that were left half way, so that they go on where they were. */
   const left = new Map();
   /** The child has done something on this level. */
@@ -82,6 +85,7 @@ export function createGame({
     onClear: () => edit(() => session.clear(), 'button'),
     onHelp() {
       const help = session.help();
+      visit.helped(help.step);
       worked = true;
       // A line of help takes the marks of the miss away.
       if (help.step > 1) guard(() => board.miss(null));
@@ -166,7 +170,7 @@ export function createGame({
   /** Keep the level that is being left, when there is something to go on with. */
   function keep() {
     if (!session || !level) return;
-    if (worked && !done) left.set(level.id, session);
+    if (worked && !done) left.set(level.id, { session, visit });
     else left.delete(level.id);
   }
 
@@ -180,10 +184,11 @@ export function createGame({
     keep();
     level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
     const kept = left.get(level.id);
-    session = kept ?? createSession(level);
+    const isNew = !solved().includes(level.id);
+    session = kept?.session ?? createSession(level);
+    visit = kept?.visit ?? createRewardVisit(level, !isNew);
     worked = Boolean(kept);
     done = false;
-    const isNew = !solved().includes(level.id);
     board.setInsets(insets());
     board.load(level, session.flight(), placeFor(level.place));
     guard(() => audio.scene(level.place));
@@ -227,17 +232,21 @@ export function createGame({
     sound('button');
     const flight = session.launch();
     const mine = run;
+    // A miss counts when the lights set off, a win when they have arrived.
+    if (!flight.ok) visit.launched(flight);
     await launch(flight);
     if (mine !== run) return;
-    if (flight.ok) finish();
-    else await pip.miss(explain(level, flight), session.attempts, () => mine === run);
+    if (flight.ok) {
+      visit.launched(flight);
+      finish();
+    } else await pip.miss(explain(level, flight), session.attempts, () => mine === run);
   }
 
   function finish() {
     done = true;
     left.delete(level.id);
     const count = solved().length;
-    const { isNew, earned } = onSolved(level.id, []);
+    const { isNew, earned } = onSolved(level.id, visit.moments());
     sound('solved');
     guard(() => board.party());
     ui.solved({

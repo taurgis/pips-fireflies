@@ -14,10 +14,11 @@ import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
 import { createFireflies, FLY_HEIGHT } from '../figures/firefly.js';
 import { lightHex } from '../figures/shared.js';
+import { jarColour } from '../../shared/jar-colours.js';
 import { atlasSteps } from '../lines/atlas.js';
 import { createGlow } from '../lines/index.js';
 import { createPip } from '../pip/Pip.js';
-import { createJars, jarColour } from './jars.js';
+import { createJars } from './jars.js';
 import { BESIDE, FLIGHTS, jarLayout, orbit, pipLayout, TILT } from './layout.js';
 
 installToonShading();

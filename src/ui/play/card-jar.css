@@ -1,0 +1,8 @@
+/* A light jar beside what it was for. */
+.play-jar { flex: none; width: 40px; height: 48px; animation: play-jar-in 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) 0.25s backwards; }
+@keyframes play-jar-in { from { transform: scale(0.2) rotate(-14deg); opacity: 0; } }
+.play-card--jar .play-line-text { min-width: 0; }
+.calm .play-jar { animation: none; }
+@media (min-width: 700px) and (min-height: 700px) {
+  .play-jar { width: 58px; height: 70px; }
+}

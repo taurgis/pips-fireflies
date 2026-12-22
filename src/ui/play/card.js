@@ -13,7 +13,8 @@ import { createAdded, createMoreTime, createRest, createText, plain } from './re
 import { drawing } from './shapes.js';
 
 /** @typedef {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} Result */
-/** @typedef {{ title: string, line: { text: string, nodes: () => HTMLElement[] } | null }} Words */
+/** `art`: the drawing of a light jar that stands before the line (`card-jar.js`). */
+/** @typedef {{ title: string, line: { text: string, nodes: () => HTMLElement[] } | null, art?: () => SVGElement }} Words */
 
 /**
  * @param {Result} result
@@ -32,7 +33,8 @@ export function createCard(result, words, callbacks, onChange = () => {}) {
   function content(rest, added) {
     // A used-up day needs no cheer: "Pip is tired" is the heading then, so that the card stays low.
     const nodes = rest === 'limit' ? [] : [el('h2', { text: words.title })];
-    if (words.line && rest !== 'limit') nodes.push(createText(words.line, callbacks, [], 'play-said'));
+    // A jar is told even on a used-up day: it was earned just now.
+    if (words.line && (rest !== 'limit' || words.art)) nodes.push(createText(words.line, callbacks, words.art ? [words.art()] : [], 'play-said'));
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());
     else if (result.last && !result.more) nodes.push(createText(plain(t('play.allDone')), callbacks));
@@ -58,7 +60,7 @@ export function createCard(result, words, callbacks, onChange = () => {}) {
 
   let shown = content(result.rest, false);
   const label = result.rest === 'limit' ? t('play.tired') : words.title;
-  const look = result.rest ? 'card play-card play-card--rest' : 'card play-card';
+  const look = ['card play-card', result.rest ? 'play-card--rest' : '', words.art ? 'play-card--jar' : ''].filter(Boolean).join(' ');
   const node = el('div', { class: look, role: 'dialog', 'aria-label': label }, shown.nodes);
 
   /** The same card with Next back. */

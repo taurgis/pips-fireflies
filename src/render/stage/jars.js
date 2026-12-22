@@ -11,14 +11,6 @@ import { INK } from '../../shared/colors.js';
 import { cyl, merge, ring, soft } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
 
-/** A firefly of its own for every clever moment (core/feats.js). */
-export const JAR_COLOURS = Object.freeze({
-  flash: '#fff27a', own: '#ff8fd0', short: '#7ef08a', crowd: '#ff9d3c',
-  together: '#c58bff', change: '#5fe8d0', first: '#4aa8ff', again: '#ff5d6c',
-});
-/** @param {string} key */
-export const jarColour = (key) => JAR_COLOURS[key] ?? '#ffd23e';
-
 /** The outline of the glass, from the bottom up: [distance from the middle, height]. */
 const PROFILE = [[0.001, 0.09], [0.38, 0.09], [0.47, 0.18], [0.48, 0.86], [0.42, 0.99], [0.34, 1.04], [0.34, 1.12]];
 

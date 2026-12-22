@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEATS } from '../../../src/core/feats.js';
 import { setLocale } from '../../../src/i18n/index.js';
+import jars from '../../../src/ui/base/messages-jar.js';
 import messages from '../../../src/ui/home/messages.js';
 import { levels, open, upTo } from './harness.js';
 
@@ -146,9 +147,9 @@ test('a jar says what it was for, and a tap on the words reads them', () => {
   at.tap('jar-again');
   assert.deepEqual(at.drawn.at(-1), ['dance', 'again']);
   assert.deepEqual(at.called('sfx'), [['sfx', 'jar']]);
-  assert.ok(at.words().includes(messages.nl.jar.again));
+  assert.ok(at.words().includes(jars.nl.for.again));
   at.tap('read-aloud');
-  assert.deepEqual(at.called('read'), [['read', messages.nl.jar.again]]);
+  assert.deepEqual(at.called('read'), [['read', jars.nl.for.again]]);
 });
 
 test('the jar earned last hops when the shelf opens', () => {
@@ -201,10 +202,10 @@ test('on the map, and without a second canvas, nothing is waited for', () => {
   assert.equal(bare.called('settled').length, 1);
   bare.tap('jars');
   bare.tap('jar-first');
-  assert.ok(bare.words().includes(messages.nl.jar.first));
+  assert.ok(bare.words().includes(jars.nl.for.first));
 });
 
 test('every jar has its words, in both languages', () => {
-  for (const locale of ['nl', 'en']) assert.deepEqual(Object.keys(messages[locale].jar).sort(), [...FEATS].sort(), locale);
+  for (const locale of ['nl', 'en']) assert.deepEqual(Object.keys(jars[locale].for).sort(), [...FEATS].sort(), locale);
   assert.deepEqual(Object.keys(messages.nl).sort(), Object.keys(messages.en).sort());
 });

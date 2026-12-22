@@ -1,0 +1,16 @@
+/* The lantern of the finished part goes on, a moment after the card has risen. */
+.play-lit { width: 160px; height: 64px; }
+.play-lit-glow { opacity: 0.45; animation: play-lit-glow 1s ease-out 0.5s backwards; }
+.play-lit-glass { animation: play-lit-glass 0.5s ease-out 0.5s backwards; }
+.play-lit-road { animation: play-lit-road 0.9s ease-in-out 0.7s backwards; stroke-dasharray: 200; }
+@keyframes play-lit-glow { from { opacity: 0; } }
+@keyframes play-lit-glass { from { fill: #8fa3c9; } }
+@keyframes play-lit-road { from { stroke-dashoffset: 200; } }
+.calm .play-lit * { animation: none; }
+/* A phone on its side has no height to spare. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-lit { width: 112px; height: 45px; }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .play-lit { width: 220px; height: 88px; }
+}

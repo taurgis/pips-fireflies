@@ -8,6 +8,7 @@ import './jars.css';
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { jarFor } from '../base/jar.js';
 
 /**
  * What a jar was for: a line that takes the place of the screen's name, with a
@@ -54,7 +55,7 @@ export function createJarShelf({ callbacks, back, stage }) {
   const stands = [];
 
   const jars = feats.map((key) => {
-    const words = t(`home.jar.${key}`);
+    const words = jarFor(key);
     const stand = el('span', { class: 'home-stand' });
     stands.push({ key, stand });
     const button = el('button', { class: 'home-jar', 'data-key': `jar-${key}`, 'aria-label': words }, [

@@ -1,13 +1,14 @@
 /**
  * @file The calm end of a part of ten (docs/design.md section 7). The board shows
- * the lit lanterns and Pip waving, so the card holds only what he says and two
- * ways on, as large and as quiet as each other: stopping is as easy as going on.
+ * the lit lanterns and Pip waving, so the card holds only the lantern of this part
+ * going on, what he says and two ways on, as large and as quiet as each other: stopping is as easy as going on.
  * Neither is yellow, and the focus starts on the card, not on a button.
  */
 
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { createLitPart } from './part-lit.js';
 import { createAdded, createMoreTime, createRest, createText, plain } from './rest.js';
 import { drawing } from './shapes.js';
 
@@ -21,6 +22,8 @@ import { drawing } from './shapes.js';
 export function createPartEnd(result, words, callbacks, onChange = () => {}) {
   const line = words.line ?? plain(t('play.partDone'));
   const node = el('div', { class: 'card play-card play-end', role: 'dialog', 'aria-label': line.text, tabindex: '-1' }, []);
+  // Once: a grown-up adding time does not light it again.
+  node.append(createLitPart());
   let shown = [];
 
   const choice = (key, art, text, onClick) => el('button', { class: 'btn', 'data-key': key, onClick }, [

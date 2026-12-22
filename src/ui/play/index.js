@@ -10,6 +10,7 @@ import './play.css';
 import './card.css';
 import { localeDir, getLocale, registerMessages, t } from '../../i18n/index.js';
 import { createCard } from './card.js';
+import { jarWords } from './card-jar.js';
 import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import { readLine } from './line.js';
@@ -272,7 +273,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       removeCard();
       flying = false;
       const extra = coach.solved(result);
-      const words = {
+      const jar = result.earned && 'feat' in result.earned ? jarWords(result.earned.feat) : null;
+      const words = jar ?? {
         title: t(extra.title ?? (level.id <= FIRST_PART ? 'play.together' : 'play.hooray')),
         line: extra.line ? readLine(extra.line) : null,
       };
@@ -289,7 +291,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       placeCard();
       made.primary.focus();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
-      else if (words.line) callbacks.onPipSay(words.line.text, extra.line.mood ?? 'cheer');
+      else if (words.line) callbacks.onPipSay(words.line.text, jar ? 'cheer' : extra.line.mood ?? 'cheer');
       else callbacks.onPipSay(words.title, 'cheer');
     },
     pipSays(key, mood) {
