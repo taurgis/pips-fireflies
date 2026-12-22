@@ -47,7 +47,9 @@ export function play(level, drawn, { reach = REACH, warm = WARM } = {}) {
   const lamps = []; const order = level.lamps.map((_, k) => k).sort((a, b) => (level.lamps[a].n ?? 0) - (level.lamps[b].n ?? 0)); let last = -1; let chain = true;
   for (const k of order) { const l = level.lamps[k];
     const v = l.needs.map((c) => t.flatMap((a, i) => (a.path.length > 1 && a.from < Infinity ? passes(a.path, a.len, l.at, reach).filter((s) => colourAt(a.hues, s) === c).map((s) => ({ fly: i, s: s + a.from })) : [])));
-    v.forEach((list, side) => list.forEach((x) => events.push({ s: x.s, type: 'glow', lamp: k, side })));
+    // one glow for every time a light is there; a colour wanted twice gives the first light the first half
+    v.forEach((list, side) => { const halves = l.needs.flatMap((c, i) => (c === l.needs[side] ? [i] : [])); const lights = [...new Set([...list].sort((a, b) => a.s - b.s).map((x) => x.fly))];
+      for (const x of list) if (halves[Math.min(lights.indexOf(x.fly), halves.length - 1)] === side) events.push({ s: x.s, type: 'glow', lamp: k, side }); });
     // one visit for every wish, by different lights; with numbers only after the lantern before it
     let best = null; const go = (side, got) => { if (side === v.length) { const s = got.map((x) => x.s); const gap = Math.max(...s) - Math.min(...s); const early = l.n > 1 && Math.max(...s) <= last; const score = gap + (early ? 100 : 0); if (!best || score < best.score) best = { gap, early, score, pair: got, s: Math.max(...s) }; return; } for (const x of v[side]) if (!got.some((y) => y.fly === x.fly)) go(side + 1, [...got, x]); };
     go(0, []); const lit = !!best && best.gap <= warm && !best.early && (!(l.n > 1) || chain); if (l.n) { chain = lit; if (lit) last = best.s; }

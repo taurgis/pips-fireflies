@@ -42,9 +42,25 @@ function closest(visits, turnAfter) {
   return /** @type {{ gap: number, pair: Arrival[], s: number, early: boolean } | null} */ (best);
 }
 
+/**
+ * One glow for every time a light is there in a colour the lantern wants, with the half it fills.
+ * A colour that is wanted twice asks for two lights: the first one that comes fills the first of
+ * those halves, another one the next, so that one light never sounds like both.
+ * @param {Arrival[][]} visits @param {Level['lamps'][number]['needs']} needs
+ */
+function glows(visits, needs) {
+  return visits.flatMap((list, side) => {
+    const halves = needs.flatMap((color, i) => (color === needs[side] ? [i] : []));
+    const lights = [...new Set([...list].sort((a, b) => a.s - b.s).map((arrival) => arrival.fly))];
+    return list
+      .filter(({ fly }) => halves[Math.min(lights.indexOf(fly), halves.length - 1)] === side)
+      .map(({ s }) => ({ s, side }));
+  });
+}
+
 /** A glow that nobody answered: one event when it ends, unless the lantern burns by then. */
-function fading(/** @type {Arrival[][]} */ visits, /** @type {number} */ warm, /** @type {number} */ litAt, /** @type {number} */ lamp) {
-  const all = visits.flatMap((list, side) => list.map(({ s }) => ({ s, side }))).sort((a, b) => a.s - b.s);
+function fading(/** @type {{ s: number, side: number }[]} */ shone, /** @type {number} */ warm, /** @type {number} */ litAt, /** @type {number} */ lamp) {
+  const all = [...shone].sort((a, b) => a.s - b.s);
   /** @type {FlightEvent[]} */
   const out = [];
   all.forEach(({ s, side }, i) => {
@@ -81,9 +97,8 @@ export function judgeLamps(level, tracks, reach, warm) {
       });
       return list;
     });
-    visits.forEach((list, side) => {
-      for (const arrival of list) events.push({ s: arrival.s, type: 'glow', lamp: k, side });
-    });
+    const shone = glows(visits, lamp.needs);
+    for (const { s, side } of shone) events.push({ s, type: 'glow', lamp: k, side });
     const inTurn = (lamp.n ?? 0) > 1;
     const best = closest(visits, inTurn ? previous : -Infinity);
     const lit = !!best && best.gap <= warm && !best.early && (!inTurn || chain);
@@ -92,7 +107,7 @@ export function judgeLamps(level, tracks, reach, warm) {
       if (lit && best) previous = best.s;
     }
     if (lit && best) events.push({ s: best.s + 0.01, type: 'lit', lamp: k });
-    events.push(...fading(visits, warm, lit && best ? best.s : Infinity, k));
+    events.push(...fading(shone, warm, lit && best ? best.s : Infinity, k));
     lamps[k] = { visits, best: best && { gap: best.gap, pair: best.pair, s: best.s }, lit };
   }
   return { lamps, events };
