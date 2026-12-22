@@ -119,9 +119,9 @@ Never a cross, a buzzer, "wrong" or a count of tries.
 | Mushroom wood | `forest` | 51-70 | Purple, glowing caps | Giant mushrooms | `forest` |
 | Beach by moonlight | `beach` | 71-100 | Sand, glowing surf | Palms, shells, stones | `pond`, until it has a tune |
 | Snow | `snow` | 101-120 | Nearly white, northern lights | Firs, snowmen | `snow` |
-| Village roofs | `roofs` | 121-150 | Brick red, lit windows | Chimneys, skylights | `village` |
-| Crystal cave | `cave` | 151-170 | Dark blue, bright crystals | Crystals | `cave` |
-| Above the clouds | `clouds` | 171-200 | Pink and gold, sunrise | Clouds | `field` |
+| Village roofs | `roofs` | 121-150 | Brick red, lit windows | Roofs, chimneys, arched windows in little gables, sleeping cats | `village` |
+| Crystal cave | `cave` | 151-170 | Dark blue, bright crystals | Crystals, rough rock, still pools | `cave` |
+| Above the clouds | `clouds` | 171-200 | Pink and gold, sunrise | Clouds, the rising sun, a rainbow | `field` |
 
 The start screen has the theme `menu`. Light and dark places take turns. A **part** is ten levels in a row, so the night has twenty parts.
 
