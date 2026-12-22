@@ -21,6 +21,8 @@ import { createRibbon, KIND, screenColour } from './ribbon.js';
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 /** @typedef {{ s: number, color: string }} Hue  from `s` units along the line on */
 
+/** Far off the board: where the knob of a line that has none is put. */
+const NOWHERE = 1e4;
 /** Height of all lines over the ground. What lies on top follows from the order in which it is drawn, see `join`. */
 const HEIGHT = 0.03;
 /**
@@ -263,7 +265,7 @@ export function createLines(maxLights) {
   }
 
   /** Put one line into its part of the buffers. */
-  function put(slot, path, hues, { pale = false, plain = false } = {}) {
+  function put(slot, path, hues, { pale = false, plain = false, fixed = false } = {}) {
     const item = held[slot];
     if (!path || path.length < 2) {
       if (!item.rows) return;
@@ -277,7 +279,8 @@ export function createLines(maxLights) {
     const middle = strip(first, slot, last, hues, pale ? KIND.paleEdge : KIND.edge, pale || plain);
     const end = strip(middle, slot, last, hues, pale ? KIND.paleLight : KIND.light, pale || plain);
     item.glows = !pale && !plain;
-    ribbon.lines[slot].set(path[last][0], path[last][1], along[last], -1);
+    // A line that cannot be taken further ends without the knob: its end is nowhere for the shader.
+    ribbon.lines[slot].set(fixed ? NOWHERE : path[last][0], fixed ? NOWHERE : path[last][1], along[last], -1);
     for (const attribute of Object.values(attributes)) {
       attribute.addUpdateRange(first * attribute.itemSize, (end - first) * attribute.itemSize);
       attribute.needsUpdate = true;
@@ -292,10 +295,10 @@ export function createLines(maxLights) {
      * it again when the path has grown.
      * @param {number} i @param {Path|null} path
      * @param {string|Hue[]} hues one colour, or the colours along the way (`tracks[i].hues` of a flight)
-     * @param {{ pale?: boolean }} [options]
+     * @param {{ pale?: boolean, fixed?: boolean }} [options] `fixed`: no finger can take this line
      */
-    set(i, path, hues, { pale = false } = {}) {
-      put(i, path, typeof hues === 'string' ? [{ s: 0, color: hues }] : hues, { pale });
+    set(i, path, hues, { pale = false, fixed = false } = {}) {
+      put(i, path, typeof hues === 'string' ? [{ s: 0, color: hues }] : hues, { pale, fixed });
     },
     /** The piece a late light still had to fly, in white; null takes it away. @param {Path|null} path */
     rest(path) {

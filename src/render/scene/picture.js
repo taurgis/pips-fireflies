@@ -108,7 +108,7 @@ export function createPicture({ cast, drawing, help, ideas, report }) {
       for (const { idea, prop } of props) guard(idea.name, () => prop.update?.(moment));
       for (let i = 0; i < LIGHTS; i++) {
         const track = flight.tracks[i];
-        const own = track ? { path: track.path, hues: track.hues } : null;
+        const own = track ? { path: track.path, hues: track.hues, fixed: Boolean(level.flies[i]?.route) } : null;
         drawing.set(i, traces.get(i) ?? (own && help.trace(level, i, own)));
       }
       drawing.guide(guard('help', () => help.guide(level)) ?? null);

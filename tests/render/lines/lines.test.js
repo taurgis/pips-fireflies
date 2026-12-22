@@ -232,3 +232,15 @@ test('on snow and sand the light is painted, on dark ground it is added', () => 
   assert.notEqual(material.blending, added);
   glow.dispose();
 });
+
+test('a line that cannot be taken ends without the knob, and gets it back as a line that can', () => {
+  const lines = createLines(4);
+  const path = fullPath(0).slice(0, 30);
+  const end = () => strips(lines).material.uniforms.uLines.value[0];
+  lines.set(0, path, 'blue', { fixed: true });
+  assert.ok(Math.hypot(end().x, end().y) > 1000);
+  assert.ok(Math.abs(end().z - lengthOf(path)) < 1e-3);
+  lines.set(0, path, 'blue');
+  assert.ok(Math.hypot(end().x - path[29][0], end().y - path[29][1]) < 1e-5);
+  lines.dispose();
+});
