@@ -1,128 +1,333 @@
 /**
- * @file The play screen: Home, Go, Step back, Wipe, Pip's help, his bubble and
- * the solved card. A first version; package U1 writes it.
+ * @file The play screen: Home, the level and the light bar at the top; Step back,
+ * Go and Wipe at the bottom; Pip as the button for help, his bubble, and the card
+ * after a level. A button appears when it is first of use; a level that was
+ * solved before shows them all. What Pip says is the coach's business
+ * (`coach.js`): this file only shows it.
  */
 
 import './play.css';
-import { registerMessages, t } from '../../i18n/index.js';
-import { el } from '../base/dom.js';
-import { icon } from '../base/icons.js';
+import './card.css';
+import { localeDir, getLocale, registerMessages, t } from '../../i18n/index.js';
+import { createCard } from './card.js';
+import { createCoach } from './coach.js';
+import { createHud } from './hud.js';
+import { readLine } from './line.js';
 import messages from './messages.js';
+import { bubbleSpot, cardSpot, pipSpot } from './place.js';
 
 registerMessages('play', messages);
 
-/** Seconds Pip's bubble stays. */
-const SAY_SECONDS = 4;
+/** The last level of the first part, whose heading says the game's secret. */
+const FIRST_PART = 10;
+
+/** @param {HTMLElement} node @param {import('./place.js').Spot} spot */
+function setSpot(node, { left, right, top, maxWidth }) {
+  node.style.left = left === null ? 'auto' : `${left}px`;
+  node.style.right = right === null ? 'auto' : `${right}px`;
+  node.style.top = top === null ? '' : `${top}px`;
+  node.style.maxWidth = `${maxWidth}px`;
+}
+
+/**
+ * @param {import('../../contracts.js').Level} level
+ * @param {boolean} isNew never solved before
+ * @param {boolean} resumed it goes on where it was
+ * @returns which buttons are on the screen (docs/onboarding.md section 2)
+ */
+export function buttonsFor(level, isNew, resumed) {
+  return {
+    // A level that flies by itself needs no Go, until lines can already be there.
+    go: !isNew || resumed || !level.lesson?.auto,
+    help: !isNew || level.id >= 4,
+    history: !isNew || level.id >= 5,
+  };
+}
 
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
+ * @param {{ coach?: typeof createCoach }} [parts] a test passes its own coach
  * @returns {import('../../contracts.js').PlayUi}
  */
-export function createPlayUi(root, callbacks) {
-  let screen = null;
-  let parts = null;
-  let quiet = 0;
+export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach } = {}) {
+  const coach = makeCoach(callbacks);
+  /** @type {ReturnType<typeof createHud> | null} */
+  let hud = null;
+  /** @type {{ node: HTMLElement, primary: HTMLElement } | null} */
+  let card = null;
+  /** @type {import('../../contracts.js').Level | null} */
+  let level = null;
+  /** @type {import('../../contracts.js').ScreenPoint | null} */
+  let pip = null;
+  let shows = { go: true, help: true, history: true };
   let ready = false;
+  /** Level 2, the first with a Go: it comes when both lines are there (onboarding.md section 2). */
+  let goToCome = false;
   let canUndo = false;
-  let busy = false;
+  let flying = false;
+  let drawing = false;
+  let held = false;
+  /** After a miss Go is quiet until a line has changed. */
+  let missed = false;
+  /** The line Pip last said aloud, so that he says it once. */
+  let said = '';
+  let text = '';
 
-  const button = (key, label, onClick, extra = '', children = []) => el('button', {
-    class: `btn ${extra}`.trim(), 'data-key': key, 'aria-label': label, onClick,
-  }, children);
+  const size = () => {
+    const { clientWidth: width, clientHeight: height } = hud.node;
+    return {
+      width,
+      height,
+      sides: width > height && height <= 500,
+      tablet: width >= 700 && height >= 700,
+      leftHanded: callbacks.leftHanded(),
+    };
+  };
+
+  function placePip() {
+    hud.help.hidden = !pip || Boolean(card);
+    if (!pip) return;
+    const spot = pipSpot({ ...size(), pip });
+    hud.help.style.left = `${spot.x}px`;
+    hud.help.style.top = `${spot.y}px`;
+  }
+
+  function placeBubble() {
+    const { bubble, bar, node } = hud;
+    if (bubble.hidden) return;
+    const at = size();
+    const floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
+    setSpot(bubble, bubbleSpot({
+      ...at, pip, floor, rtl: localeDir(getLocale()) === 'rtl',
+      measure(maxWidth) {
+        setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
+        return bubble.offsetHeight;
+      },
+    }));
+  }
+
+  function placeCard() {
+    if (!card) return;
+    // The end of a part stands where the style sheet puts it.
+    if (card.node.classList.contains('play-end')) return;
+    setSpot(card.node, cardSpot({ ...size(), pip }));
+  }
+
+  /** The buttons and the bubble as things are now. */
+  function render() {
+    if (!hud) return;
+    const { go, undo, clear, help, sign, bubble, line, speaker, speakerOff, bar } = hud;
+    const busy = flying;
+    go.hidden = !shows.go || goToCome;
+    // Not `disabled`: a tap on it while a light has no line still gets an answer.
+    go.setAttribute('aria-disabled', String(busy || !ready));
+    go.classList.toggle('is-glowing', ready && !busy && (coach.pulse === 'go' || !missed));
+    undo.hidden = !shows.history;
+    undo.disabled = !canUndo;
+    clear.hidden = !shows.history;
+    clear.disabled = busy || !canUndo;
+    bar.hidden = Boolean(card);
+    help.disabled = busy;
+    help.setAttribute('aria-label', t(shows.help ? 'play.help' : 'play.readAloud'));
+    sign.hidden = !shows.help;
+    sign.classList.toggle('is-glowing', coach.pulse === 'help');
+
+    const next = card ? null : coach.line;
+    const read = next ? readLine(next) : null;
+    if (!read) said = '';
+    // Held and drawn over, a line waits: it is neither seen nor heard.
+    const visible = Boolean(read) && !held && !drawing;
+    if (read && read.text !== text) {
+      text = read.text;
+      line.replaceChildren(...read.nodes());
+    }
+    bubble.hidden = !visible;
+    if (visible && said !== read.text) {
+      said = read.text;
+      callbacks.onPipSay(read.text, next.mood ?? 'talk');
+    }
+    const readable = callbacks.canReadAloud();
+    speaker.style.display = readable ? '' : 'none';
+    // Sound off: the speaker stays, struck through, to say why nothing is read.
+    speakerOff.style.display = !readable && callbacks.readingSilenced() ? '' : 'none';
+    placeBubble();
+  }
+
+  function askPip() {
+    // Help changes lines, so not while they fly, are drawn or are still arriving.
+    if (!hud || card || flying || drawing || held) return;
+    const before = said;
+    coach.askPip();
+    render();
+    // A new line is heard by itself; a tap that changes nothing still gets an answer.
+    if (said !== before) return;
+    if (said) callbacks.onPipSay(said, coach.line?.mood ?? 'talk');
+    else callbacks.onPipSay(t('play.hooray'), 'cheer');
+  }
+
+  function tapBubble() {
+    if (callbacks.canReadAloud()) callbacks.onReadAloud(said);
+    // Without a voice Pip chirps the line again; with sound off that is silent too.
+    else callbacks.onPipSay(said, coach.line?.mood ?? 'talk');
+  }
+
+  /** A change the child asked for: the light bar is full again, Go may stand out. */
+  function change(run) {
+    missed = false;
+    hud?.light?.set(1);
+    run();
+    render();
+  }
+
+  function removeCard() {
+    card?.node.remove();
+    card = null;
+  }
 
   function close() {
-    screen?.remove();
-    screen = null;
-    parts = null;
-    quiet = 0;
-  }
-
-  /** @param {string} text @param {import('../../contracts.js').PipMood} [mood] */
-  function say(text, mood = 'talk') {
-    if (!parts) return;
-    parts.bubble.textContent = text;
-    parts.bubble.hidden = false;
-    quiet = SAY_SECONDS;
-    callbacks.onPipSay(text, mood);
-  }
-
-  function enable() {
-    if (!parts) return;
-    parts.go.disabled = busy || !ready;
-    parts.undo.disabled = !canUndo;
-    parts.clear.disabled = busy || !canUndo;
-    parts.help.disabled = busy;
+    removeCard();
+    hud?.node.remove();
+    hud = null;
+    level = null;
+    said = '';
+    text = '';
+    coach.stop();
   }
 
   return {
-    start(level) {
+    start(next, resumed = false, isNew = false) {
       close();
-      busy = false;
-      const bubble = el('p', { class: 'play-bubble card', 'data-key': 'bubble' });
-      bubble.hidden = true;
-      parts = {
-        bubble,
-        go: button('go', t('play.go'), () => callbacks.onGo(), 'btn--primary play-go', [el('span', { text: t('play.go') })]),
-        undo: button('undo', t('play.undo'), () => callbacks.onUndo(), '', [icon('undo', 'play')]),
-        clear: button('clear', t('play.clear'), () => callbacks.onClear(), '', [icon('close', 'play')]),
-        help: button('help', t('play.help'), () => callbacks.onHelp(), 'btn--small play-pip', [el('span', { text: '?' })]),
-      };
-      screen = el('div', { class: 'play' }, [
-        el('div', { class: 'play-top' }, [
-          button('home', t('play.home'), () => callbacks.onHome(), '', [icon('home', 'play')]),
-          el('h1', { text: t('play.level', { number: level.id }) }),
-        ]),
-        parts.help,
-        bubble,
-        el('div', { class: 'play-bottom' }, [parts.undo, parts.go, parts.clear]),
-      ]);
-      root.append(screen);
-      enable();
+      level = next;
+      shows = buttonsFor(next, isNew, resumed);
+      ready = false;
+      goToCome = isNew && !resumed && next.id === 2;
+      canUndo = false;
+      flying = false;
+      drawing = false;
+      held = false;
+      missed = false;
+      pip = null;
+      hud = createHud(next, {
+        onHome: () => callbacks.onHome(),
+        onGo() {
+          if (flying) return;
+          if (!ready) coach.notReady();
+          // The game answers a tap too early as well: the light without a line pulses.
+          callbacks.onGo();
+          render();
+        },
+        onUndo: () => change(() => callbacks.onUndo()),
+        onClear: () => change(() => callbacks.onClear()),
+        onPip: askPip,
+        onBubble: tapBubble,
+      });
+      hud.node.classList.toggle('play--left', callbacks.leftHanded());
+      root.append(hud.node);
+      coach.start(next, { resumed, isNew, canHelp: shows.help });
+      placePip();
+      render();
     },
     sync(state) {
+      if (!hud) return;
+      // A change after the card means the level is being played again.
+      removeCard();
       ready = state.ready;
+      goToCome &&= !ready;
       canUndo = state.canUndo;
-      enable();
+      coach.sync(state);
+      placePip();
+      render();
     },
     drawing(state) {
-      if (parts && state) parts.bubble.hidden = true;
+      if (!hud) return;
+      drawing = Boolean(state);
+      if (state) {
+        missed = false;
+        if (state.spent !== null) hud.light?.set(1 - state.spent, state.color);
+      }
+      coach.drawing(state);
+      render();
     },
     flying(on) {
-      busy = on;
-      enable();
+      flying = on;
+      if (!hud) return;
+      coach.flying(on);
+      render();
     },
-    missed() {
-      say(t('play.missed'), 'oops');
+    missed(miss, attempts) {
+      if (!hud) return;
+      missed = true;
+      flying = false;
+      // The same words as last time are said again: it is a new miss.
+      said = '';
+      coach.missed(miss, attempts);
+      render();
     },
-    solved() {
-      if (!screen) return;
-      screen.querySelector('.play-bottom').setAttribute('hidden', '');
-      parts.help.hidden = true;
-      parts.bubble.hidden = true;
-      screen.append(el('div', { class: 'play-card card' }, [
-        el('h2', { text: t('play.solved') }),
-        button('again', t('play.again'), () => callbacks.onAgain(), '', [el('span', { text: t('play.again') })]),
-        button('next', t('play.next'), () => callbacks.onNext(), 'btn--primary', [el('span', { text: t('play.next') })]),
-      ]));
+    solved(result) {
+      if (!hud) return;
+      removeCard();
+      flying = false;
+      const extra = coach.solved(result);
+      const words = {
+        title: t(extra.title ?? (level.id <= FIRST_PART ? 'play.together' : 'play.hooray')),
+        line: extra.line ? readLine(extra.line) : null,
+      };
+      // More time changes what the card holds, so it has to find its place again.
+      const made = createCard(result, words, callbacks, (primary) => {
+        if (card !== made) return;
+        placeCard();
+        primary.focus();
+      });
+      card = made;
+      render();
+      placePip();
+      hud.node.append(made.node);
+      placeCard();
+      made.primary.focus();
+      if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
+      else if (words.line) callbacks.onPipSay(words.line.text, extra.line.mood ?? 'cheer');
+      else callbacks.onPipSay(words.title, 'cheer');
     },
     pipSays(key, mood) {
-      say(t(key), mood);
+      if (!hud) return;
+      coach.say(key, mood);
+      render();
     },
     pipSaysAfter(key, mood) {
-      say(t(key), mood);
+      // It shows at the next frame that has room for it (`update`).
+      if (hud) coach.sayAfter(key, mood);
     },
     pipAt(point) {
-      if (!parts) return;
-      parts.help.style.left = `${point.x}px`;
-      parts.help.style.top = `${point.y}px`;
+      pip = point;
+      if (!hud) return;
+      hud.node.classList.toggle('play--left', callbacks.leftHanded());
+      placePip();
+      placeBubble();
+      placeCard();
     },
-    hold() {},
-    covers: () => null,
+    hold(next) {
+      held = next;
+      if (!hud) return;
+      coach.hold(next);
+      render();
+    },
+    covers() {
+      if (!card) return null;
+      const { clientWidth, clientHeight } = hud.node;
+      // The card of a level stands beside the board. The end of a part asks for room, and so does
+      // a card with words about resting on an upright screen: it is higher than the others.
+      const rests = card.node.classList.contains('play-card--rest') && clientHeight > clientWidth;
+      if (!rests && !card.node.classList.contains('play-end')) return null;
+      // Without the pop: offsets do not change while the card scales up.
+      const { offsetLeft, offsetTop, offsetWidth } = card.node;
+      const middle = clientWidth / 2;
+      if (offsetLeft > middle) return { right: clientWidth - offsetLeft };
+      if (offsetLeft + offsetWidth < middle) return { left: offsetLeft + offsetWidth };
+      return { bottom: clientHeight - offsetTop };
+    },
     update(dt) {
-      if (quiet <= 0) return;
-      quiet -= dt;
-      if (quiet <= 0 && parts) parts.bubble.hidden = true;
+      if (hud && coach.update(dt)) render();
     },
     close,
   };

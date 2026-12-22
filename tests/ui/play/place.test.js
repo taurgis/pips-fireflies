@@ -1,0 +1,63 @@
+/** Where the bubble and the card go, so that the board stays in view. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { bubbleSpot, cardSpot, pipHalf, pipSpot } from '../../../src/ui/play/place.js';
+
+const phone = { pip: { x: 40, y: 508 }, width: 375, height: 667, sides: false, leftHanded: false, tablet: false, rtl: false, floor: 593 };
+const onItsSide = { ...phone, pip: { x: 224, y: 340 }, width: 667, height: 375, sides: true, floor: 375 };
+
+test('the bubble stands beside Pip and starts below the board', () => {
+  const spot = bubbleSpot({ ...phone, measure: () => 60 });
+  assert.equal(spot.left, 40 + pipHalf(false));
+  assert.equal(spot.top, 508 - 12);
+  assert.ok(spot.left + spot.maxWidth <= 375 - 8);
+});
+
+test('a line a little too high comes up a bit, and stays beside Pip', () => {
+  const spot = bubbleSpot({ ...phone, measure: () => 100 });
+  assert.equal(spot.top, 593 - 4 - 100);
+  assert.equal(spot.left, 40 + pipHalf(false));
+});
+
+test('a line too long for that stands at the top, beside Home', () => {
+  const spot = bubbleSpot({ ...phone, measure: () => 120 });
+  assert.deepEqual([spot.top, spot.left, spot.right], [8, 72, 8]);
+  const arabic = bubbleSpot({ ...phone, rtl: true, measure: () => 120 });
+  assert.deepEqual([arabic.left, arabic.right], [8, 72]);
+});
+
+test('without a place for Pip, or without room beside him, it stands at the top', () => {
+  assert.equal(bubbleSpot({ ...phone, pip: null, measure: () => 40 }).top, 8);
+  assert.equal(bubbleSpot({ ...phone, pip: { x: 190, y: 508 }, measure: () => 40 }).top, 8);
+});
+
+test('on a phone on its side the bubble stands in the column without buttons', () => {
+  const right = bubbleSpot({ ...onItsSide, measure: () => 80 });
+  assert.equal(right.left, 8);
+  assert.ok(right.left + right.maxWidth <= 224 - pipHalf(false), 'it stops before Pip');
+  assert.equal(right.top, 375 - 8 - 80);
+  const left = bubbleSpot({ ...onItsSide, leftHanded: true, measure: () => 80 });
+  assert.deepEqual([left.left, left.right], [null, 8]);
+});
+
+test('upright the card stands at the lower edge, beside Pip where there is room', () => {
+  const at = { pip: { x: 40, y: 508 }, width: 375, height: 667, leftHanded: false, tablet: false };
+  assert.deepEqual(cardSpot(at), { left: 80, right: 8, top: null, maxWidth: 287 });
+  assert.equal(cardSpot({ ...at, width: 320, pip: { x: 80, y: 430 } }).left, 8, 'too narrow beside him');
+  assert.equal(cardSpot({ ...at, pip: null }).left, 8);
+});
+
+test('on a wide screen it stands at the side of the board, at the hand’s side', () => {
+  const at = { pip: { x: 334, y: 596 }, width: 1024, height: 768, leftHanded: false, tablet: true };
+  assert.deepEqual(cardSpot(at), { left: null, right: 8, top: null, maxWidth: 280 });
+  assert.deepEqual(cardSpot({ ...at, leftHanded: true }), { left: 8, right: null, top: null, maxWidth: 280 });
+  assert.equal(cardSpot({ ...at, width: 667, height: 375, tablet: false }).maxWidth, 196);
+});
+
+test('the button over Pip stays wholly on the screen', () => {
+  const at = { width: 320, height: 568, tablet: false };
+  assert.deepEqual(pipSpot({ ...at, pip: { x: 150, y: 400 } }), { x: 150, y: 400 });
+  assert.deepEqual(pipSpot({ ...at, pip: { x: 20, y: 540 } }), { x: 36, y: 524 });
+  assert.deepEqual(pipSpot({ ...at, pip: { x: 310, y: 8 } }), { x: 284, y: 20 });
+  assert.deepEqual(pipSpot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702 });
+});

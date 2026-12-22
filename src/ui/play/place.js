@@ -1,0 +1,98 @@
+/**
+ * @file Where Pip's bubble and the solved card go, so that they leave the board,
+ * the lanterns and Pip in view. No DOM: the screen passes in what it measured.
+ *
+ * The board draws Pip just below its lower edge (or at its lower corner), so
+ * what starts at his height covers nothing a line or a lantern needs.
+ */
+
+const EDGE = 8;
+/** From the point that stands for Pip down to where the bubble starts. */
+const BELOW = -12;
+/** The narrowest bubble that still reads as one. */
+const NARROWEST = 150;
+/** How far the bubble may come up beside Pip when the buttons leave it too little room. */
+const RISE = 28;
+/** Home in the top row, with room around it. */
+const HOME = 72;
+
+/** From Pip's middle to past his side. */
+export const pipHalf = (tablet) => (tablet ? 60 : 40);
+
+/**
+ * @typedef {{ left: number|null, right: number|null, top: number|null, maxWidth: number }} Spot
+ *   `top` null: it stands on the lower edge of the screen
+ */
+
+/**
+ * @param {Object} at
+ * @param {{ x: number, y: number } | null} at.pip
+ * @param {number} at.width @param {number} at.height of the screen
+ * @param {boolean} at.sides a phone on its side: the buttons stand left and right
+ * @param {boolean} at.leftHanded
+ * @param {boolean} at.tablet
+ * @param {boolean} at.rtl Home is then at the right
+ * @param {number} at.floor the top of the buttons under the bubble
+ * @param {(maxWidth: number) => number} at.measure how high the bubble is at that width
+ * @returns {Spot}
+ */
+export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, rtl, floor, measure }) {
+  const top = () => {
+    const near = rtl ? EDGE : HOME;
+    const far = rtl ? HOME : EDGE;
+    return { left: near, right: far, top: EDGE, maxWidth: width - near - far };
+  };
+  if (!pip) return top();
+  const half = pipHalf(tablet);
+  if (sides) {
+    // The column without buttons: under Home, at the lower edge.
+    const maxWidth = leftHanded ? 180 : Math.min(220, Math.max(NARROWEST - 20, pip.x - half - EDGE));
+    const spot = { left: leftHanded ? null : EDGE, right: leftHanded ? EDGE : null, maxWidth };
+    return { ...spot, top: Math.max(EDGE, height - EDGE - measure(maxWidth)) };
+  }
+  const left = pip.x + half;
+  const maxWidth = Math.min(width - left - EDGE, tablet ? 460 : 320);
+  if (maxWidth < NARROWEST) return top();
+  const start = Math.min(pip.y + BELOW, floor - 4 - measure(maxWidth));
+  if (start < pip.y - RISE) return top();
+  return { left, right: null, top: start, maxWidth };
+}
+
+/**
+ * Where the see-through button over Pip stands: on him, and wholly on the screen.
+ * Half its width and what it reaches above and below him are as in play.css.
+ *
+ * @param {Object} at
+ * @param {{ x: number, y: number }} at.pip
+ * @param {number} at.width @param {number} at.height
+ * @param {boolean} at.tablet
+ */
+export function pipSpot({ pip, width, height, tablet }) {
+  const half = tablet ? 52 : 36;
+  const above = tablet ? 30 : 20;
+  const below = tablet ? 66 : 44;
+  // A screen too small for the button (or not laid out yet) leaves him as he is.
+  const keep = (v, low, high) => (high < low ? v : Math.min(Math.max(v, low), high));
+  return { x: keep(pip.x, half, width - half), y: keep(pip.y, above, height - below) };
+}
+
+/**
+ * The card after a level: beside the board on a wide screen, else at the lower
+ * edge beside Pip.
+ *
+ * @param {Object} at
+ * @param {{ x: number, y: number } | null} at.pip
+ * @param {number} at.width @param {number} at.height
+ * @param {boolean} at.leftHanded @param {boolean} at.tablet
+ * @returns {Spot}
+ */
+export function cardSpot({ pip, width, height, leftHanded, tablet }) {
+  if (width > height) {
+    const maxWidth = tablet ? 280 : 196;
+    return { left: leftHanded ? EDGE : null, right: leftHanded ? null : EDGE, top: null, maxWidth };
+  }
+  let left = pip ? pip.x + pipHalf(tablet) : EDGE;
+  // Too narrow beside him: the whole width.
+  if (width - left - EDGE < 220) left = EDGE;
+  return { left, right: EDGE, top: null, maxWidth: Math.min(width - left - EDGE, 440) };
+}

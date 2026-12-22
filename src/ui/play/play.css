@@ -1,8 +1,21 @@
 /* The screen lies over the board and takes no finger itself, only its buttons. */
 .play { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 #ui-root > .play { pointer-events: none; }
-.play .btn, .play-card { pointer-events: auto; }
-.play-icon { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.play button, .play .card { pointer-events: auto; }
+.play-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[dir="rtl"] .play-icon--undo, :root[dir="rtl"] .play-icon--next, :root[dir="rtl"] .play-icon--chevronNext { transform: scaleX(-1); }
+/* A light's shape, filled with its colour and drawn round in ink. */
+.play-shape { flex: none; width: 24px; height: 24px; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+
 .play-top {
   position: absolute;
   top: max(var(--space-2), var(--safe-top));
@@ -10,46 +23,142 @@
   right: max(var(--space-2), var(--safe-right));
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  color: var(--on-night);
+  gap: var(--space-2);
 }
-.play-top h1 { font-size: 22px; }
+/* Home is as high as the labels beside it, and takes a tap further out. */
+.play-top .play-home { position: relative; flex: none; min-width: 52px; min-height: 52px; }
+.play-home::after { content: ''; position: absolute; top: -9px; right: -9px; bottom: -9px; left: -9px; }
+.play-label { min-width: 0; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; text-align: center; word-break: break-word; }
+.play-light { display: flex; flex: 1 1 0; align-items: center; gap: var(--space-1); max-width: 180px; min-height: 44px; margin-inline-start: auto; padding: var(--space-1) var(--space-2); }
+.play-light-shape { display: flex; }
+.play-light-track { flex: 1 1 auto; height: 18px; border: 2px solid var(--ink); border-radius: 9px; overflow: hidden; }
+.play-light-fill { display: block; width: 100%; height: 100%; background: var(--sun); }
+.play-light.is-empty .play-light-track { border-style: dashed; }
+
 .play-bottom {
   position: absolute;
-  bottom: max(var(--space-3), var(--safe-bottom));
-  left: 0;
-  width: 100%;
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  bottom: max(var(--space-2), var(--safe-bottom));
   display: flex;
   justify-content: center;
   align-items: center;
   gap: var(--space-3);
 }
-.play-go { min-width: 120px; }
-/* Beside Pip, not over his face. */
-.play-pip { position: absolute; transform: translate(24px, -50%); }
+/* The drawing above the word: a child finds the button by its drawing. */
+.play-bottom .btn { flex-direction: column; gap: 2px; min-width: 0; padding: var(--space-1); font-family: var(--display); }
+.play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.play-bottom .play-go { flex: 1 1 0; max-width: 180px; min-height: 68px; }
+.play-bottom .play-side { flex: 0 1 108px; font-size: 15px; line-height: 1.1; }
+.play--left .play-bottom { flex-direction: row-reverse; }
+/* Go pulses with a ring around it: the button itself stays put under a finger. */
+.play-bottom .play-go.is-glowing { animation: play-ring 0.8s ease-in-out infinite alternate; }
+@keyframes play-ring { to { box-shadow: 0 4px 0 var(--ink), 0 0 0 10px rgba(255, 197, 61, 0.6); } }
+/* Looks switched off, but still answers a tap (the light without a line pulses). */
+.play .play-go[aria-disabled="true"] { background: var(--paper); border-color: var(--ink-soft); box-shadow: none; color: var(--ink-soft); }
+
+/* Pip himself: a see-through button over the figure the board draws. It starts
+ * a little above the point that stands for him, so that no light lies under it. */
+.play-pip {
+  position: absolute;
+  width: 72px;
+  height: 64px;
+  margin: -20px 0 0 -36px;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* The sign that says: ask me. */
+.play-sign {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+}
+.play-sign .play-icon { width: 20px; height: 20px; stroke-width: 3; }
+.play-sign.is-glowing { background: var(--sun); animation: play-call 0.7s ease-in-out infinite alternate; }
+@keyframes play-call { to { transform: scale(1.3); } }
+
+/* Where the bubble stands comes from place.js. */
 .play-bubble {
   position: absolute;
-  bottom: calc(var(--hud-bottom) + var(--safe-bottom));
-  left: var(--space-3);
-  right: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  text-align: center;
-  color: var(--ink);
-}
-.play-card {
-  position: absolute;
-  bottom: max(var(--space-3), var(--safe-bottom));
-  left: var(--space-3);
-  right: var(--space-3);
-  max-width: 420px;
-  margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  text-align: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: -webkit-max-content;
+  width: max-content;
+  min-height: var(--button-small);
+  padding: var(--space-1) var(--space-2);
   color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: var(--line);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-.play-card h2 { width: 100%; font-size: 22px; }
+.play-line-text { min-width: 0; word-break: break-word; }
+.play-speaker { width: 22px; height: 22px; }
+.play-color { white-space: nowrap; }
+.play-color .play-shape { display: inline-block; width: 1.15em; height: 1.15em; margin-inline-end: 2px; vertical-align: -0.22em; }
+/* Japanese for a child has spaces between its phrases: break there, not inside a word. */
+:root:lang(ja) .play-line-text { word-break: keep-all; overflow-wrap: break-word; }
+
+@media (max-width: 359px) {
+  .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
+  .play-bottom { gap: var(--space-2); }
+  .play-bottom .play-go { font-size: 21px; }
+  .play-bottom .play-side { flex-basis: 76px; font-size: 13px; }
+  .play-bubble { font-size: 15px; }
+}
+
+/* A phone on its side: the buttons go to the sides, so the board gets the height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-top {
+    right: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .play-light { flex: none; width: 100%; margin-inline-start: 0; }
+  .play-bottom {
+    left: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+  }
+  .play-bottom .btn { flex: none; width: 100%; max-width: none; }
+  /* Left and right are sides of the hand here, not of the language. */
+  :root[dir="rtl"] .play-top { align-items: flex-end; }
+  .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
+  .play--left .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
+  :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
+}
+
+/* A tablet has room for larger words and buttons. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .play-label { font-size: 28px; }
+  .play-top .play-home { min-width: var(--button); min-height: var(--button); }
+  .play-top .play-icon { width: 34px; height: 34px; }
+  .play-light { max-width: 260px; min-height: 56px; }
+  .play-bottom .play-go { max-width: 260px; min-height: 88px; font-size: 28px; }
+  .play-bottom .play-side { flex-basis: 160px; min-height: 80px; font-size: 19px; }
+  .play-bottom .play-icon { width: 36px; height: 36px; }
+  .play-pip { width: 104px; height: 96px; margin: -30px 0 0 -52px; }
+  .play-sign { width: 44px; height: 44px; }
+  .play-sign .play-icon { width: 30px; height: 30px; }
+  .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
+  .play-speaker { width: 30px; height: 30px; }
+}
