@@ -198,7 +198,7 @@ Everything also works without it. With sound on, arriving together is **one phra
 
 The same form each time: **Pip tries, his mistake shows the rule, the child mends one line.** First level of a part, at most two lights to think about, no other new thing. The help for that idea starts at 0.
 
-The first three are playable and checked. The six others are worked out on paper only; their packages may change the line, not the form.
+The first three are playable and checked. Two of one colour and sleepyhead have their picture and their lines in the game (`render/scene/ideas/`, `ui/play/ideas/`). The four others are worked out on paper only; their packages may change the line, not the form.
 
 | Idea | Level | Pip's mistake | What the miss shows | Pip asks |
 | --- | --- | --- | --- | --- |

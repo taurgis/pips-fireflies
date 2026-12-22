@@ -35,11 +35,15 @@ import { registerMessages } from '../../../i18n/index.js';
 import { flower } from './flower.js';
 import { glow } from './glow.js';
 import { hedgehog } from './hedgehog.js';
+import { sleepyhead } from './sleepyhead.js';
+import { twins } from './twins.js';
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
 export const IDEAS = [
   glow,
+  twins,
   hedgehog,
+  sleepyhead,
   flower,
 ];
 

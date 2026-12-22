@@ -70,8 +70,8 @@ The basic rules carry only 20 to 30 levels ([research/levels.md](research/levels
 
 | Idea | First level | Level data | Exact rule | How it looks |
 | --- | --- | --- | --- | --- |
-| Two of one colour | 21 | `needs: ['yellow', 'yellow']` | Two different lights of that colour have to be there together | The lantern shows the same shape twice |
-| Sleepyhead | 51 | `fly.asleep` | This light sets off only when another light comes within 1.0 of its bed. Its line and its times count from then | It lies on a leaf, eyes closed, light out |
+| Two of one colour | 21 | `needs: ['yellow', 'yellow']` | Two different lights of that colour have to be there together | The lantern shows the same shape twice; while one of them is there, the empty one calls |
+| Sleepyhead | 51 | `fly.asleep` | This light sets off only when another light comes within 1.0 of its bed. Its line and its times count from then | It lies on a leaf, eyes closed, light out, with little z's |
 | Mirror | 71 | `fly.mirrors: i` | Nobody draws this light. It flies the line of light `i` with left and right swapped | A shining strip down the middle, and a line that draws itself |
 | Three colours | 81 | three entries in `needs` | All three have to be there within the same 2 steps | A lantern with three panes |
 | Old firefly | 101 | `fly.route` | Nobody draws this light. It always flies the same round | Glasses and a moustache; its line is there from the start and cannot be taken |

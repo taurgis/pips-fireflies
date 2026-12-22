@@ -6,6 +6,8 @@
 
 import { flower } from './flower.js';
 import { hedgehog } from './hedgehog.js';
+import { sleepyhead } from './sleepyhead.js';
+import { twins } from './twins.js';
 
 /**
  * `uses`: whether this level has it; only then is anything else asked. `dress`: adds or changes
@@ -28,4 +30,6 @@ import { hedgehog } from './hedgehog.js';
 export const IDEAS = [
   hedgehog,
   flower,
+  twins,
+  sleepyhead,
 ];
