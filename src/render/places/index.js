@@ -6,7 +6,9 @@
 
 import { soft } from '../engine/geo.js';
 import garden from './garden.js';
+import forest from './forest.js';
 import { createPlace } from './kit.js';
+import pond from './pond.js';
 import { stone } from './shapes.js';
 
 export { freeScenery } from './kit.js';
@@ -15,11 +17,11 @@ export { freeScenery } from './kit.js';
 /** @typedef {import('../../contracts.js').PlaceName} PlaceName */
 
 /** The finished places. */
-const PLACES = { garden };
+const PLACES = { garden, pond, forest };
 
 /** Still to come: bare ground in the colour of the place, with stones. */
 const PLAIN = {
-  pond: 0x1c93a6, forest: 0x46306f, beach: 0xd9b98a, snow: 0xa3c4ea,
+  beach: 0xd9b98a, snow: 0xa3c4ea,
   roofs: 0x8e3f45, cave: 0x1b2a4c, clouds: 0xffb7a0,
 };
 
