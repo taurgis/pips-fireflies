@@ -274,3 +274,22 @@ test('preparing a level takes a few short steps and leaves the board as it was',
   board.dispose();
   assert.equal(engine.scene.children.length, 0);
 });
+
+test('the ground of a place is built once and kept for its next levels', () => {
+  const garden = placeFor('garden');
+  let built = 0;
+  const counted = {
+    ...garden,
+    build: (preset) => {
+      built += 1;
+      return garden.build(preset);
+    },
+  };
+  const { board } = open(LEVEL);
+  // Another quality than `open` used, so the first of these two does build.
+  board.setQuality('saver');
+  board.load(LEVEL, flightOf(null, null), counted);
+  board.load({ ...LEVEL, id: 2, rocks: [] }, flightOf(null, null), counted);
+  assert.equal(built, 1);
+  board.dispose();
+});
