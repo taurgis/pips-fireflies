@@ -2,7 +2,7 @@
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // Up the stairs: the lantern with one dot first, then the other one.
+  // Up the stairs: the lantern with one dot first. Pip has both lines the wrong way round, so both change.
   {
     id: 121, role: 'show', dots: 1, place: 'roofs', w: 8, h: 10.4,
     flies: [{ at: [-2.05, 2.15], color: 'green' }, { at: [0.25, 4.15], color: 'blue' }],
