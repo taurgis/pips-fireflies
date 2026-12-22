@@ -36,7 +36,7 @@ Read this, then your package in `docs/plan.md`, then the sections it links to, t
 Several packages push to this branch at the same time. Work in your own clone and follow these steps for every push:
 1. Commit only files your package owns. Name them in `git add`; do not use `git add -A`.
 2. `git fetch origin develop && git rebase origin/develop`
-3. `npm run verify`. It must be green after the rebase, not only before it. (Until A0's first push: `npm test`.)
+3. `npm run verify`. It must be green after the rebase, not only before it.
 4. `git push origin HEAD:develop`. If it is rejected, someone was first: go back to step 2.
 
 - Push in small steps that each leave the game working. Half-finished work stays in your clone.

@@ -19,7 +19,9 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 | [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch |
 
 ```bash
-npm test                                # until package A0 brings the rest
+npm ci
+npm run dev                             # the game, on this computer
+npm run verify                          # every check, and the build
 node docs/reference/rules/check.mjs     # the rules, on eight example levels
 node docs/reference/ideas/check.mjs     # the six further ideas
 ```

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2a4c">
+  <meta name="description" content="Pip’s Fireflies: a 3D firefly puzzle for children. No ads, no tracking, plays offline.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Fireflies">
+  <title>Pip’s Fireflies</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <style>
+    #loading, #unsupported {
+      position: fixed; z-index: 30; top: 0; left: 0; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; background: #1b2a4c; color: #fffbf1;
+      font: 700 18px/1.4 ui-rounded, -apple-system, "Segoe UI", sans-serif;
+    }
+    /* Pip under a firefly, and the name. */
+    #loading { gap: 3vmin; transition: opacity 0.3s, visibility 0.3s; }
+    #loading.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .brand-pip { width: 36vmin; height: 47vmin; max-width: 200px; max-height: 262px; }
+    .brand-name { font-size: 8vmin; color: #ffd23e; }
+    .brand-glow { transform-origin: 60px 0; animation: glow 1.6s ease-in-out infinite; }
+    #loading.is-done .brand-glow { animation: none; }
+    @keyframes glow { 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { #loading { transition: none; } .brand-glow { animation: none; } }
+    #unsupported .brand-pip { flex: none; width: 80px; height: 105px; }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- drawings -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="pip-head">
+        <path d="M28 42 25 12l24 17m43 13L95 12 71 29" fill="#e87b3c" stroke="#173f45" stroke-width="4" stroke-linejoin="round"/>
+        <path d="m30 25 3 14 10-8zm60 0-3 14-10-8z" fill="#173f45"/>
+        <path d="M27 47c0-19 15-29 33-29s33 10 33 29v15c0 20-15 31-33 31S27 82 27 62z" fill="#f29a4a" stroke="#173f45" stroke-width="4"/>
+        <path d="M30 60c8-2 15-8 19-17 4 8 9 12 14 12s10-4 14-12c4 9 11 15 17 17 0 18-11 29-29 29S30 78 30 60z" fill="#fff3d6"/>
+        <circle cx="45" cy="52" r="4.5" fill="#173f45"/><circle cx="75" cy="52" r="4.5" fill="#173f45"/>
+        <circle cx="46.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="76.5" cy="50.5" r="1.4" fill="#fff"/>
+        <path d="m54 68 6-4 6 4-6 5z" fill="#173f45"/>
+        <path d="M60 73v4m0 0c-4 5-9 4-11 1m11-1c4 5 9 4 11 1" fill="none" stroke="#173f45" stroke-width="3" stroke-linecap="round"/>
+        <path d="M39 91c12 7 30 7 42 0l4 10c-15 9-35 9-50 0z" fill="#19b8d0" stroke="#173f45" stroke-width="4" stroke-linejoin="round"/>
+        <path d="m77 99 12 12-16-2z" fill="#ff6f61" stroke="#173f45" stroke-width="3"/>
+      </g>
+      <g id="firefly">
+        <circle cx="60" cy="0" r="15" fill="#ffd23e" opacity="0.3"/>
+        <circle cx="60" cy="0" r="7" fill="#ffd23e"/>
+      </g>
+    </defs>
+  </svg>
+  <!-- /drawings -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="ui-root"></div>
+  <div id="loading">
+    <svg class="brand-pip" viewBox="20 -20 80 134" aria-hidden="true"><use href="#firefly" class="brand-glow"/><use href="#pip-head"/></svg>
+    <p class="brand-name" dir="ltr">Pip’s Fireflies</p>
+  </div>
+  <div id="unsupported" class="is-hidden" role="alert">
+    <svg class="brand-pip" viewBox="20 -20 80 134" aria-hidden="true"><use href="#firefly"/><use href="#pip-head"/></svg>
+    <h1>Your browser needs an update</h1>
+    <p>Pip’s Fireflies needs a newer browser.</p>
+  </div>
+  <noscript>
+    <style>#loading { display: none; }</style>
+    <p>Pip’s Fireflies needs JavaScript.</p>
+  </noscript>
+  <script src="./unsupported.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

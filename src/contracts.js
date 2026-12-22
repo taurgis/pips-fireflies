@@ -270,3 +270,5 @@
 
 /** The device's own way to install the game (`platform/install.js`). */
 /** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay */
+
+export {};
