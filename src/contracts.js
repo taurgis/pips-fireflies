@@ -185,7 +185,8 @@
  * `arrive` brings the figures of a new level in, within 0.45 s. `goodNight` ends a finished part.
  * `ask` makes these lights call for a moment: Go was tapped while they have no line.
  * `prepare` does ahead what the first level needs, in steps of at most 50 ms. `ahead` makes the
- * scenery of another place in such steps without showing it, so that a change of place is short.
+ * scenery of another place in such steps without showing it, so that a change of place is short;
+ * given a level that is to come, its bushes and stones too.
  * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when
  * `calm`. Any movement the board cannot see for itself asks for frames with `stir`.
  */
@@ -200,7 +201,7 @@
  *   screenOf(what: { fly: number } | { lamp: number } | 'pip'): ScreenPoint,
  *   arrive(newPlace?: boolean): Promise<void>, goodNight(): Promise<void>, party(): void,
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
- *   ahead?(place: Place): Iterable<() => unknown>,
+ *   ahead?(place: Place, level?: Level): Iterable<() => unknown>,
  *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
  *   pipMood(mood: PipMood): void, ask?(flies: number[]): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
