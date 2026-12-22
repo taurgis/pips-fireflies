@@ -1,95 +1,140 @@
 /**
- * @file One level being played. A first version: draw, step back, wipe and go.
- * Package C1 replaces it.
+ * @file One level being played: the lines, drawing them, taking a change back, and help.
  */
-import { extend, free, smooth, dist } from './path.js';
+
+import { lineThrough } from './path.js';
 import { fly } from './flight.js';
 import { nextHelp } from './help.js';
+import { grabAt, isDrawn } from './session/grab.js';
+import { drawStroke } from './session/stroke.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
 /** @typedef {import('../contracts.js').Path} Path */
 /** @typedef {import('../contracts.js').Point} Point */
 /** @typedef {import('../contracts.js').Grab} Grab */
 /** @typedef {import('../contracts.js').Stroke} Stroke */
+/** @typedef {import('../contracts.js').Help} Help */
 /** @typedef {import('../contracts.js').Session} Session */
 
 /** @param {Level} level @returns {Session} */
 export function createSession(level) {
+  /** The board as the level opens: nothing but the lines that are given. */
+  const start = level.flies.map((light, i) => (light.given && isDrawn(level, i) ? lineThrough(level, light.at, light.given) : null));
   /** @type {(Path|null)[]} */
-  let paths = level.flies.map(() => null);
+  let lines = start;
   /** @type {(Path|null)[][]} */
   const history = [];
-  let helped = 0;
+  /** @type {{ fly: number, draw: ReturnType<typeof drawStroke> } | null} */
+  let open = null;
+  /** @type {{ grab: Grab, p: Point } | null} where the finger came down for the last grab */
+  let touched = null;
   let attempts = 0;
-  let won = false;
+  let helped = 0;
+  let solved = false;
 
-  const flight = () => fly(level, paths);
-  const change = (next) => {
-    history.push(paths);
-    paths = next;
+  /** The lines as they are, the one under the finger included. */
+  const paths = () => {
+    const now = open;
+    return now ? lines.map((line, i) => (i === now.fly ? now.draw.path : line)) : lines;
   };
+
+  /** The board with these lines for the lights that are drawn, and the others as they are. */
+  const put = (/** @type {Path[]} */ all) => lines.map((line, i) => (isDrawn(level, i) && all[i]?.length ? all[i] : line));
+
+  /** Keep a change, so that it can be taken back. */
+  function change(/** @type {(Path|null)[]} */ next) {
+    if (next.every((line, i) => line === lines[i])) return false;
+    history.push(lines);
+    lines = next;
+    return true;
+  }
+
+  /** End the line under the finger, with or without keeping it. */
+  function close(/** @type {boolean} */ keep) {
+    const now = open;
+    open = null;
+    if (!now || !keep) return false;
+    const result = now.draw.result();
+    return change(lines.map((line, i) => (i === now.fly ? result : line)));
+  }
 
   /** @param {Grab} grab @returns {Stroke} */
   function begin({ fly: i, from }) {
-    const before = paths;
-    /** @type {Path} */
-    const path = from > 0 && paths[i] ? paths[i].slice(0, from + 1) : [level.flies[i].at];
+    close(true); // a stroke that was never ended keeps its line
+    const down = touched && touched.grab.fly === i && touched.grab.from === from ? touched.p : null;
+    touched = null;
+    const draw = drawStroke(level, lines[i], i, from, down);
+    const mine = { fly: i, draw };
+    open = mine;
     return {
       fly: i,
-      to(point) {
-        const room = level.light ?? Infinity;
-        const full = !extend(level, path, free(level, point), room);
-        paths = before.map((old, k) => (k === i ? path : old));
-        return { path, spent: level.light ? 0 : null, empty: full };
+      to(p) {
+        if (open !== mine) return { path: lines[i] ?? [level.flies[i].at], spent: null, empty: false };
+        return draw.to(p);
       },
       end() {
-        const line = path.length > 3 ? smooth(level, path) : null;
-        paths = before;
-        change(before.map((old, k) => (k === i ? line : old)));
-        return line;
+        if (open === mine) close(true);
+        return lines[i];
       },
       cancel() {
-        paths = before;
+        if (open === mine) close(false);
       },
     };
   }
 
+  const flight = () => fly(level, paths());
+
   return {
     level,
-    get paths() { return paths; },
-    grab(point, room) {
-      const reach = Math.max(1.15, room);
-      const i = level.flies.findIndex((light) => dist(light.at, point) <= reach);
-      if (i >= 0) return { fly: i, from: 0 };
-      const end = paths.findIndex((path) => path && dist(path[path.length - 1], point) <= reach);
-      return end < 0 ? null : { fly: end, from: paths[end].length - 1 };
+    get paths() { return paths(); },
+    grab(p, room) {
+      const grab = grabAt(level, paths(), p, room);
+      touched = grab && { grab, p };
+      return grab;
     },
     begin,
     undo() {
-      if (!history.length) return false;
-      paths = history.pop();
+      // the line under the finger is the last change: taking it back is all there is to do
+      const drawing = open?.draw.moved ?? false;
+      close(false);
+      if (drawing) return true;
+      const before = history.pop();
+      if (!before) return false;
+      lines = before;
       return true;
     },
     clear() {
-      if (paths.every((path) => !path)) return false;
-      change(paths.map(() => null));
-      return true;
+      close(false);
+      return change(start.every((line, i) => line === lines[i]) ? lines : start.slice());
     },
     flight,
     launch() {
+      close(true);
       attempts += 1;
-      const next = flight();
-      won = won || next.ok;
-      return next;
+      const result = flight();
+      solved = solved || result.ok;
+      return result;
     },
     help() {
+      close(true);
       helped = Math.min(3, helped + 1);
-      return nextHelp(level, paths, /** @type {1|2|3} */ (helped));
+      const help = nextHelp(level, lines, /** @type {1|2|3} */ (helped));
+      // step 2 is only shown, pale: the old line of that light makes way, and the child draws
+      if (help.step === 2) change(lines.map((line, i) => (i === help.fly ? null : line)));
+      if (help.step === 3) change(put(help.paths));
+      return help;
+    },
+    demo() {
+      const theirs = level.lesson?.demo?.lines;
+      if (!theirs) return null;
+      close(true);
+      change(put(theirs.map((points, i) => (points.length ? lineThrough(level, level.flies[i].at, points) : []))));
+      return flight();
     },
     get helped() { return helped; },
     get attempts() { return attempts; },
-    get ready() { return paths.every(Boolean); },
-    get canUndo() { return history.length > 0; },
-    get solved() { return won; },
+    get ready() { return paths().every((path, i) => !!path || !isDrawn(level, i)); },
+    get canUndo() { return history.length > 0 || (open?.draw.moved ?? false); },
+    get solved() { return solved; },
   };
 }

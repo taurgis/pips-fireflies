@@ -17,7 +17,7 @@
  */
 /** @typedef {[number, number]} Point  x, z */
 /** A line as it was drawn: points about 0.12 apart, the first one at the light's home. */
-/** @typedef {Point[]} Path */
+/** @typedef {Point[]} Path  never more than `MAX_POINTS` of core/path.js, so buffers can be made once */
 
 /** @typedef {'yellow'|'blue'|'red'|'green'} Color  each with its own shape: star, drop, heart, square */
 /** @typedef {'garden'|'pond'|'forest'|'beach'|'snow'|'roofs'|'cave'|'clouds'} PlaceName */
@@ -135,7 +135,7 @@
 /** @typedef {{ level: Level, readonly paths: (Path|null)[],
  *              grab(p: Point, room: number): Grab | null, begin(grab: Grab): Stroke,
  *              undo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
- *              help(): Help, demo?(): Flight | null, readonly helped: number, readonly attempts: number,
+ *              help(): Help, demo(): Flight | null, readonly helped: number, readonly attempts: number,
  *              readonly ready: boolean, readonly canUndo: boolean, readonly solved: boolean }} Session */
 
 /* ---------------------------------------------------------------- the picture */

@@ -1,85 +1,115 @@
 /**
- * @file Everything that will happen with these lines. A first version with the
- * basic rules only (lanterns); package C1 replaces it with all of
- * docs/design.md sections 3 and 4.
+ * @file Everything that will happen with the lines (docs/design.md sections 3 and 4). The preview
+ * under the finger, the flight, the explanation after a miss, the help and the level tools all read
+ * what `fly` gives. From docs/reference/ideas/rules.mjs: tests hold the two side by side.
  */
-import { dist, lengths } from './path.js';
+
+import { dist, lengths, position } from './path.js';
+import { huesOf, passes } from './flight/passes.js';
+import { judgeLamps } from './flight/lamps.js';
+
+export { colourAt, passes } from './flight/passes.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
 /** @typedef {import('../contracts.js').Path} Path */
 /** @typedef {import('../contracts.js').Flight} Flight */
-/** @typedef {import('../contracts.js').Arrival} Arrival */
-/** @typedef {import('../contracts.js').FlightEvent} FlightEvent */
-/** @typedef {import('../contracts.js').LampResult} LampResult */
+/** @typedef {import('../contracts.js').Flight['tracks'][number]} Track */
+/** @typedef {{ reach?: number, warm?: number }} Window */
 
+// Played kindly, checked strictly: a level only gets in when its plan also works with STRICT, so a
+// wandering finger does not spoil a good plan (docs/research/levels.md).
+/** So close counts as "at" a lantern, a flower or a bed. */
 export const REACH = 1;
+/** Steps of flying that a first light keeps glowing in a lantern. */
 export const WARM = 2;
-export const NEST = 1.2;
 export const STRICT = Object.freeze({ reach: 0.75, warm: 1 });
+/** The hedgehog's sleeping place. */
+export const NEST = 1.2;
+const NEST_SAMPLE = 0.05;
 
-/** The length along the line at each closest visit of a place. */
-function passes(path, len, place, reach) {
-  const out = [];
-  let best = null;
-  for (let i = 0; i < path.length; i++) {
-    const d = dist(path[i], place);
-    if (d < reach) {
-      if (!best || d < best.d - 0.02) best = { d, s: len[i] };
-    } else if (best) {
-      out.push(best.s);
-      best = null;
-    }
-  }
-  if (best) out.push(best.s);
-  return out;
+/**
+ * The lines that are really flown: the old firefly always its own round, the reflection the line
+ * of its friend with left and right swapped, everybody else what was drawn.
+ * @param {Level} level @param {(Path|null)[]} drawn @returns {(Path|null)[]}
+ */
+export function ownLines(level, drawn) {
+  return level.flies.map((light, i) => {
+    if (light.route) return light.route;
+    if (light.mirrors === undefined) return drawn[i] ?? null;
+    return drawn[light.mirrors]?.map(([x, z]) => /** @type {[number, number]} */ ([-x, z])) ?? null;
+  });
 }
 
-/** The two arrivals, of different lights, that come closest together. */
-function closest(visits) {
-  /** @type {LampResult['best']} */
-  let best = null;
-  for (const a of visits[0]) {
-    for (const b of visits[1]) {
-      const gap = Math.abs(a.s - b.s);
-      if (a.fly !== b.fly && (!best || gap < best.gap)) best = { gap, pair: [a, b], s: Math.max(a.s, b.s) };
-    }
+/** When does every light set off? A sleeping one starts when another flies past its bed. */
+function wake(/** @type {Level} */ level, /** @type {Track[]} */ tracks, /** @type {number} */ reach) {
+  const from = level.flies.map((light) => (light.asleep ? Infinity : 0));
+  // the first moment at which light j passes the bed of sleeper i
+  const passBed = level.flies.map((light, i) => (light.asleep
+    ? tracks.map((track, j) => (j !== i && track.path.length > 1 ? passes(track.path, track.len, light.at, reach)[0] ?? Infinity : Infinity))
+    : null));
+  for (let round = 0; round < level.flies.length; round++) {
+    passBed.forEach((moments, i) => {
+      if (moments) moments.forEach((s, j) => { from[i] = Math.min(from[i], from[j] + s); });
+    });
   }
-  return best;
+  return from;
+}
+
+/** The first moment at which two lights are at the hedgehog together, or null. */
+function disturb(/** @type {Level} */ level, /** @type {Track[]} */ tracks, /** @type {number} */ end) {
+  return (level.sleepers ?? []).map((sleeper) => {
+    for (let s = 0; s <= end; s += NEST_SAMPLE) {
+      const near = [];
+      for (let i = 0; i < tracks.length; i++) {
+        const track = tracks[i];
+        if (track.path.length > 1 && dist(position(track.path, track.len, s - track.from), sleeper.at) < NEST) near.push(i);
+      }
+      if (near.length > 1) return { s, flies: near };
+    }
+    return null;
+  });
 }
 
 /**
- * @param {Level} level @param {(Path|null)[]} paths
- * @param {{ reach: number, warm: number }} [window]
+ * @param {Level} level
+ * @param {(Path|null)[]} drawn one line for every light; null: that light stays home
+ * @param {Window} [window] how strictly: `STRICT` for the level checks, nothing for play, where the
+ *   level may give a wider one (`level.warm`)
  * @returns {Flight}
  */
-export function fly(level, paths, { reach, warm } = { reach: REACH, warm: WARM }) {
-  const tracks = level.flies.map((light, i) => {
-    const drawn = paths[i];
-    const path = drawn && drawn.length > 1 ? drawn : [light.at];
+export function fly(level, drawn, { reach = REACH, warm = level.warm ?? WARM } = {}) {
+  /** @type {Track[]} */
+  const tracks = ownLines(level, drawn).map((line, i) => {
+    const path = line && line.length > 1 ? line : [level.flies[i].at];
     const len = lengths(path);
-    return { path, len, from: 0, end: len[len.length - 1], hues: [{ s: 0, color: light.color }] };
+    return { path, len, from: 0, end: len[len.length - 1], hues: huesOf(level, level.flies[i].color, path, len, reach) };
   });
-  /** @type {FlightEvent[]} */
+  wake(level, tracks, reach).forEach((from, i) => { tracks[i].from = from; });
+
+  const { lamps, events: atLamps } = judgeLamps(level, tracks, reach, warm);
+  /** @type {Flight['events']} */
   const events = [];
-  const lamps = level.lamps.map((lamp, k) => {
-    const visits = lamp.needs.map((color) => tracks.flatMap((track, i) => (level.flies[i].color !== color || track.path.length < 2
-      ? [] : passes(track.path, track.len, lamp.at, reach).map((s) => ({ fly: i, s })))));
-    visits.forEach((list, side) => list.forEach(({ fly: i, s }) => events.push({ s, type: 'glow', lamp: k, side, fly: i })));
-    const best = closest(visits);
-    const lit = best !== null && best.gap <= warm;
-    if (lit) events.push({ s: best.s + 0.01, type: 'lit', lamp: k });
-    return /** @type {LampResult} */ ({ visits, best, lit });
+  tracks.forEach((track, i) => {
+    if (level.flies[i].asleep && track.from < Infinity) events.push({ s: track.from, type: 'up', fly: i });
   });
+  events.push(...atLamps);
+  tracks.forEach((track, i) => {
+    if (track.from === Infinity) return;
+    for (const hue of track.hues.slice(1)) events.push({ s: hue.s + track.from, type: 'paint', fly: i, color: hue.color });
+  });
+  const end = Math.max(0, ...tracks.map((track) => (track.from < Infinity ? track.from + track.end : 0)));
+  const nests = disturb(level, tracks, end);
+  nests.forEach((nest, k) => { if (nest) events.push({ s: nest.s, type: 'wake', nest: k }); });
   events.sort((a, b) => a.s - b.s);
+
+  const woken = nests.some(Boolean);
   const all = lamps.every((lamp) => lamp.lit);
-  const missing = lamps.some((lamp) => lamp.visits.some((list) => !list.length));
-  return {
-    ok: all,
-    why: all ? 'win' : missing ? 'alone' : 'late',
-    lamps,
-    nests: [],
-    events,
-    end: Math.max(0, ...tracks.map((track) => track.end)),
-    tracks,
-  };
+  /** @type {Flight['why']} */
+  let why = 'order';
+  if (woken) why = 'wake';
+  else if (all) why = 'win';
+  else if (tracks.some((track, i) => track.from === Infinity && level.flies[i].asleep)) why = 'abed';
+  else if (lamps.some((lamp) => !lamp.best)) why = 'alone';
+  else if (lamps.some((lamp) => lamp.best && lamp.best.gap > warm)) why = 'late';
+  return { ok: all && !woken, why, lamps, nests, events, end, tracks };
 }

@@ -4,7 +4,7 @@
  */
 
 import { Raycaster, Vector2, Vector3 } from 'three';
-import { at } from '../../core/path.js';
+import { position } from '../../core/path.js';
 import { LIGHT_COLOURS } from '../../shared/colors.js';
 import { createFireflies } from '../figures/firefly.js';
 import { createLanterns } from '../figures/lantern.js';
@@ -63,7 +63,7 @@ export function createBoard(engine) {
   function place(s = 0) {
     level.flies.forEach((light, i) => {
       const track = flight.tracks[i];
-      const [x, z] = s > 0 ? at(track.path, track.len, Math.min(s, track.end)) : light.at;
+      const [x, z] = s > 0 ? position(track.path, track.len, Math.min(s, track.end)) : light.at;
       fireflies.set(i, { x, z, color: LIGHT_COLOURS[light.color] });
     });
   }
