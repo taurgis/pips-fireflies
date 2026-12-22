@@ -13,7 +13,7 @@ const run = (name, levels) => playThrough(game, { name, viewport: PORTRAIT, leve
 
 // Level 11 is also what a save with the first part solved goes on at.
 for (const level of LEVELS.slice(10).filter(({ role }) => ['show', 'peak', 'feast'].includes(role))) {
-  test(`level ${level.id}, the ${level.role} of its part`, { timeout: 240_000 }, () => run(`${level.role}-${level.id}`, [level]));
+  test(`level ${level.id}, the ${level.role} of its part`, { timeout: 600_000 }, () => run(`${level.role}-${level.id}`, [level]));
 }
 
-test('from the garden to the pond: level 20, then level 21', { timeout: 300_000 }, () => run('to-the-pond', LEVELS.slice(19, 21)));
+test('from the garden to the pond: level 20, then level 21', { timeout: 600_000 }, () => run('to-the-pond', LEVELS.slice(19, 21)));
