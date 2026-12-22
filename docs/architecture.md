@@ -24,11 +24,11 @@ flowchart LR
 
 | Module | Interface |
 | --- | --- |
-| `core/path.js` | `STEP`, `dist`, `lengths`, `length`, `at`, `free`, `extend`, `smooth` (as in `reference/rules/path.mjs`) |
+| `core/path.js` | `STEP`, `dist`, `lengths`, `length`, `at`, `free`, `extend`, `smooth` (as in `reference/rules/path.mjs`), and `position`, `smoothOn` (smooths only what grew), `lineThrough`, `MAX_POINTS` |
 | `core/flight.js` | `REACH`, `WARM`, `NEST`, `STRICT`, `fly(level, paths, window?)` → `Flight` |
 | `core/miss.js` | `explain(level, flight)` → `Miss \| null` |
 | `core/session.js` | `createSession(level)` → `Session` |
-| `core/solver.js` | `study(level)`: every plan (who serves which lantern, in which order), which ones work, how long they need, whether every light is needed, and nearest-first |
+| `core/solver.js` | `study(level, options?)`: every plan (who serves which lantern, in which order), which ones work, how long they need, whether every light is needed, and nearest-first. `null` when there are too many plans |
 | `core/help.js` | `nextHelp(level, paths, step)` → `Help` |
 | `core/feats.js` | `FEATS`, `createVisit(level)` → `{ launched(flight), helped(step), moments() }`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
@@ -95,7 +95,7 @@ Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
 - `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
-- **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all nine are together in `core/flight.js`, because they act on each other.
+- **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all nine are together in `core/flight.js` and `core/flight/`, because they act on each other.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.
