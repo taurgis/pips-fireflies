@@ -75,7 +75,7 @@ The basic rules carry only 20 to 30 levels ([research/levels.md](research/levels
 | Mirror | 71 | `fly.mirrors: i` | Nobody draws this light. It flies the line of light `i` with left and right swapped | A shining strip down the middle, and a line that draws itself |
 | Three colours | 81 | three entries in `needs` | All three have to be there within the same 2 steps | A lantern with three panes |
 | Old firefly | 101 | `fly.route` | Nobody draws this light. It always flies the same round | Glasses and a moustache; its line is there from the start and cannot be taken |
-| In turn | 121 | `lamp.n` 1, 2, 3 | Lantern 2 can only light after lantern 1 is lit, and so on | One, two or three dots on the lantern, as on a die |
+| In turn | 121 | `lamp.n` 1, 2, 3 | Lantern 2 can only light after lantern 1 is lit, and so on | Its number as dots on a little die at the front of the lantern |
 
 Each idea starts alone, in the first level of a part. These pairs hardly give fair levels and are avoided: two of one colour with hedgehog, mirror, sleepyhead or in turn, and hedgehog with mirror.
 

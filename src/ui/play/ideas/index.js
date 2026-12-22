@@ -36,8 +36,10 @@ import { flower } from './flower.js';
 import { glow } from './glow.js';
 import { hedgehog } from './hedgehog.js';
 import { mirror } from './mirror.js';
+import { round } from './round.js';
 import { sleepyhead } from './sleepyhead.js';
 import { three } from './three.js';
+import { turn } from './turn.js';
 import { twins } from './twins.js';
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
@@ -48,6 +50,8 @@ export const IDEAS = [
   sleepyhead,
   mirror,
   three,
+  round,
+  turn,
   flower,
 ];
 

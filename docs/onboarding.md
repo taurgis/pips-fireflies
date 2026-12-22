@@ -199,7 +199,7 @@ Everything also works without it. With sound on, arriving together is **one phra
 
 The same form each time: **Pip tries, his mistake shows the rule, the child mends one line.** First level of a part, at most two lights to think about, no other new thing. The help for that idea starts at 0.
 
-The first three are playable and checked. Two of one colour, sleepyhead, mirror and three colours have their picture and their lines in the game (`render/scene/ideas/`, `ui/play/ideas/`). The two others are worked out on paper only; their packages may change the line, not the form.
+The first three are playable and checked. The six others, two of one colour, sleepyhead, mirror, three colours, old firefly and in turn, have their picture and their lines in the game (`render/scene/ideas/`, `ui/play/ideas/`).
 
 | Idea | Level | Pip's mistake | What the miss shows | Pip asks |
 | --- | --- | --- | --- | --- |
@@ -214,6 +214,8 @@ The first three are playable and checked. Two of one colour, sleepyhead, mirror 
 | In turn, `turn` | 121 | The lantern with two dots gets its lights first | The single dot of the other one blinks | Eerst de lantaarn met één stip. · *First the lantern with one dot.* |
 
 Solved, for the first three: "Net genoeg licht!" · *Just enough light!* "Hij slaapt nog. Knap!" · *Still asleep. Nicely done!* "Blauw werd rood!" · *Blue turned red!*
+
+Solved, for the old firefly: "Precies op tijd. Knap!" · *Just in time. Clever!* For in turn: "Netjes op volgorde. Knap!" · *All in order. Clever!* When the old firefly was there first and the child's light came too late, Pip says: De oude vuurvlieg was er al. Korter? · *The old firefly was there. Shorter way?*
 
 **The hedgehog and the word "together".** For ten levels "together" is good. At the hedgehog two lights together is just what must not happen. So Pip never says "not together". He says **around**, or **om de beurt** · *take turns*. And the lights still meet at the lantern in that level, so the old rule stays true.
 

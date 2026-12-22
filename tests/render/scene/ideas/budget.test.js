@@ -1,11 +1,13 @@
-/** The drafts with two of one colour, a sleepyhead, a mirror or three colours stay within the budgets of a whole frame. */
+/** Every draft with an idea that has files of its own stays within the budgets of a whole frame. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fly } from '../../../../src/core/flight.js';
 import { QUALITY } from '../../../../src/render/engine/quality.js';
 import { mirror } from '../../../../src/render/scene/ideas/mirror.js';
+import { round } from '../../../../src/render/scene/ideas/round.js';
 import { sleepyhead } from '../../../../src/render/scene/ideas/sleepyhead.js';
 import { three } from '../../../../src/render/scene/ideas/three.js';
+import { turn } from '../../../../src/render/scene/ideas/turn.js';
 import { twins } from '../../../../src/render/scene/ideas/twins.js';
 import { placeFor } from '../../../../src/render/places/index.js';
 import { DRAFTS, planLines } from '../../../core/levels.mjs';
@@ -15,7 +17,7 @@ import { fakeEngine, open, play } from '../stage.js';
 /** docs/architecture.md section 4: calls and triangles of a frame. */
 const FRAME = { high: [80, 200_000], balanced: [60, 100_000], saver: [40, 40_000] };
 
-for (const idea of [twins, sleepyhead, mirror, three]) {
+for (const idea of [twins, sleepyhead, mirror, three, round, turn]) {
   for (const [preset, [calls, triangles]] of Object.entries(FRAME)) {
     test(`${preset}: every draft with ${idea.name} stays within a frame`, (t) => {
       const drafts = DRAFTS.filter((level) => idea.uses(level));

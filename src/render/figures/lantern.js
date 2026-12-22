@@ -16,16 +16,18 @@ import { cyl, merge, ring, soft } from '../engine/geo.js';
 import { plainMaterial } from '../engine/materials.js';
 import { lightMaterial } from './glass.js';
 import { compose, createParts, lightHex, mixOf } from './shared.js';
+import { addDie, dieParts } from './turn.js';
 
 /**
  * `needs`: the colours it wants, left to right. `had[k]`: 0 to 1, how much of
  * light k is in it now. `lit`: 0 to 1, burning. `ring`: what is left of the
  * glow of the first light. `blink[k]`: 0 to 1, a missing half calls. `pop`:
  * 0 to 1, a small jump. `size`: 1 is its own, for coming in. `color` without
- * `needs` paints the whole glass.
+ * `needs` paints the whole glass. `dots`: 1 to 4, its turn to light, as a die
+ * face on the front (`turn.js`). `call`: 0 to 1, those dots call.
  * @typedef {{ x: number, z: number, needs?: string[], had?: number[], lit?: number,
  *             ring?: { color: string, left: number } | null, blink?: number[], pop?: number, size?: number,
- *             color?: string }} LampItem
+ *             color?: string, dots?: number, call?: number }} LampItem
  */
 
 /** The middle of the glass over the ground. */
@@ -124,6 +126,7 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
       halves: { geometry: pane(detail, 2), material: lightMaterial(), max: max * 2, ink: true },
       thirds: { geometry: pane(detail, 3), material: lightMaterial(), max: max * 3, ink: true },
       rings: { geometry: flatRing(detail), material: lightMaterial(), max },
+      ...dieParts(detail, max),
     }),
   });
   /** @type {LampItem[]} */
@@ -156,6 +159,7 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
       } else compose(matrix, [x, LANTERN_HEIGHT * size, z], turn, size);
       parts.add(panes === 3 ? 'thirds' : 'halves', matrix, glass(item, k));
     }
+    if (item.dots) addDie(parts, { x, z, size, dots: item.dots, call: item.call });
     const glow = item.ring;
     if (!glow || glow.left <= 0) return;
     const radius = RING.empty + (RING.full - RING.empty) * Math.min(1, glow.left);
