@@ -109,7 +109,9 @@ function painter(recipe, spots) {
     // Turned and in two sizes, so that the squares of the noise do not show.
     const u = (x * 0.83 - z * 0.56) / scale;
     const w = (x * 0.56 + z * 0.83) / scale;
-    const blot = ramp(0.44, 0.56, noise(u + 11.3, w + 4.7) * 0.7 + noise(u * 2.3 + 3.1, w * 2.3 + 8.9) * 0.3);
+    let blot = ramp(0.44, 0.56, noise(u + 11.3, w + 4.7) * 0.7 + noise(u * 2.3 + 3.1, w * 2.3 + 8.9) * 0.3);
+    // Far out the grid is too coarse for blotches: they would turn into streaks.
+    blot = 0.5 + (blot - 0.5) * ramp(3, 0, Math.max(Math.abs(x) - NEAR.x, Math.abs(z) - NEAR.z));
     const fine = (noise(x * 1.7, z * 1.7) - 0.5) * 0.08;
     out.copy(a0).lerp(a1, blot);
     inner.copy(b0).lerp(b1, blot);

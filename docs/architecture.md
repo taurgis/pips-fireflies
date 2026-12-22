@@ -37,7 +37,7 @@ flowchart LR
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
 | `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → an instanced set with per-item values, no board logic. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the strips and the dots. `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
-| `render/places/index.js` | `placeFor(name)` → `Place` |
+| `render/places/index.js` | `placeFor(name)` → `Place`, and `freeScenery(object)` for what a place made. A place is a recipe for `kit.js`, which says what it holds; `garden.js` shows one. `steps(preset)` does the work of `build` ahead, in small pieces |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
@@ -128,6 +128,8 @@ The counts include the shadow and ink passes, for the fullest level: 4 lights, 4
 | Hedgehogs and flowers | 8 |
 | Pip | 6 |
 | Lines, dots, signs, glow, pools of light, marks | 10 |
+
+Of the triangles of a frame, the place and the obstacles of a level take at most 60,000 on High, 30,000 on Balanced and 14,000 on Battery saver, shadow and ink passes included. To stay there, only the obstacles cast a shadow; what stands around the board has its shadow painted on the ground. `tests/render/places/` holds every place to this.
 
 **Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. It steps down when two windows of 3 seconds stay under 26 frames a second. It climbs only at a level load, after four windows at 57 or more, on trial. An old device never climbs.
 

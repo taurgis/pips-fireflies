@@ -120,7 +120,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 **Done when.** `check` accepts at least 180 of the 200 drafts and says for the others which rule they break; the report lists them. It refuses one made-up bad level for each rule. A check of 200 levels takes under 60 seconds, in parallel processes. `find` fills *show*, *sly* and *peak* places of parts 3, 8, 13 and 20 within a minute each.
 
 ### G1 Place kit and garden
-**Needs.** A0. **Files.** `src/render/places/{kit,anchors,index,garden}.js`, `tools/places.html`.
+**Needs.** A0. **Files.** `src/render/places/{kit,shapes,anchors,index,garden}.js`, `tools/places.html`.
 **Read.** design.md sections 6 and 9, architecture.md section 4, `reference/prototype/worlds.js`, `reference/places.jpg`.
 **Build.** The kit: ground, edge of the board, contact shadows, fixed spots for Pip and the moon, and obstacles from `Rock`, both round ones and hedges, in one mesh. The garden. Standing things stay outside the board and never in front of it.
 **Done when.** Place and obstacles stay within their calls and triangles in all three qualities. Everything is freed after ten changes of place, with a test. A grey picture of the board still shows where a line may go. Screenshots at both sizes.
