@@ -322,3 +322,14 @@ test('a save of the other Pip games is never read, changed or removed', () => {
   assert.deepEqual([...storage.touched].sort(), [KEY, BACKUP]);
   for (const [key, value] of Object.entries(OTHERS)) assert.equal(storage.map.get(key), value, key);
 });
+
+test('asking whether the progress is kept never hides a backup behind an empty save', () => {
+  const storage = installStorage();
+  saveStore(withSolved([1]));
+  saveStore(withSolved([1, 2]));
+  storage.map.delete(KEY);
+  assert.equal(storageWorks(), true);
+  assert.deepEqual(loadStore().solved, [1]);
+  saveStore(withSolved([1, 3]));
+  assert.deepEqual(JSON.parse(storage.map.get(BACKUP)).data.solved, [1], 'the backup was not replaced by nothing');
+});
