@@ -65,7 +65,7 @@ Two rhythms take turns, so that a child does not feel a pattern. Odd parts use A
 - Parts 1 and 2 may stay under the lower limits.
 - In *sly* and *peak* levels from part 3 on, "everybody takes the nearest lantern first, with a longer line if needed" fails. The mirror is excepted: its thinking is about left and right.
 - Never three thinking levels in a row (stretch, sly, mix, peak, twist) in play. The rhythms take care of that.
-- `dots` follows from the tries: 1 up to 1.5, 2 up to 3.5, 3 above. In the drafts that gives 91, 62 and 47 levels.
+- `dots` follows from the tries: 1 up to 1.5, 2 up to 3.5, 3 above. In the drafts that gives 91, 62 and 47 levels. The check only notes a level whose dots do not match.
 - Limited light is one length for all lights, the plan plus 25%. It is in a level only when it makes a wrong plan fail. In the drafts that is in 82 levels, never before 11.
 
 ## 3. When a level is good enough
@@ -86,12 +86,28 @@ Two rhythms take turns, so that a child does not feel a pattern. Odd parts use A
 - Can you say in one sentence what is special? That sentence is the comment above the level. If it is the same as for a level nearby, take another board.
 - Is something under Pip, or under the bubble on a phone?
 
-A draft that fails is moved, adjusted by hand, or replaced with `npm run levels find`. Look first at:
-- 3, 9, 28, 119, 143: too much like another draft. Make them again.
+A draft that fails is moved, adjusted by hand, or replaced with `npm run levels find`. The check itself refuses 17 drafts (`npm run levels check -- --drafts` says why): 13, 28, 32, 34, 40, 48, 62, 65, 89, 114, 119, 120, 143, 145, 146, 169 and 177. Look first at:
+- 28, 119, 143: too much like another draft. Make them again. (3 and 9 were listed here too; they are in part 1, which comes from onboarding.md.)
 - 32, 34, 40, 48, 62, 65, 83, 89, 130, 146, 189, 196: a shaky finger wins less than 90% in our second model.
 - 89, 119, 149, 159, 169, 179, 193: one simulated child in ten needs 12 tries or more. Keep at most half of them, and make sure that the help solves it in three steps.
 
-**Exceptions for teaching.** Levels with `idea: 'together'` may have a plan with a detour of up to 4 steps. In part 1 the ranges of the roles do not count, and "nearest first fails" counts only in levels 6, 8 and 9. A `demo` has to fail with the miss it is meant to show. The other tests of [onboarding.md](onboarding.md) section 7 belong to package ON.
+**Exceptions for teaching.** Levels with `idea: 'together'` may have a plan with a detour of up to 4 steps. In part 1 the ranges of the roles do not count, and "nearest first fails" counts only in levels 6, 8 and 9. A `demo` has to fail with the miss it is meant to show. The two levels of part 1 that teach together are not compared for likeness, and a level that teaches (part 1, or with a `demo`) is refused for likeness only for its picture. A level with a `demo` may take 2.2 tries where its role allows fewer. The other tests of [onboarding.md](onboarding.md) section 7 belong to package ON.
+
+**How the check measures** (`tools/levels/`):
+- Waiting (rule 1) is measured twice. Over the shortest ways it is at most 0.6. The drawn lines of the plan may be at most 1.2 longer than those ways, because a bend that does the waiting is never exact.
+- Tries come from 40 simulated runs. A level is refused only when they are outside its range by more than chance explains (twice the standard error).
+- "Nearest first fails": in *sly* and *peak* with longer lines where needed, in levels 6, 8 and 9 with the straight ways.
+- Rule 7 also wants nothing in a bush or hedge, and every light at least 1 from the lanterns and the other lights.
+- In a part file, the first level of a part with something new needs a `lesson` with `demo`.
+
+**The commands.** Flags go after `--`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run levels check` | Every `src/levels/part-NN.js`, live or not. Such a file is `export const LEVELS = [...]`, its ten levels in order |
+| `npm run levels show 41-50` | A picture with the plan (`--draft` the draft, `--bare` without the plan), written outside the repository, and what the solver knows |
+| `npm run levels draft 37` | The draft as level data |
+| `npm run levels find 37 -- --count 20` | Boards for that place; `--seed` for other ones. `show found.mjs --pick 3` shows one of them (the command prints the file name) |
 
 ## 4. Going live
 
