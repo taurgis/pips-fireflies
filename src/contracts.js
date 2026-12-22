@@ -183,6 +183,7 @@
  * `toGround` turns a screen point into a point of the board; `unitsFor` a length in CSS pixels
  * into world units, for the size of a fingertip.
  * `arrive` brings the figures of a new level in, within 0.45 s. `goodNight` ends a finished part.
+ * `ask` makes these lights call for a moment: Go was tapped while they have no line.
  * `prepare` does ahead what the first level needs, in steps of at most 50 ms.
  * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when
  * `calm`. Any movement the board cannot see for itself asks for frames with `stir`.
@@ -199,7 +200,7 @@
  *   arrive(newPlace?: boolean): Promise<void>, goodNight(): Promise<void>, party(): void,
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
- *   pipMood(mood: PipMood): void, update(dt: number): void,
+ *   pipMood(mood: PipMood): void, ask?(flies: number[]): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */
 
@@ -235,7 +236,9 @@
  * Pip cannot name the light). `known(idea)` says how often an idea went well without help, 0
  * to 9 (from 2 on it is known), and `onKnown` stores it. `paths` gives the lines on the board, for
  * what Pip says about them. `onNudge` shows a hand that makes a short stroke at light `fly`.
- * `missed` with 0 attempts is the miss of Pip's own try.
+ * `missed` with 0 attempts is the miss of Pip's own try. `skip` is asked first at a tap on Pip:
+ * true when the tap ended a held miss or Pip's try, and then it does nothing else. `helped`: the
+ * step of help this visit to the level already had, when it goes on where it was.
  */
 /** @typedef {{
  *   onGo(): void, onUndo(): void, onClear(): void, onHelp(): Help['step'] | Help,
@@ -245,7 +248,7 @@
  *   known(idea: string): number, onKnown(idea: string, level: number): void,
  *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
  *   leftHanded(): boolean, locate(what: { fly: number } | { lamp: number } | 'pip'): ScreenPoint,
- *   onPipSay(text: string, mood: PipMood): void
+ *   onPipSay(text: string, mood: PipMood): void, skip?(): boolean, helped?(): number
  * }} PlayCallbacks */
 
 /** `sync` after every change of a line. `drawing`: a finger is drawing, so the bubble makes room;
