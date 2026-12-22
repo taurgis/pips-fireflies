@@ -67,6 +67,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
   let preset = engine.preset;
   const cast = createCast({ preset });
   const lines = createLines(LIGHTS);
+  lines.setPreset(preset);
   const drawing = createDrawing(lines);
   scene.add(cast.group, lines.group);
   const fit = createFit(engine);
@@ -104,7 +105,10 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
 
   /** The figures and lines of this moment. `dt` 0 turns every light at once. */
   function paint(dt = 0) {
-    if (level) picture.paint(moment(), { arrived, night, dt });
+    if (!level) return;
+    picture.paint(moment(), { arrived, night, dt });
+    // The light in the lines flows, and follows the fireflies only while they really fly.
+    lines.update(time, { calm, flight: flyer.on ? flight : null, s });
   }
 
   /** Stop whatever moves the step by itself. */
@@ -201,6 +205,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     if (engine.preset === preset) return;
     preset = engine.preset;
     cast.setPreset(preset);
+    lines.setPreset(preset);
     host.rebuild(preset);
   }
 
@@ -214,6 +219,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       scenery.show(level, place, preset);
       engine.setBackground(place.background);
       cast.setGround(place.glow);
+      lines.setGround(place.glow);
       picture.build(scene, level, preset);
       host.stand(level.w, level.h);
       frame();
@@ -313,8 +319,8 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       yield* castSteps(() => cast);
       yield* place.steps?.(engine.preset) ?? [];
       yield () => scenery.prepare(next, place, engine.preset);
-      // Builds the shader programs now, not at the first picture of the level.
-      yield () => engine.renderer?.compile?.(scene, engine.camera);
+      // Builds the shader programs now, not at the first picture of the level, one part at a time.
+      for (const part of [...scene.children]) yield () => engine.renderer?.compile?.(part, engine.camera, scene);
     },
     setCalm(next) {
       calm = next;

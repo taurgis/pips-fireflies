@@ -1,6 +1,6 @@
 # The new look of the lines
 
-**Status: done in `src/render/lines/`.** The board still has to pass the time, the ground and the quality (below).
+**Status: done.** The board passes the time, the ground and the quality (below).
 
 Not a package of the plan: the owner asked for nicer lines with ends that are not cut off straight, and chose the light ribbon out of four styles. F1 handed over `src/render/lines/`. What it looks like: `docs/design.md` section 9. Why: `docs/research/lines.md`.
 
@@ -22,7 +22,7 @@ Not a package of the plan: the owner asked for nicer lines with ends that are no
 
 ## Changes needed in files of others
 
-- **B1:** make those three calls in `render/scene/BoardScene.js`. Tried there, and it works.
+Nothing open. The board makes the three calls.
 
 ## What was not checked
 
