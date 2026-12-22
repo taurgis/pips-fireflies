@@ -24,6 +24,6 @@ export const sleepyhead = {
   ask: () => ({ key: 'ask' }),
   win: () => ({ key: 'win' }),
   miss: (miss) => (miss.why === 'abed' ? { key: 'miss.abed' } : null),
-  // Help points at a lantern; the bed is only worth naming while it was forgotten.
-  help: (help, level, miss) => (help.step === 1 && miss?.why === 'abed' ? { key: 'help.who' } : null),
+  // Help points at the bed while it is forgotten, and the words ask about it.
+  help: (help) => (help.step === 1 && help.bed !== undefined ? { key: 'help.who' } : null),
 };

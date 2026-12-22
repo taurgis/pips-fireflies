@@ -1,6 +1,6 @@
 /**
  * @file How the three steps of help look (docs/design.md section 5): a lantern
- * that calls, one pale line with a hand along it, or all lines. What it says is
+ * that calls (or a forgotten sleeper), one pale line with a hand along it, or all lines. What it says is
  * the coach's; this only shows.
  */
 
@@ -79,7 +79,9 @@ export function createHelpShow() {
           if (cast.flies[i]) cast.flies[i].ask = calm ? 3 : 1 + 2 * Math.abs(Math.sin((time - asked.since) * 6));
         }
       }
-      if (help?.step === 1) {
+      if (help?.step === 1 && help.bed !== undefined) {
+        cast.flies[help.bed].ask = calm ? 3 : 1 + 2 * Math.abs(Math.sin((time - since) * 5));
+      } else if (help?.step === 1) {
         const lamp = cast.lamps[help.lamp];
         const call = calm ? 0.6 : 0.5 + 0.5 * Math.sin((time - since) * 5);
         lamp.pop = call;

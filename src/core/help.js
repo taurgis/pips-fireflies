@@ -106,6 +106,21 @@ function choose(/** @type {Level} */ level, /** @type {number[][]} */ drawn, /**
 }
 
 /**
+ * The light that the lines on the board leave asleep, once there is a line for every other one:
+ * of several the one that the plan wakes first.
+ * @param {Level} level @param {(Path|null)[]} drawn @param {(Path|null)[]} plan
+ * @returns {number|undefined}
+ */
+function leftAbed(level, drawn, plan) {
+  if (level.flies.some((light, i) => !light.asleep && isDrawn(level, i) && !drawn[i])) return undefined;
+  const { tracks } = fly(level, drawn);
+  const abed = level.flies.flatMap((light, i) => (light.asleep && tracks[i].from === Infinity ? [i] : []));
+  if (abed.length < 2) return abed[0];
+  const planned = fly(level, plan).tracks;
+  return abed.sort((a, b) => planned[a].from - planned[b].from)[0];
+}
+
+/**
  * @param {Level} level @param {(Path|null)[]} paths the lines on the board
  * @param {1|2|3} step
  * @returns {Help}
@@ -118,7 +133,8 @@ export function nextHelp(level, paths, step) {
   if (step === 1) {
     const flight = fly(level, lines);
     const lit = flight.lamps.map((lamp, k) => ({ k, s: lamp.lit && lamp.best ? lamp.best.s : Infinity })).sort((a, b) => a.s - b.s);
-    return { step, lamp: lit[0].k };
+    const bed = leftAbed(level, drawn, lines);
+    return { step, lamp: lit[0].k, ...(bed !== undefined && { bed }) };
   }
   if (step === 2) {
     // never a given line: the child could not draw over it

@@ -5,6 +5,7 @@
 
 import { detourOf } from './coach-lines.js';
 import { IDEAS, lineOf } from './ideas/index.js';
+import { sleepyhead } from './ideas/sleepyhead.js';
 import { redoColor } from './ideas/shared.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -76,7 +77,9 @@ export function helpWords(level, help, miss) {
   const step = typeof help === 'number' ? help : help.step;
   if (step === 3) return { key: 'coach.help.all' };
   if (typeof help !== 'number') {
-    const special = fromPieces(level, (idea) => idea.help?.(help, level, miss));
+    // A forgotten bed is what the board points at: its words go before those about a lantern.
+    const abed = help.step === 1 && help.bed !== undefined ? sleepyhead.help(help, level, miss) : null;
+    const special = abed ? lineOf(sleepyhead, abed) : fromPieces(level, (idea) => idea.help?.(help, level, miss));
     if (special) return special;
     if (help.step === 2) return { key: 'coach.help.line', colors: { one: level.flies[help.fly].color } };
   }

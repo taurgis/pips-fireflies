@@ -118,6 +118,15 @@ test('figures arrive within half a second and never hold up the finger', async (
   board.dispose();
 });
 
+test('help with a forgotten bed: the sleeper calls, and no lantern', () => {
+  const { board } = open(LEVEL);
+  board.help({ step: 1, lamp: 0, bed: 1 });
+  play(board, 0.2);
+  assert.ok(figures(board).flies[1].ask >= 1);
+  assert.ok(!(figures(board).lamps[0].pop > 0));
+  board.dispose();
+});
+
 test('help: a lantern calls, then a pale line with a hand, then all lines', () => {
   const { board } = open(LEVEL);
   board.help({ step: 1, lamp: 0 });

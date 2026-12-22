@@ -47,6 +47,6 @@ test('the sleepyhead: past its bed, after Pip\'s try and when it was forgotten',
   assert.equal(text(lessonWords(level, 'ask')), 'Vlieg langs het bedje.');
   assert.equal(text(lessonWords(level, 'win')), 'Goedemorgen, slaapkop!');
   assert.equal(text(missWords(level, miss, none)), 'Hij slaapt nog. Vlieg langs zijn bedje.');
-  assert.equal(text(helpWords(level, { step: 1, lamp: 0 }, miss)), 'Wie vliegt langs het bedje?');
-  assert.notEqual(helpWords(level, { step: 1, lamp: 0 }, null).key, 'pip-sleepyhead.help.who');
+  assert.equal(text(helpWords(level, { step: 1, lamp: 0, bed: 0 }, miss)), 'Wie vliegt langs het bedje?');
+  assert.notEqual(helpWords(level, { step: 1, lamp: 0 }, miss).key, 'pip-sleepyhead.help.who');
 });

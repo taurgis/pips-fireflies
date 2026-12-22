@@ -63,3 +63,15 @@ test('help takes less than 100 ms, also the first time', { skip: !!process.env.C
   }
   assert.ok(slowest < 100, `${slowest.toFixed(0)} ms`);
 });
+
+test('the first step names a sleeper that the drawn lines leave asleep, and only then', () => {
+  const level = EXAMPLES.find((candidate) => candidate.idea === 'sleepyhead');
+  const plan = planLines(level);
+  const sleeper = level.flies.findIndex((light) => light.asleep);
+  const other = level.flies.findIndex((light) => !light.asleep);
+  assert.equal(nextHelp(level, level.flies.map(() => null), 1).bed, undefined, 'nothing drawn yet');
+  assert.equal(nextHelp(level, plan, 1).bed, undefined, 'the plan wakes it');
+  // Every other line goes somewhere that is not past the bed.
+  const past = plan.map((path, i) => (i === other ? [level.flies[i].at, [level.flies[i].at[0], level.flies[i].at[1] - 0.6]] : path));
+  assert.equal(nextHelp(level, past, 1).bed, sleeper);
+});
