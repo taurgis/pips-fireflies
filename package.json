@@ -14,7 +14,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "typecheck": "node tools/typecheck.mjs",
-    "deadcode": "fallow dead-code",
+    "deadcode": "fallow dead-code && fallow dead-code --production",
     "test": "node --import ./tests/helpers/register.mjs --test \"tests/**/*.test.js\"",
     "lint:compat": "node tools/compat-lint.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
