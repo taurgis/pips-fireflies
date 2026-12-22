@@ -204,9 +204,11 @@
  * }} Board */
 
 /** Made by `input/DrawInput.js`: `createDrawInput(canvas, handlers)`. One finger draws, others are
- *  ignored. `onMove` gets every point between two frames. `onCancel`: the system took the finger. */
+ *  ignored. `onMove` gets every point between two frames. `onCancel`: the system took the finger.
+ *  The keyboard uses the same calls; `stops` gives the lights that can be drawn, so that a number
+ *  key can choose one. Without it the arrows still reach them. */
 /** @typedef {{ onDown(x: number, y: number): boolean, onMove(points: ScreenPoint[]): void,
- *              onUp(): void, onCancel(): void }} DrawHandlers */
+ *              onUp(): void, onCancel(): void, stops?(): ScreenPoint[] }} DrawHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
 
 /** Pip on the start screen and the light jars, in one canvas (`render/stage/StageView.js`). */
