@@ -277,6 +277,25 @@ test('preparing a level takes a few short steps and leaves the board as it was',
   assert.equal(engine.scene.children.length, 0);
 });
 
+test('what was prepared has its bushes and stones made: the tap builds none', () => {
+  const garden = placeFor('garden');
+  let made = 0;
+  const counted = {
+    ...garden,
+    rocks: (rocks, preset) => {
+      made += 1;
+      return garden.rocks(rocks, preset);
+    },
+  };
+  const { board } = open(LEVEL);
+  const next = { ...LEVEL, id: 2 };
+  for (const step of board.prepare(next, counted)) step();
+  assert.equal(made, 1);
+  board.load(next, flightOf(null, null), counted);
+  assert.equal(made, 1);
+  board.dispose();
+});
+
 test('the ground of a place is built once and kept for its next levels', () => {
   const garden = placeFor('garden');
   let built = 0;

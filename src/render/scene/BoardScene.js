@@ -324,6 +324,8 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       yield* castSteps(() => cast);
       yield* place.steps?.(engine.preset) ?? [];
       yield () => scenery.prepare(next, place, engine.preset);
+      // Its bushes and stones too: of a heavy place they alone take longer than a step may.
+      yield () => scenery.ahead(next, place, engine.preset);
       // Builds the shader programs now, not at the first picture of the level, one part at a time.
       for (const part of [...scene.children]) yield () => engine.renderer?.compile?.(part, engine.camera, scene);
     },
