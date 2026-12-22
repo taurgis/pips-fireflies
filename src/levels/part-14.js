@@ -18,13 +18,13 @@ export const LEVELS = [
     rocks: [[-0.85, -1.3, 0.9, -1.3, 0.3]],
     plan: [[], [[-1.5, -1.67], [-2.1, -0.25], [1.3, 1.45]], [[-1.6, -1.3], [-1.5, -1.67], [-0.5, -3.65], [1.27, -1.95], [1.55, -1.67], [1.65, -1.3], [1.3, 1.45]]],
   },
-  // Two roofs and a chimney: what the drop does on the left, its reflection does on the right.
+  // Two roofs and a chimney: the drop is the reflection of Yellow, and does on the right what Yellow does on the left.
   {
     id: 133, role: 'sly', dots: 2, place: 'roofs', w: 8, h: 10.4,
-    flies: [{ at: [-2.65, 3.45], color: 'blue' }, { at: [2.65, 3.45], color: 'green', mirrors: 0 }, { at: [0, 4.2], color: 'yellow' }],
-    lamps: [{ at: [-1.65, -2.05], needs: ['green', 'yellow'] }, { at: [1.65, -2.05], needs: ['blue', 'yellow'] }, { at: [0, 0.4], needs: ['green', 'yellow'] }],
-    rocks: [[-3.45, -0.25, -1.65, 1.4, 0.3], [3.45, -0.25, 1.65, 1.4, 0.3], [0, -2.45, 0.7]],
-    plan: [[[-1, 1.77], [1.65, -2.05], [0, 0.4], [1.65, -2.05]], [], [[-1.65, -2.05], [0, 0.4], [1.65, -2.05]]],
+    flies: [{ at: [-2.5, 3.4], color: 'yellow' }, { at: [2.5, 3.4], color: 'blue', mirrors: 0 }, { at: [0, 3.7], color: 'red' }],
+    lamps: [{ at: [-1.9, -1.8], needs: ['red', 'blue'] }, { at: [1.9, -1.8], needs: ['yellow', 'red'] }, { at: [0, 0.65], needs: ['blue', 'red'] }],
+    rocks: [[-3.45, -0.15, -1.55, 1.5, 0.3], [3.45, -0.15, 1.55, 1.5, 0.3], [0, -2.45, 0.7]],
+    plan: [[[-1.18, 2.15], [-0.9, 1.87], [1.9, -1.8], [0, 0.65], [1.9, -1.8]], [], [[-1.9, -1.8], [0, 0.65], [1.9, -1.8]]],
   },
   // Over the ridges in a zigzag: one, two, three, and every friend helps twice.
   {
@@ -77,9 +77,9 @@ export const LEVELS = [
   // A crown over three chimneys: left, top, right.
   {
     id: 140, role: 'feast', dots: 1, place: 'roofs', w: 8, h: 10.4,
-    flies: [{ at: [-3.25, 3.15], color: 'blue' }, { at: [3.25, 3.15], color: 'yellow' }, { at: [0, 3.9], color: 'green' }],
-    lamps: [{ at: [-2.55, -1.65], needs: ['blue', 'green'], n: 1 }, { at: [0, -3.05], needs: ['yellow', 'blue'], n: 2 }, { at: [2.55, -1.65], needs: ['green', 'blue'], n: 3 }],
-    rocks: [[-1.3, -0.6, 0.5], [1.3, -0.6, 0.5], [0, 0.7, 0.6]],
-    plan: [[[-2.02, 0.93], [-2.55, -1.65], [0, -3.05], [2.55, -1.65]], [[2.13, -1.08], [1.78, -1.43], [0, -3.05]], [[-2.13, -0.12], [-2.55, -1.65], [2.55, -1.65]]],
+    flies: [{ at: [-3.25, 2.3], color: 'green' }, { at: [3.25, 2.3], color: 'red' }, { at: [0, 3.3], color: 'yellow' }],
+    lamps: [{ at: [-2.35, -1.7], needs: ['yellow', 'green'], n: 1 }, { at: [0, -3], needs: ['red', 'green'], n: 2 }, { at: [2.35, -1.7], needs: ['yellow', 'green'], n: 3 }],
+    rocks: [[-1.35, -0.5, 0.5], [1.35, -0.5, 0.5], [0, 0.5, 0.6]],
+    plan: [[[-4.04, -0.79], [-2.35, -1.7], [0, -3], [2.35, -1.7]], [[2.18, -0.98], [1.83, -1.33], [0, -3]], [[-2.18, -0.02], [-2.3, -0.5], [-2.35, -1.7], [2.35, -1.7]]],
   },
 ];

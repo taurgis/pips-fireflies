@@ -75,14 +75,14 @@ export const LEVELS = [
     flowers: [{ at: [0.2, -0.8], color: 'blue' }],
     plan: [[[-2.25, -0.9], [0.2, -0.8], [0.35, 1.55], [2.35, -1]], [[-2.25, -0.9], [0.35, 1.55], [2.35, -1]]],
   },
-  // A butterfly: the yellow flower is its head, and the heart flies there to turn into a star.
+  // A butterfly with the yellow flower for a head: the drop flies through it and reaches a lower wing as a star.
   {
-    id: 149, role: 'peak', dots: 3, place: 'roofs', w: 8, h: 10.4, light: 12,
-    flies: [{ at: [-0.15, 3.5], color: 'green' }, { at: [-3.5, -4.4], color: 'red' }, { at: [3.55, -3.5], color: 'blue' }],
-    lamps: [{ at: [-1.9, -0.4], needs: ['red', 'green'] }, { at: [2.15, -1.35], needs: ['blue', 'yellow'] }, { at: [0.3, 1.6], needs: ['green', 'blue'] }],
-    rocks: [[0.05, -0.35, 0.8]],
-    flowers: [{ at: [-0.05, -2.8], color: 'yellow' }],
-    plan: [[[-1.9, -0.4], [0.3, 1.6]], [[-1.9, -0.4], [-0.05, -2.8], [2.15, -1.35]], [[0.3, 1.6], [2.15, -1.35]]],
+    id: 149, role: 'peak', dots: 3, place: 'roofs', w: 8, h: 10.4,
+    flies: [{ at: [-0.15, 3.6], color: 'green' }, { at: [-3.55, 0.3], color: 'red' }, { at: [2.65, -0.5], color: 'blue' }],
+    lamps: [{ at: [-2.25, -2.3], needs: ['red', 'green'] }, { at: [2.15, -1.95], needs: ['blue', 'red'] }, { at: [-1.8, 2.2], needs: ['yellow', 'green'] }, { at: [1.9, 2.25], needs: ['blue', 'green'] }],
+    rocks: [[0.1, -1.2, 0.1, 1.65, 0.3]],
+    flowers: [{ at: [0.25, -3.4], color: 'yellow' }],
+    plan: [[[1.9, 2.25], [0.75, -1.57], [0.47, -1.85], [0.1, -1.95], [-2.25, -2.3], [-1.8, 2.2]], [[-0.27, -1.85], [0.1, -1.95], [2.15, -1.95], [-2.25, -2.3]], [[1.9, 2.25], [2.15, -1.95], [0.25, -3.4], [-0.55, -1.57], [-1.8, 2.2]]],
   },
   // A tulip with two leaves: one friend flies through its flower on the way across.
   {
