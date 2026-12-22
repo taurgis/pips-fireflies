@@ -254,14 +254,16 @@
 /** `sync` after every change of a line. `drawing`: a finger is drawing, so the bubble makes room;
  *  `spent` fills the light bar. `flying`: the lights are on their way. `covers`: what a card takes of
  *  the screen that the board must stay clear of (the end of a part; on an upright screen also a card about resting). `isNew` at a start: never solved before, so the buttons that
- *  are not of use yet stay away (docs/onboarding.md section 2). `missed` comes after `board.miss`. */
+ *  are not of use yet stay away (docs/onboarding.md section 2). `missed` comes after `board.miss`.
+ *  In `solved`, `last`: nothing comes after this level. `more`: but the night goes on in a later
+ *  version, so the card does not say that all of it is lit. */
 /** @typedef {{
  *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
  *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean }): void,
  *   drawing(state: { fly: number, color: Color, spent: number|null, empty: boolean } | null): void,
  *   flying(on: boolean): void,
  *   missed(miss: Miss, attempts: number): void,
- *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null }): void,
+ *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null, more?: boolean }): void,
  *   pipSays(key: string, mood?: PipMood): void, pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: ScreenPoint): void, hold(held: boolean): void, covers(): Partial<Insets> | null,
  *   update(dt: number): void, close(): void
