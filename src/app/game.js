@@ -132,14 +132,16 @@ export function createGame({
 
   /**
    * Forget what is on its way: the flight, the picture and the finger.
-   * @param {{ keepPale?: boolean }} [options] the pale line stays under a finger that draws over it
+   * @param {{ drawing?: boolean }} [options] a finger or the pen has just taken a line: it keeps its
+   *   hold, and the pale line stays under it
    */
-  function cancel({ keepPale = false } = {}) {
+  function cancel({ drawing = false } = {}) {
     run += 1;
     flying = false;
     pip.reset();
     globalThis.clearTimeout(mapSound);
-    releaseFingers();
+    // Letting go would put the pen of the keyboard away, which is what draws this line.
+    if (!drawing) releaseFingers();
     stroke?.cancel();
     stroke = null;
     ui.drawing(null);
@@ -147,7 +149,7 @@ export function createGame({
     guard(() => board.skip());
     guard(() => board.teach(null));
     guard(() => board.miss(null));
-    if (!keepPale || pale === null) {
+    if (!drawing || pale === null) {
       pale = null;
       guard(() => board.help(null));
     }
@@ -297,7 +299,7 @@ export function createGame({
       pip.skip();
       const grab = session.grab(board.toGround(x, y), board.unitsFor(FINGER));
       if (!grab) return false;
-      cancel({ keepPale: true });
+      cancel({ drawing: true });
       before = session.paths[grab.fly];
       stroke = session.begin(grab);
       spentTold.delete(grab.fly);

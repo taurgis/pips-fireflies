@@ -16,7 +16,7 @@ import { fakeEngine } from '../render/scene/stage.js';
 const NONE = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** The game with a screen that only notes what it is told. */
-function setUp({ solved = [], board: change = (board) => board, sfx = null, errors = null } = {}) {
+function setUp({ solved = [], board: change = (board) => board, sfx = null, errors = null, releaseFingers } = {}) {
   const seen = { starts: [], missed: [], solved: [], sounds: [], syncs: [], flying: [], later: [], help: {}, ahead: [] };
   const report = (error) => {
     if (!errors) throw error;
@@ -60,6 +60,7 @@ function setUp({ solved = [], board: change = (board) => board, sfx = null, erro
     onKnown: (idea, n) => { seen.help[idea] = n; },
     onHome() {},
     onMap() {},
+    releaseFingers,
     createUi: (_root, given) => {
       callbacks = given;
       return ui;
@@ -171,6 +172,15 @@ test('a finger during the held picture tells the words once, and draws at once',
   assert.equal(draw(0, 0), true);
   await wait(5);
   assert.equal(seen.missed.length, 1);
+});
+
+test('taking a line lets go of no finger: that would put the pen of the keyboard away', () => {
+  let released = 0;
+  const { game, draw } = setUp({ solved: [1], releaseFingers: () => { released += 1; } });
+  game.start(2);
+  const before = released;
+  assert.equal(draw(0, 0), true);
+  assert.equal(released, before);
 });
 
 test('Go while a light has no line: that light calls, and nothing flies', async () => {
