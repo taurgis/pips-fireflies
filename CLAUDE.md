@@ -28,19 +28,21 @@ The game is built: the packages of `docs/plan.md` are done, and that plan and `d
 - `src/contracts.js` leads. If the contract is wrong, change it in a small commit of its own, before the code that uses it.
 - Each feature keeps its own CSS file and its own messages file. There is no shared stylesheet to append to.
 - Keep files under 400 lines. Split by responsibility before you pass that.
-- There are no pull requests. Everyone pushes finished, green work straight to `develop`. Leave `main` alone; only the owner decides when it moves.
+- Every change to the game goes to `main` through a pull request. Nothing is pushed to `main` directly, and `main` is what is live: a merge that changes more than documents publishes the game.
 
-## Pushing to `develop`
-More than one conversation may push to this branch. Work in your own clone and follow these steps for every push:
-1. Commit only what your change touches. Name the files in `git add`; do not use `git add -A`.
-2. `git fetch origin develop && git rebase origin/develop`
-3. `npm run verify`. It must be green after the rebase, not only before it.
-4. `git push origin HEAD:develop`. If it is rejected, someone was first: go back to step 2.
+## Changing the game
+More than one conversation may work on the game. Work in your own clone.
+1. `git fetch origin main`, then start a branch from `origin/main`.
+2. Commit only what your change touches. Name the files in `git add`; do not use `git add -A`.
+3. `npm run verify`, after rebasing on the newest `origin/main`.
+4. Push the branch and open a pull request to `main`.
+5. The checks on GitHub run on the pull request (one that changes only documents starts none). Merge only when they are green.
+6. After the merge, look at the checks and the publish step on `main`. If something is red or broken, fix it or revert it with a new pull request before anything else.
 
-- Push in small steps that each leave the game working. Half-finished work stays in your clone.
-- Never force-push, and never rewrite a commit that is on `develop`.
+- Keep pull requests small, each leaving the game working.
+- Never force-push `main`, and never rewrite a commit that is on it.
 - Start commit messages with what they are about: `levels: ...`, `CT: ...`.
-- Look at the checks on GitHub after your push (a push that changes only documents starts none). If your commit turned `develop` red, fix it or `git revert` it before anything else.
+- `develop` is where the game was built. Nothing is published from it any more.
 
 ## The report of a new package: `docs/progress/XX.md`
 It holds, in this order:
@@ -55,7 +57,7 @@ It holds, in this order:
 - If you changed a screen, the board or `app/`, `npm run e2e` is green too.
 - For anything visible, take screenshots at 375x667 and 1024x768, and look at them. Show them in your conversation, not in the repository.
 - State what you did not check. A phone-sized browser is not a phone, draw calls are not frames per second, and a simulated child is not a child.
-- Update the document your change makes wrong, in the same push. In `docs/research/`, keep what was found and add what changed.
+- Update the document your change makes wrong, in the same pull request. In `docs/research/`, keep what was found and add what changed.
 
 ## Code taken from Pip's Wind-Ups
-`https://github.com/taurgis/pips-wind-ups` (branch `develop`) is MIT, by the same author. `docs/architecture.md` section 6 says what to take. Take the newest commit, write it in your report, and remove what this game does not use.
+`https://github.com/taurgis/pips-wind-ups` (branch `main`) is MIT, by the same author. `docs/architecture.md` section 6 says what to take. Take the newest commit, write it in your report, and remove what this game does not use.

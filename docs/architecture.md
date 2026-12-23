@@ -1,6 +1,6 @@
 # Architecture
 
-A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-fireflies/`, built from the `develop` branch. It is built like [Pip's Wind-Ups](https://github.com/taurgis/pips-wind-ups), and takes much code from there (section 6).
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-fireflies/`, built from the `main` branch. It is built like [Pip's Wind-Ups](https://github.com/taurgis/pips-wind-ups), and takes much code from there (section 6).
 
 ## 1. How the parts fit
 
@@ -187,7 +187,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 
 ## 6. Where code comes from
 
-Take Pip's Wind-Ups at the newest commit of its branch `develop`; it is still getting better. This list was made at `5d81e1e` (2026-12-22). **Write the commit you copied from in your report.** Remove what this game does not use; `npm run deadcode` finds the rest.
+Take Pip's Wind-Ups at the newest commit of its branch `main`. This list was made at `5d81e1e` (2026-12-22). **Write the commit you copied from in your report.** Remove what this game does not use; `npm run deadcode` finds the rest.
 
 | From Wind-Ups | Use |
 | --- | --- |

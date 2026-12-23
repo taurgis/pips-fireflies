@@ -1,6 +1,6 @@
 # How to change the built game
 
-Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how to push. This page says where each kind of change lives and what checks it. How the parts fit together is in [architecture.md](architecture.md). `src/contracts.js` leads: change it first, in a small commit of its own.
+Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets to `main`. This page says where each kind of change lives and what checks it. How the parts fit together is in [architecture.md](architecture.md). `src/contracts.js` leads: change it first, in a small commit of its own.
 
 | Change | Files | Check |
 | --- | --- | --- |
