@@ -109,6 +109,25 @@ export function createEngine(canvas, { quality } = {}) {
     setBackground(color) {
       scene.background = new Color(color);
     },
+    /** Behind the start screen only: what it draws is not seen. */
+    warm(part) {
+      const others = scene.children.filter((child) => child !== part && !child.isLight && child.visible);
+      for (const child of others) child.visible = false;
+      // What shows nothing yet is drawn too: a figure that the level still has to bring.
+      const kept = [];
+      part.traverse((child) => {
+        kept.push([child, child.visible, child.frustumCulled]);
+        child.visible = true;
+        child.frustumCulled = false;
+      });
+      renderer.setScissorTest(true);
+      renderer.setScissor(0, 0, 1, 1);
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+      for (const [child, visible, culled] of kept) Object.assign(child, { visible, frustumCulled: culled });
+      for (const child of others) child.visible = true;
+    },
     render(lively = true) {
       const now = window.performance.now();
       if (auto.frame(now, lively)) apply();

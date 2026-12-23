@@ -196,9 +196,8 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     lines.rest(null);
     pops.clear();
     finger = null;
-    s = 0;
+    s = night = 0;
     arrived = 1;
-    night = 0;
   }
 
   /** Pip looks where the line is drawn, or where a hand on the board goes. */
@@ -338,6 +337,9 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       yield* host.steps();
       // Builds the shader programs now, not at the first picture of the level, one part at a time.
       for (const part of [...scene.children]) yield () => engine.renderer?.compile?.(part, engine.camera, scene);
+      // Shadows and buffers are only made at a draw, so each part is drawn once, seen by nobody.
+      yield () => fit.frame(anchors(next.w, next.h).bounds, insets);
+      for (const part of [...scene.children]) yield () => engine.warm?.(part);
     },
     *ahead(place, next) {
       if (!next || !scenery.stands(next, engine.preset)) yield* place.steps?.(engine.preset) ?? [];
