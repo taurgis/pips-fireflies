@@ -9,7 +9,7 @@ export default {
       flash: 'Heel moeilijk, en meteen goed!',
       own: 'Jij vond een eigen weg!',
       short: 'Zuinig met je licht!',
-      crowd: 'Vier lichtjes samen gelukt!',
+      crowd: 'Jij bracht vier lichtjes thuis!',
       together: 'Precies tegelijk aangekomen!',
       change: 'Eén lijn veranderd, en raak!',
       first: 'In één keer goed!',
@@ -33,7 +33,7 @@ export default {
     title: 'Ein Lichtglas!',
     for: {
       flash: 'Sehr schwer, und gleich richtig!', own: 'Du hast deinen eigenen Weg gefunden!',
-      short: 'Licht gespart!', crowd: 'Vier Lichter zusammen geschafft!',
+      short: 'Licht gespart!', crowd: 'Vier Lichter heimgebracht!',
       together: 'Genau gleichzeitig angekommen!', change: 'Eine Linie geändert, und Treffer!',
       first: 'Beim ersten Mal richtig!', again: 'Du bist drangeblieben. Geschafft!',
     },
@@ -43,7 +43,7 @@ export default {
     for: {
       flash: 'Très dur, et réussi d’un coup !', own: 'Tu as trouvé ton propre chemin !',
       short: 'Belle économie de lumière !', crowd: 'Quatre lumières réunies, bravo !',
-      together: 'Arrivée pile en même temps !', change: 'Un trait changé, et ça y est !',
+      together: 'Arrivées pile ensemble !', change: 'Un trait changé, et ça y est !',
       first: 'Réussi du premier coup !', again: 'Tu n’as pas lâché. Gagné !',
     },
   },
@@ -52,7 +52,7 @@ export default {
     for: {
       flash: '¡Muy difícil y a la primera!', own: '¡Encontraste tu propio camino!',
       short: '¡Bien ahorrada la luz!', crowd: '¡Cuatro luces juntas, conseguido!',
-      together: '¡Llegada exactamente a la vez!', change: '¡Una línea cambiada y acertado!',
+      together: '¡Han llegado justo a la vez!', change: '¡Una línea cambiada y acertado!',
       first: '¡Bien a la primera!', again: 'Seguiste intentando. ¡Conseguido!',
     },
   },
@@ -61,7 +61,7 @@ export default {
     for: {
       flash: 'Muito difícil, e acertou de cara!', own: 'Você achou seu próprio caminho!',
       short: 'Boa economia de luz!', crowd: 'Quatro luzes juntas, conseguiu!',
-      together: 'Chegada bem ao mesmo tempo!', change: 'Uma linha mudada, e deu certo!',
+      together: 'Chegaram bem juntas!', change: 'Uma linha mudada, e deu certo!',
       first: 'Certo de primeira!', again: 'Você não desistiu. Conseguiu!',
     },
   },
@@ -69,8 +69,8 @@ export default {
     title: 'Un barattolo di luce!',
     for: {
       flash: 'Difficilissimo, e subito giusto!', own: 'Hai trovato la tua strada!',
-      short: 'Luce risparmiata, bene!', crowd: 'Quattro lucine insieme, fatta!',
-      together: 'Arrivo proprio nello stesso momento!', change: 'Una linea cambiata, e centro!',
+      short: 'Luce risparmiata, bene!', crowd: 'Hai portato a casa quattro lucine!',
+      together: 'Arrivate proprio insieme!', change: 'Una linea cambiata, e centro!',
       first: 'Giusto al primo colpo!', again: 'Hai insistito. Ce l’hai fatta!',
     },
   },
@@ -88,7 +88,7 @@ export default {
     title: 'Bir ışık kavanozu!',
     for: {
       flash: 'Çok zordu, hemen oldu!', own: 'Kendi yolunu buldun!', short: 'Işığı iyi kullandın!',
-      crowd: 'Dört ışık birlikte, başardın!', together: 'Tam aynı anda vardılar!',
+      crowd: 'Dört ışığı eve götürdün!', together: 'Tam aynı anda vardılar!',
       change: 'Bir çizgi değişti, tam isabet!', first: 'İlk seferde doğru!',
       again: 'Denemeyi bırakmadın. Başardın!',
     },
@@ -97,7 +97,7 @@ export default {
     title: 'Satu toples cahaya!',
     for: {
       flash: 'Sulit sekali, langsung berhasil!', own: 'Kamu menemukan jalanmu sendiri!',
-      short: 'Cahayamu hemat!', crowd: 'Empat cahaya bersama, berhasil!',
+      short: 'Cahayamu hemat!', crowd: 'Kamu mengantar empat cahaya pulang!',
       together: 'Sampai tepat bersamaan!', change: 'Satu garis diubah, pas!',
       first: 'Sekali coba langsung benar!', again: 'Kamu terus mencoba. Berhasil!',
     },
@@ -106,7 +106,7 @@ export default {
     title: 'Баночка света!',
     for: {
       flash: 'Очень трудно, а вышло сразу!', own: 'Найден свой путь!', short: 'Свет сбережён!',
-      crowd: 'Четыре огонька вместе, получилось!', together: 'Прилетели точь-в-точь вместе!',
+      crowd: 'Четыре огонька дома!', together: 'Прилетели точь-в-точь вместе!',
       change: 'Одна линия изменена, и в цель!', first: 'С первого раза!',
       again: 'Упорство помогло. Получилось!',
     },
@@ -115,7 +115,7 @@ export default {
     title: 'مرطبان ضوء!',
     for: {
       flash: 'صعب جدًا، ونجح فورًا!', own: 'وجدت طريقك الخاص!', short: 'أحسنت توفير الضوء!',
-      crowd: 'أربعة أضواء معًا، نجحت!', together: 'وصول في اللحظة نفسها!',
+      crowd: 'أعدت أربعة أضواء إلى البيت!', together: 'وصول في اللحظة نفسها!',
       change: 'خط واحد تغيّر، وأصاب!', first: 'صحيح من أول مرة!', again: 'واصلت المحاولة. نجحت!',
     },
   },
@@ -123,7 +123,7 @@ export default {
     title: 'रोशनी का एक मर्तबान!',
     for: {
       flash: 'बहुत मुश्किल, और पहली बार में!', own: 'अपना ही रास्ता मिल गया!',
-      short: 'रोशनी अच्छी बचाई!', crowd: 'चार रोशनियाँ साथ, कमाल!',
+      short: 'रोशनी अच्छी बचाई!', crowd: 'तुमने चार रोशनियाँ घर पहुँचाईं!',
       together: 'बिल्कुल एक साथ पहुँचीं!', change: 'एक लकीर बदली, और निशाना!',
       first: 'पहली बार में सही!', again: 'कोशिश जारी रही। हो गया!',
     },
@@ -139,7 +139,7 @@ export default {
     title: 'ひかりの びんだ！',
     for: {
       flash: 'すごく むずかしいのに、すぐ できた！', own: 'じぶんの みちを みつけたね！', short: 'ひかりを じょうずに つかったね！',
-      crowd: 'よっつの ひかり、いっしょに できた！', together: 'ぴったり いっしょに ついた！', change: 'せんを 一本 かえて、大せいかい！',
+      crowd: '4つの ひかりを おうちに かえせたね！', together: 'ぴったり いっしょに ついた！', change: 'せんを 一本 かえて、大せいかい！',
       first: '一かいで せいかい！', again: 'あきらめなかったね。できた！',
     },
   },

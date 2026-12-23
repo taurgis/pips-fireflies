@@ -2,7 +2,7 @@
 export default {
   pl: {
     demo: 'Patrz, Pip próbuje.',
-    ask: 'Teraz ty. Napraw to!',
+    ask: 'Teraz ty. Dasz radę!',
     level1: { say: 'Przeciągnij {yellow} światełko do latarenki!', win: 'To sekret: przylecieć razem.' },
     level2: { say: 'Teraz oba. Potem Start!', win: 'Dwa światełka, jedna latarenka.' },
     level3: { ask: 'Niech {redo} światełko leci dłużej.', win: '{yellow} światełko przyleciało w samą porę.' },
@@ -10,7 +10,7 @@ export default {
     level5: { say: '{yellow} światełko odwiedzi obie.', win: 'Dwie latarenki jedną linią!' },
     level6: { say: 'Dokąd najpierw leci {yellow} światełko?', win: 'Sprytnie! Jedna zapalona po drodze.' },
     level7: { say: 'Razem w drogę!', win: 'Jaka ładna para!' },
-    level8: { say: 'Która latarenka może pierwsza?', win: 'Dobrze to wymyślone.' },
+    level8: { say: 'Która latarenka może pierwsza?', win: 'Dobrze to przemyślane.' },
     level9: { say: 'Trzy światełka. Kto dokąd?', win: 'Łał, wszystkie trzy!' },
     level10: { say: 'Zabawa! Wszyscy lecą.', win: 'Cały ogród świeci!' },
     while: {
@@ -110,7 +110,7 @@ export default {
   },
   ru: {
     demo: 'Смотри, Пип пробует.',
-    ask: 'Теперь ты. Исправь!',
+    ask: 'Теперь ты. Получится?',
     level1: { say: 'Проведи {yellow} огонёк к фонарику!', win: 'Секрет: прилететь вместе.' },
     level2: { say: 'Теперь оба. Потом Пуск!', win: 'Два огонька, один фонарик.' },
     level3: { ask: 'Пусть {redo} огонёк летит дольше.', win: '{yellow} огонёк успел как раз.' },

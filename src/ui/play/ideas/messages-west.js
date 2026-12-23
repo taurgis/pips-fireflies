@@ -125,7 +125,7 @@ export default {
       ask: 'Cette lanterne en veut trois.',
       win: 'Les trois ensemble. Malin !',
       miss: { late: '{other} était encore ici. Les trois ensemble !' },
-      help: { which: 'Quelles trois vont à cette lanterne ?' },
+      help: { which: 'Quelles sont les trois lumières de cette lanterne ?' },
     },
     round: {
       ask: 'Attends la vieille luciole.',
@@ -172,7 +172,7 @@ export default {
         red: 'Dos corazones. Así que {one} dos veces.',
         green: 'Dos cuadrados. Así que {one} dos veces.',
       },
-      win: '{one} dos veces. ¡Listo!',
+      win: '{one} dos veces. ¡Bien pensado!',
       miss: {
         yellow: 'Dos estrellas. Así que {one} dos veces.',
         blue: 'Dos gotas. Así que {one} dos veces.',
@@ -183,10 +183,10 @@ export default {
       help: { one: '¿Qué luz puede venir también?' },
     },
     hedgehog: {
-      ask: 'Lleva a {redo} rodeando al erizo.',
+      ask: 'Haz que {redo} rodee al erizo.',
       win: 'Sigue dormido. ¡Muy bien!',
       woke: '¡Ay, dos luces brillan demasiado! El erizo se despertó.',
-      around: 'Lleva a {one} rodeando al erizo.',
+      around: 'Haz que {one} rodee al erizo.',
     },
     sleepyhead: {
       ask: 'Pasa junto a la camita.',
@@ -196,19 +196,19 @@ export default {
     },
     mirror: {
       ask: 'Mira por dónde vuela el otro.',
-      win: '¡Buen espejo!',
+      win: '¡Bien reflejado!',
       miss: 'Mira por dónde vuela el otro.',
       help: { other: '¿Y adónde va el otro?' },
     },
     three: {
       ask: 'Este farolillo quiere tres.',
-      win: 'Los tres juntos. ¡Listo!',
+      win: 'Los tres juntos. ¡Bien pensado!',
       miss: { late: '{other} seguía aquí. ¡Los tres juntos!' },
-      help: { which: '¿Qué tres van a este farolillo?' },
+      help: { which: '¿Cuáles son las tres de este farolillo?' },
     },
     round: {
       ask: 'Espera a la vieja luciérnaga.',
-      win: 'Justo a tiempo. ¡Listo!',
+      win: 'Justo a tiempo. ¡Bien pensado!',
       miss: {
         early: 'Espera a la vieja luciérnaga.',
         late: 'La vieja luciérnaga ya pasó. ¿Más corto?',
@@ -218,7 +218,7 @@ export default {
     },
     turn: {
       ask: 'Primero el farolillo de un punto.',
-      win: 'Todo en orden. ¡Listo!',
+      win: 'Todo en orden. ¡Bien pensado!',
       miss: {
         1: 'Primero el farolillo de un punto.',
         2: 'Ahora, el farolillo de dos puntos.',
@@ -227,14 +227,14 @@ export default {
       help: { start: 'Empieza por el farolillo de un punto.' },
     },
     flower: {
-      ask: 'Pasa a {redo} por la flor.',
+      ask: 'Haz pasar a {redo} por la flor.',
       win: {
         yellow: '¡{redo} ahora es amarillo!',
         blue: '¡{redo} ahora es azul!',
         red: '¡{redo} ahora es rojo!',
         green: '¡{redo} ahora es verde!',
       },
-      over: 'Pasa a {one} por la flor.',
+      over: 'Haz pasar a {one} por la flor.',
     },
   },
   pt: {
@@ -362,7 +362,7 @@ export default {
       ask: 'Questa lanterna ne vuole tre.',
       win: 'Tutti e tre insieme. Furbo!',
       miss: { late: '{other} era ancora qui. Tutti e tre insieme!' },
-      help: { which: 'Quali tre vanno a questa lanterna?' },
+      help: { which: 'Quali sono le tre di questa lanterna?' },
     },
     round: {
       ask: 'Aspetta la vecchia lucciola.',

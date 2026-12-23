@@ -331,7 +331,7 @@ export default {
     licenses: 'التراخيص', loading: 'جارٍ التحميل…', licensesFailed: 'تعذّر تحميل التراخيص.',
     storageSessionOnly: 'لا يمكن لهذا المتصفح حفظ التقدم الآن. انسخ نص النسخة الاحتياطية أدناه قبل إغلاق هذا التبويب.',
     importStorageFailed: 'النسخة الاحتياطية صالحة، لكن هذا المتصفح لم يتمكن من حفظها الآن.',
-    soundGroup: 'الصوت والقراءة', comfortGroup: 'لعب مريح', volume: 'مستوى الصوت', volumeTitle: 'ما مدى الارتفاع؟',
+    soundGroup: 'الصوت والقراءة', comfortGroup: 'لعب مريح', volume: 'مستوى الصوت', volumeTitle: 'ما مدى علوّ الصوت؟',
     vol_master: 'الكل', vol_music: 'الموسيقى', vol_sfx: 'المؤثرات', volMuted: 'الصوت مغلق الآن.',
     volTurnOn: 'تشغيل الصوت', noVoice: 'لا يوجد صوت لهذه اللغة على هذا الجهاز.',
     cornerHint: 'للأهل: وقت اللعب، الحفظ.',

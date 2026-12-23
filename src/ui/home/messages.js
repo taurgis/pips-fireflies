@@ -72,7 +72,7 @@ export default {
     name: 'Pip’s Fireflies', play: 'Jugar', level: 'Nivel {number}', map: 'Mapa', jars: 'Tarros',
     mapTitle: 'La noche', jarsTitle: 'Tarros de luz', back: 'Atrás', soundOn: 'Poner sonido',
     askSound: '¿Con sonido?', language: 'Idioma', settings: 'Ajustes', update: 'Actualizar',
-    readAloud: 'Leer en voz alta', levels: 'Niveles {from} a {to}',
+    readAloud: 'Léemelo', levels: 'Niveles {from} a {to}',
     levelDone: 'Nivel {number}, superado', noJars: 'Aquí guarda Pip tus tarros de luz.',
     place: {
       garden: 'El jardín', pond: 'El estanque', forest: 'El bosque de setas', beach: 'La playa',
@@ -84,7 +84,7 @@ export default {
     name: 'Pip’s Fireflies', play: 'Jogar', level: 'Fase {number}', map: 'Mapa', jars: 'Potes',
     mapTitle: 'A noite', jarsTitle: 'Potes de luz', back: 'Voltar', soundOn: 'Ligar som',
     askSound: 'Ligar o som?', language: 'Idioma', settings: 'Ajustes', update: 'Atualizar',
-    readAloud: 'Ler em voz alta', levels: 'Fases {from} a {to}',
+    readAloud: 'Ler para mim', levels: 'Fases {from} a {to}',
     levelDone: 'Fase {number}, concluída', noJars: 'Aqui o Pip guarda seus potes de luz.',
     place: {
       garden: 'O jardim', pond: 'A lagoa', forest: 'O bosque dos cogumelos', beach: 'A praia',
@@ -96,7 +96,7 @@ export default {
     name: 'Pip’s Fireflies', play: 'Gioca', level: 'Livello {number}', map: 'Mappa',
     jars: 'Barattoli', mapTitle: 'La notte', jarsTitle: 'Barattoli di luce', back: 'Indietro',
     soundOn: 'Attiva audio', askSound: 'Accendo l’audio?', language: 'Lingua',
-    settings: 'Impostazioni', update: 'Aggiorna', readAloud: 'Leggi ad alta voce',
+    settings: 'Impostazioni', update: 'Aggiorna', readAloud: 'Leggimelo',
     levels: 'Livelli da {from} a {to}', levelDone: 'Livello {number}, finito',
     noJars: 'Qui Pip tiene i tuoi barattoli di luce.',
     place: {
@@ -108,7 +108,7 @@ export default {
     name: 'Pip’s Fireflies', play: 'Graj', level: 'Poziom {number}', map: 'Mapa', jars: 'Słoiki',
     mapTitle: 'Noc', jarsTitle: 'Słoiki światła', back: 'Wstecz', soundOn: 'Włącz dźwięk',
     askSound: 'Włączyć dźwięk?', language: 'Język', settings: 'Ustawienia', update: 'Aktualizuj',
-    readAloud: 'Czytaj na głos', levels: 'Poziomy od {from} do {to}',
+    readAloud: 'Przeczytaj', levels: 'Poziomy od {from} do {to}',
     levelDone: 'Poziom {number}, ukończony', noJars: 'Tu Pip trzyma twoje słoiki światła.',
     place: {
       garden: 'Ogród', pond: 'Staw', forest: 'Grzybowy las', beach: 'Plaża', snow: 'Śnieg',
@@ -119,7 +119,7 @@ export default {
     name: 'Pip’s Fireflies', play: 'Oyna', level: 'Bölüm {number}', map: 'Harita',
     jars: 'Kavanozlar', mapTitle: 'Gece', jarsTitle: 'Işık kavanozları', back: 'Geri',
     soundOn: 'Sesi aç', askSound: 'Ses olsun mu?', language: 'Dil', settings: 'Ayarlar',
-    update: 'Güncelle', readAloud: 'Sesli oku', levels: 'Bölüm {from}–{to}',
+    update: 'Güncelle', readAloud: 'Bana oku', levels: 'Bölüm {from}–{to}',
     levelDone: 'Bölüm {number}, tamam', noJars: 'Pip ışık kavanozlarını burada saklar.',
     place: {
       garden: 'Bahçe', pond: 'Gölet', forest: 'Mantar ormanı', beach: 'Kumsal', snow: 'Kar',
@@ -128,7 +128,7 @@ export default {
   },
   id: {
     name: 'Pip’s Fireflies', play: 'Main', level: 'Level {number}', map: 'Peta', jars: 'Toples',
-    mapTitle: 'Sang malam', jarsTitle: 'Toples cahaya', back: 'Kembali', soundOn: 'Nyalakan suara',
+    mapTitle: 'Malam', jarsTitle: 'Toples cahaya', back: 'Kembali', soundOn: 'Nyalakan suara',
     askSound: 'Nyalakan suara?', language: 'Bahasa', settings: 'Pengaturan', update: 'Perbarui',
     readAloud: 'Bacakan', levels: 'Level {from} sampai {to}', levelDone: 'Level {number}, selesai',
     noJars: 'Di sini Pip menyimpan toples cahayamu.',
@@ -141,7 +141,7 @@ export default {
     name: 'Pip’s Fireflies', play: 'Играть', level: 'Уровень {number}', map: 'Карта',
     jars: 'Баночки', mapTitle: 'Ночь', jarsTitle: 'Баночки света', back: 'Назад',
     soundOn: 'Включить звук', askSound: 'Включить звук?', language: 'Язык', settings: 'Настройки',
-    update: 'Обновить', readAloud: 'Прочитать вслух', levels: 'Уровни с {from} по {to}',
+    update: 'Обновить', readAloud: 'Прочитай мне', levels: 'Уровни с {from} по {to}',
     levelDone: 'Уровень {number}, пройден', noJars: 'Здесь Пип хранит твои баночки света.',
     place: {
       garden: 'Сад', pond: 'Пруд', forest: 'Грибной лес', beach: 'Пляж', snow: 'Снег',
@@ -193,7 +193,7 @@ export default {
   ko: {
     name: 'Pip’s Fireflies', play: '놀이 시작', level: '{number}단계', map: '지도', jars: '유리병',
     mapTitle: '밤', jarsTitle: '불빛 유리병', back: '뒤로', soundOn: '소리 켜기', askSound: '소리를 켤까요?',
-    language: '언어', settings: '설정', update: '업데이트', readAloud: '읽어 줘', levels: '{from}단계부터 {to}단계',
+    language: '언어', settings: '설정', update: '업데이트', readAloud: '읽어 주세요', levels: '{from}단계부터 {to}단계',
     levelDone: '{number}단계, 완료', noJars: 'Pip이 여기에 불빛 유리병을 모아 둬요.',
     place: {
       garden: '정원', pond: '연못', forest: '버섯 숲', beach: '바닷가', snow: '눈밭', roofs: '지붕',
