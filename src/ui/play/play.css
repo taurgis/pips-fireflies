@@ -116,12 +116,14 @@
 .play-color .play-shape { display: inline-block; width: 1.15em; height: 1.15em; margin-inline-end: 2px; vertical-align: -0.22em; }
 /* Japanese for a child has spaces between its phrases: break there, not inside a word. */
 :root:lang(ja) .play-line-text { word-break: keep-all; overflow-wrap: break-word; }
+/* Korean too has its words apart by spaces. */
+:root:lang(ko) .play-bottom .btn span { word-break: keep-all; overflow-wrap: break-word; }
 
 @media (max-width: 359px) {
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
   .play-bottom { gap: var(--space-2); }
   .play-bottom .play-go { font-size: 21px; }
-  .play-bottom .play-side { flex-basis: 76px; font-size: 13px; }
+  .play-bottom .play-side { flex-basis: 80px; padding-inline: 1px; font-size: 13px; }
   .play-bubble { font-size: 15px; }
 }
 
@@ -150,6 +152,8 @@
     flex-direction: column;
     align-items: flex-start;
   }
+  /* The column is narrow: a long word for "level" must not break in two. */
+  .play-label { padding-inline: var(--space-1); }
   .play-light { flex: none; width: 100%; margin-inline-start: 0; }
   .play-bottom {
     left: auto;
