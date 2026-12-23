@@ -11,6 +11,6 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .play-lit { width: 112px; height: 45px; }
 }
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   .play-lit { width: 220px; height: 88px; }
 }

@@ -88,7 +88,7 @@
 }
 
 /* A tablet has room for larger words and buttons. */
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   .play-card { gap: var(--space-2); padding: var(--space-3); font-size: 22px; }
   .play-card h2 { font-size: 36px; }
   .play-card .btn { font-size: 24px; }

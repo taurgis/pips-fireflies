@@ -51,11 +51,16 @@
 :root:lang(ko) * { word-break: keep-all; overflow-wrap: break-word; }
 
 /* A tablet has larger buttons (ui/play/play.css), so the board leaves more room. */
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   :root { --hud-top: 92px; --hud-bottom: 112px; }
 }
 
-/* A phone on its side: the buttons stand at the sides (ui/play/play.css). */
-@media (orientation: landscape) and (max-height: 500px) {
+/* A phone or tablet on its side: the buttons stand at the sides (ui/play/play.css). */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 700px) and (min-aspect-ratio: 5/4) {
   :root { --hud-top: 26px; --hud-bottom: 4px; --hud-side: 124px; }
+}
+
+/* A tablet's larger buttons take wider columns. */
+@media (min-width: 700px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  :root { --hud-side: 188px; }
 }

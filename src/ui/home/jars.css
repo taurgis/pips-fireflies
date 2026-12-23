@@ -45,7 +45,7 @@
   .home-stand { height: 92px; }
   .home-nojars { font-size: 18px; }
 }
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   .home-jars { gap: var(--space-4); max-width: 800px; }
   .home-jar { width: 170px; }
   .home-stand { height: 170px; }

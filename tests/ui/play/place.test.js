@@ -1,7 +1,7 @@
 /** Where the bubble and the card go, so that the board stays in view. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bubbleSpot, cardSpot, pipHalf, pipSpot } from '../../../src/ui/play/place.js';
+import { bubbleSpot, cardSpot, pipHalf, pipSpot, sideways } from '../../../src/ui/play/place.js';
 
 const phone = { pip: { x: 40, y: 508 }, width: 375, height: 667, sides: false, leftHanded: false, tablet: false, rtl: false, floor: 593 };
 const onItsSide = { ...phone, pip: { x: 224, y: 340 }, width: 667, height: 375, sides: true, floor: 375 };
@@ -60,4 +60,21 @@ test('the button over Pip stays wholly on the screen', () => {
   assert.deepEqual(pipSpot({ ...at, pip: { x: 20, y: 540 } }), { x: 36, y: 524 });
   assert.deepEqual(pipSpot({ ...at, pip: { x: 310, y: 8 } }), { x: 284, y: 20 });
   assert.deepEqual(pipSpot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702 });
+});
+
+test('the buttons go to the sides on a phone and a tablet on their side, not on an upright or squarish screen', () => {
+  for (const [w, h] of [[667, 375], [1024, 768], [1024, 698], [1180, 820], [1440, 900]]) assert.ok(sideways(w, h), `${w}x${h}`);
+  for (const [w, h] of [[375, 667], [320, 568], [768, 1024], [800, 700], [690, 520]]) assert.equal(sideways(w, h), false, `${w}x${h}`);
+});
+
+test('on a tablet on its side the bubble stands under the board beside Pip, clear of the buttons', () => {
+  const tablet = { ...phone, pip: { x: 300, y: 700 }, width: 1024, height: 768, sides: true, tablet: true, floor: 768 };
+  const spot = bubbleSpot({ ...tablet, measure: () => 60 });
+  assert.equal(spot.left, 300 + pipHalf(true));
+  assert.equal(spot.top, 700 - 12);
+  assert.ok(spot.left + spot.maxWidth <= 1024 - 188);
+  // Too high for that: it stands in the free column, at the lower edge.
+  const high = bubbleSpot({ ...tablet, measure: () => 120 });
+  assert.equal(high.left, 8);
+  assert.equal(high.top, 768 - 8 - 120);
 });

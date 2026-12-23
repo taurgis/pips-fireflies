@@ -125,8 +125,25 @@
   .play-bubble { font-size: 15px; }
 }
 
-/* A phone on its side: the buttons go to the sides, so the board gets the height. */
-@media (orientation: landscape) and (max-height: 500px) {
+/* A tablet has room for larger words and buttons. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .play-label { font-size: 28px; }
+  .play-top .play-home { min-width: var(--button); min-height: var(--button); }
+  .play-top .play-icon { width: 34px; height: 34px; }
+  .play-light { max-width: 260px; min-height: 56px; }
+  .play-bottom .play-go { max-width: 260px; min-height: 88px; font-size: 28px; }
+  .play-bottom .play-side { flex-basis: 160px; min-height: 80px; font-size: 19px; }
+  .play-bottom .play-icon { width: 36px; height: 36px; }
+  .play-pip { width: 104px; height: 96px; margin: -30px 0 0 -52px; }
+  .play-sign { width: 44px; height: 44px; }
+  .play-sign .play-icon { width: 30px; height: 30px; }
+  .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
+  .play-speaker { width: 30px; height: 30px; }
+}
+
+/* A phone or tablet on its side: the buttons go to the sides, so the board gets the height.
+ * After the tablet's sizes, which it has to win from. The same question as `sideways` in place.js. */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 700px) and (min-aspect-ratio: 5/4) {
   .play-top {
     right: auto;
     width: calc(var(--hud-side) - var(--space-2));
@@ -145,20 +162,4 @@
   .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .play--left .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
   :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
-}
-
-/* A tablet has room for larger words and buttons. */
-@media (min-width: 700px) and (min-height: 700px) {
-  .play-label { font-size: 28px; }
-  .play-top .play-home { min-width: var(--button); min-height: var(--button); }
-  .play-top .play-icon { width: 34px; height: 34px; }
-  .play-light { max-width: 260px; min-height: 56px; }
-  .play-bottom .play-go { max-width: 260px; min-height: 88px; font-size: 28px; }
-  .play-bottom .play-side { flex-basis: 160px; min-height: 80px; font-size: 19px; }
-  .play-bottom .play-icon { width: 36px; height: 36px; }
-  .play-pip { width: 104px; height: 96px; margin: -30px 0 0 -52px; }
-  .play-sign { width: 44px; height: 44px; }
-  .play-sign .play-icon { width: 30px; height: 30px; }
-  .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
-  .play-speaker { width: 30px; height: 30px; }
 }

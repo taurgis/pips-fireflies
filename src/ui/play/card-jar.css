@@ -3,6 +3,6 @@
 @keyframes play-jar-in { from { transform: scale(0.2) rotate(-14deg); opacity: 0; } }
 .play-card--jar .play-line-text { min-width: 0; }
 .calm .play-jar { animation: none; }
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   .play-jar { width: 58px; height: 70px; }
 }

@@ -173,7 +173,7 @@
 }
 
 /* A tablet has room for larger pictures and buttons. */
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   .home h1 { font-size: 60px; }
   .home .home-head h1 { font-size: 40px; }
   .home > .home-stage { max-width: 640px; max-height: 470px; }
@@ -188,7 +188,7 @@
   .home-places .btn { min-height: 100px; font-size: 22px; }
   .home-sign { width: 52px; height: 52px; }
 }
-@media (orientation: landscape) and (min-width: 700px) and (min-height: 700px) {
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
   .home--start > .home-stage { max-width: none; max-height: none; }
   .home--start .home-actions { gap: var(--space-4); }
 }

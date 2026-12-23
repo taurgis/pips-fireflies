@@ -149,7 +149,11 @@ test('a tap on Pip asks for help, and before that is offered repeats his line', 
   at.find('help').click();
   assert.equal(at.called('help').length, 0);
   assert.deepEqual(at.called('say').map(([text]) => text), ['Draw over my line.', 'Draw over my line.']);
-  assert.equal(at.find('help').getAttribute('aria-label'), 'Read to me');
+  // Without a voice nothing can be read, so he is not named for it.
+  assert.equal(at.find('help').getAttribute('aria-label'), 'Ask Pip');
+  const voiced = open({ read: true });
+  voiced.ui.start(level(2), false, true);
+  assert.equal(voiced.find('help').getAttribute('aria-label'), 'Read to me');
 
   at.ui.start(level(4), false, true);
   at.find('help').click();

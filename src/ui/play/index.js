@@ -15,7 +15,7 @@ import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import { readLine } from './line.js';
 import messages from './messages.js';
-import { bubbleSpot, cardSpot, pipSpot } from './place.js';
+import { bubbleSpot, cardSpot, pipSpot, sideways } from './place.js';
 
 registerMessages('play', messages);
 
@@ -80,8 +80,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     return {
       width,
       height,
-      sides: width > height && height <= 500,
-      tablet: width >= 700 && height >= 700,
+      sides: sideways(width, height),
+      tablet: width >= 700 && height >= 600,
       leftHanded: callbacks.leftHanded(),
     };
   };
@@ -130,7 +130,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     clear.disabled = busy || !canUndo;
     bar.hidden = Boolean(card);
     help.disabled = busy;
-    help.setAttribute('aria-label', t(shows.help ? 'play.help' : 'play.readAloud'));
+    // Without help a tap on him says the line again, and only a voice makes that "Read to me".
+    help.setAttribute('aria-label', t(shows.help || !callbacks.canReadAloud() ? 'play.help' : 'play.readAloud'));
     sign.hidden = !shows.help;
     sign.classList.toggle('is-glowing', coach.pulse === 'help');
 
