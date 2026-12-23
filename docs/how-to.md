@@ -13,6 +13,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how to push. This
 | Start screen, night map, jars | `src/ui/home/`, `src/ui/base/` | `tests/ui/home/` |
 | Settings and the grown-ups corner | `src/ui/settings/` | `tests/ui/settings/` |
 | What happens in a level | `src/app/game.js`, `src/input/` | `tests/app/`, `tests/input/` |
+| The privacy page | `tools/privacy/`: who is responsible in `page.html`, the texts in `west.html`, `middle.html` and `asia.html`. A change of what is kept or sent changes all 16 and the date | `tests/tooling/privacy-page.test.js`, `tests/e2e/privacy.e2e.mjs` |
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/store.test.js`. A save of before has to load |
 | Figures and places | `src/render/figures/`, `src/render/places/`; see them in `tools/gallery.html` and `tools/places.html` | `tests/render/`, which holds the budgets |
 | Pip | `src/render/pip/`. The fox is the same in every Pip game, so change them together | `tests/render/pip/` |

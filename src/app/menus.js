@@ -41,7 +41,11 @@ export function createMenus({
   let crashed = false;
   let leaveSettings = () => {};
 
+  /** Built into the game by tools/privacy/: the page about what is kept and sent. */
+  const privacyPage = () => './privacy.html';
+
   const prompts = screens.createPrompts({
+    privacyPage,
     onLayer: back.push,
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
@@ -135,6 +139,7 @@ export function createMenus({
   });
 
   const settings = screens.createSettings(root, {
+    privacyPage,
     getSave: () => state().save,
     onChange: choose,
     onReset() {

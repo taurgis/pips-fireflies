@@ -19,7 +19,7 @@ The game is built: the packages of `docs/plan.md` are done, and that plan and `d
 8. Checked strictly, played kindly. A level is only accepted by `npm run levels check`, and a shaky finger never decides.
 
 ## This repository is public
-- No names or addresses of people, no links to conversations, projects or private files, in code, documents, commits or comments. The only names are the author in `LICENSE` and the attribution lines of a commit.
+- No names or addresses of people, no links to conversations, projects or private files, in code, documents, commits or comments. The only names are the author in `LICENSE`, the attribution lines of a commit, and the person responsible on the privacy page: the owner chose that, and it stands in `tools/privacy/page.html` and nowhere else.
 - No doubts about names or brands. Put such a question to the owner.
 - The tunes come from AI-made tracks. README and `THIRD_PARTY_NOTICES.txt` say so, and must keep saying so.
 - No recordings, downloaded models or pictures of others. No screenshots or measurements, except the pictures of the game that `npm run images` takes, for the README and the install window.

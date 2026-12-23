@@ -1,6 +1,6 @@
 # Build plan
 
-**This is the record of the build.** All packages up to Z1 are done; X1 waits for the owner. For a change to the game, see [how-to.md](how-to.md).
+**This is the record of the build.** All packages up to Z1 are done, and so is X1. For a change to the game, see [how-to.md](how-to.md).
 
 Each package below is one thread and can be built from this repository alone. Nobody opens a pull request: every thread pushes to `develop`, as described in [`CLAUDE.md`](../CLAUDE.md).
 
@@ -252,6 +252,8 @@ The rules are in C1. This is what a child sees, hears and is told. **Need.** B1;
 **Done when.** The report lists what was checked, on what, and what is still unproven.
 
 ### X1 Privacy page and `main` (later, with the owner)
+Done: see [progress/X1.md](progress/X1.md). What was asked:
+
 The page is built like that of Wind-Ups, from what the build really does. It needs to say who is responsible for the site, and only the owner can give and approve that. Nothing about it is written anywhere before then. After that, and when the owner says so, everything goes to `main`; `.github/workflows/deploy.yml` changes in the same step, and the `github-pages` environment must allow `main`.
 
 ## 6. What only the owner can do
