@@ -85,6 +85,14 @@ test('a tap on the bubble reads the line, or chirps it without a voice', () => {
   assert.equal(said(none).length, 2);
 });
 
+test('the bubble is named "Read to me" only when the device can read', () => {
+  const voice = speaking({ read: true });
+  assert.equal(voice.find('bubble').getAttribute('title'), 'Read to me');
+
+  const none = speaking();
+  assert.equal(none.find('bubble').getAttribute('title') ?? null, null);
+});
+
 test('a light named in a line has its shape beside the name', () => {
   open();
   const line = readLine({ key: 'try.late', colors: { first: 'yellow', other: 'blue' } });

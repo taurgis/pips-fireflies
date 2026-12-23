@@ -149,6 +149,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       callbacks.onPipSay(read.text, next.mood ?? 'talk');
     }
     const readable = callbacks.canReadAloud();
+    // The bubble is named "Read to me" only when it can read.
+    if (readable) bubble.setAttribute('title', t('play.readAloud'));
+    else bubble.removeAttribute('title');
     speaker.style.display = readable ? '' : 'none';
     // Sound off: the speaker stays, struck through, to say why nothing is read.
     speakerOff.style.display = !readable && callbacks.readingSilenced() ? '' : 'none';

@@ -49,7 +49,7 @@ export function createHud(level, on) {
   const speakerOff = icon('soundOff', 'play', 'play-speaker');
   // The whole bubble reads aloud: a large target that takes no extra room.
   const bubble = el('button', {
-    class: 'card play-bubble', 'data-key': 'bubble', title: t('play.readAloud'), onClick: on.onBubble,
+    class: 'card play-bubble', 'data-key': 'bubble', onClick: on.onBubble,
   }, [speaker, speakerOff, line]);
   bubble.hidden = true;
 
