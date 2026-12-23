@@ -116,8 +116,6 @@
 .play-color .play-shape { display: inline-block; width: 1.15em; height: 1.15em; margin-inline-end: 2px; vertical-align: -0.22em; }
 /* Japanese for a child has spaces between its phrases: break there, not inside a word. */
 :root:lang(ja) .play-line-text { word-break: keep-all; overflow-wrap: break-word; }
-/* Korean too has its words apart by spaces. */
-:root:lang(ko) .play-bottom .btn span { word-break: keep-all; overflow-wrap: break-word; }
 
 @media (max-width: 359px) {
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
