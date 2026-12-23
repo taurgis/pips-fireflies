@@ -16,7 +16,8 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 
 | Document | What it answers |
 | --- | --- |
-| [docs/plan.md](docs/plan.md) | The work packages, their order, who owns which file and what "done" means |
+| [docs/how-to.md](docs/how-to.md) | Where each kind of change lives and what checks it |
+| [docs/plan.md](docs/plan.md) | The record of the build: the work packages, their order and what "done" meant |
 | [docs/design.md](docs/design.md) | What the game is: rules, ideas, places, Pip, screens |
 | [docs/onboarding.md](docs/onboarding.md) | How the first levels teach "together", what a miss shows, when Pip helps |
 | [docs/architecture.md](docs/architecture.md) | How the code is split, the budgets, and the contracts between the parts |
@@ -32,7 +33,7 @@ npm ci
 npm run dev                             # the game, on this computer
 npm run verify                          # every check, and the build
 npm run e2e                             # the built game in a real browser (needs: npx playwright install chromium)
-npm run images                          # icons, launch images and name, from tools/brand/
+npm run images                          # icons, launch images, name and pictures of the game
 node docs/reference/rules/check.mjs     # the rules, on eight example levels
 node docs/reference/ideas/check.mjs     # the six further ideas
 ```

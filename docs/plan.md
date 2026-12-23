@@ -1,5 +1,7 @@
 # Build plan
 
+**This is the record of the build.** All packages up to Z1 are done; X1 waits for the owner. For a change to the game, see [how-to.md](how-to.md).
+
 Each package below is one thread and can be built from this repository alone. Nobody opens a pull request: every thread pushes to `develop`, as described in [`CLAUDE.md`](../CLAUDE.md).
 
 **The aim.** Levels 1 to 10 come online early, so that an owner can try them with a child while everybody builds on. All 200 levels follow without waiting for that test. What the test shows is worked in afterwards.
