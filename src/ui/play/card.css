@@ -38,6 +38,7 @@
 .play-line--read .play-icon { width: 22px; height: 22px; }
 .play-rest .play-icon:first-child { width: 32px; height: 32px; }
 .play-added { word-break: break-word; }
+:root:lang(ja) .play-card h2,
 :root:lang(ja) .play-added { word-break: keep-all; overflow-wrap: break-word; }
 
 /* One large Next, with a small Again and, when there is one, the other open level.

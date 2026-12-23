@@ -3,7 +3,7 @@
  * and keeps it in the save without writing every frame.
  */
 
-import { addPlayTime, finishLevel, grantExtraTime } from '../platform/play-limits.js';
+import { addPlayTime, finishLevel } from '../platform/play-limits.js';
 import { limitReached } from '../shared/play-time.js';
 
 const STORE_EVERY_S = 10;
@@ -45,11 +45,6 @@ export function createPlayTime(state) {
       state().keep({ playToday });
       store();
       return rest;
-    },
-    /** A grown-up gave more time today, after the sum: stored at once. */
-    moreTime() {
-      state().keep({ playToday: grantExtraTime(state().save) });
-      store();
     },
   };
 }

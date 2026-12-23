@@ -135,7 +135,12 @@
 /* Japanese for a child has a space between its phrases: break there, not inside a word. */
 .settings-toggle-label:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 
+/* Japanese with spaces between its phrases breaks there, not inside a word. */
+.settings-head h2:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
+
 @media (max-width: 359px) {
+  /* A long title ("wiederherstellen", Japanese) stays whole. */
+  .settings-head h2 { font-size: 18px; }
   /* The longest of the four qualities still fits on one line. */
   .settings-choices--pairs .settings-choice { font-size: 13px; }
   /* The long words ("leworęcznych") stay whole. */

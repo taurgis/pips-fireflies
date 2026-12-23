@@ -6,7 +6,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | --- | --- | --- |
 | A level | `src/levels/part-NN.js`, ten in each | `npm run levels check`; look at it with `npm run levels show 37` and in the game. The rules are in [level-plan.md](level-plan.md) section 3 |
 | A new board for a level | `npm run levels find 37 -- --count 20` | the same |
-| A text | the `messages*.js` beside the feature, all 16 languages | `tests/i18n/` refuses a missing key. Look at it at 320x568, upright, and at 667x375, on its side |
+| A text | the `messages*.js` beside the feature, all 16 languages | `tests/i18n/` refuses a missing key. Look at it at 320x568, upright, and at 667x375, on its side. French keeps a normal space before ! ? : ; (`t()` stops the break there); give a long Japanese title a space between its phrases |
 | Rules of the flight and the help | `src/core/` | `tests/core/`, `npm run levels check` |
 | A new idea | `src/core/`, `tools/levels/ideas.js`, `src/render/figures/`, `src/render/scene/ideas/`, `src/ui/play/ideas/`, one line in each `index.js` | architecture.md says which form an idea has. Its first level needs a lesson |
 | Where the buttons, the bubble and the card stand | `src/ui/play/{play.css,place.js}`, `src/ui/base/variables.css`. `sideways` in `place.js` and the media queries in the CSS ask the same question: change both | `tests/ui/play/` |
