@@ -65,6 +65,7 @@
   word-break: break-word;
 }
 .settings-toggle[aria-checked="true"] .settings-pill { background: var(--ink); color: var(--paper); }
+.settings-switch .settings-pill { word-break: normal; }
 
 .settings-languages { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .settings-tile {

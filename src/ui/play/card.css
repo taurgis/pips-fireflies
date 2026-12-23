@@ -44,7 +44,9 @@
 /* One large Next, with a small Again and, when there is one, the other open level.
  * On a narrow card the last wraps under them. */
 .play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: var(--space-1); }
-.play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: 0; padding: 4px; font-family: var(--display); }
+.play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: min-content; padding: 4px; font-family: var(--display); }
+/* A button with one long word is as wide as the word: "Encore" and "Nochmal" stay whole. */
+.play-card .play-choices .btn span { word-break: normal; -webkit-hyphens: manual; hyphens: manual; }
 .play-card .play-choices .play-small { flex: 0 0 62px; font-size: 13px; line-height: 1.1; }
 .play-card .play-choices .play-main { flex: 1 1 100px; font-size: 21px; }
 /* For a grown-up: smaller than what is for the child. */
