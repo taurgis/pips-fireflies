@@ -129,7 +129,7 @@ export default {
   },
   ja: {
     title: 'せってい', back: 'もどる', language: 'ことば', chosen: 'えらんだ',
-    sound: '音と音楽', calm: 'おだやかなうごき', readAloud: '読み上げ音声', leftHanded: '左ききモード',
+    sound: '音と音楽', calm: 'おだやかな うごき', readAloud: '読み上げ音声', leftHanded: '左ききモード',
     on: 'オン', off: 'オフ', device: 'たんまつの設定',
 
     playTimeHelp: 'ピップが疲れるのはレベルが終わってからで、途中では止まりません。',
