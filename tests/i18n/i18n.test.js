@@ -46,6 +46,12 @@ test('plurals follow the language the text comes from', () => {
   assert.equal(t('demo.lamps', { count: 1 }), '1 lamp');
 });
 
+test('a French line never breaks before its ! ? : ; or inside « »', () => {
+  registerMessages('french', { fr: { shout: 'Où ça ? « Ici » ; là : oui !' } });
+  setLocale('fr');
+  assert.equal(t('french.shout'), 'Où ça\u00a0? «\u00a0Ici\u00a0»\u00a0; là\u00a0: oui\u00a0!');
+});
+
 test('listeners hear a change of language until they leave', () => {
   const heard = [];
   const leave = onLocale((id) => heard.push(id));
