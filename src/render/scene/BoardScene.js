@@ -337,9 +337,9 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       yield* host.steps();
       // Builds the shader programs now, not at the first picture of the level, one part at a time.
       for (const part of [...scene.children]) yield () => engine.renderer?.compile?.(part, engine.camera, scene);
-      // Shadows and buffers are only made at a draw, so each part is drawn once, seen by nobody.
+      // Shadows, buffers and much of a program are only made at a draw: each mesh once, unseen.
       yield () => fit.frame(anchors(next.w, next.h).bounds, insets);
-      for (const part of [...scene.children]) yield () => engine.warm?.(part);
+      for (const mesh of scene.getObjectsByProperty('isMesh', true)) yield () => engine.warm?.(mesh);
     },
     *ahead(place, next) {
       if (!next || !scenery.stands(next, engine.preset)) yield* place.steps?.(engine.preset) ?? [];

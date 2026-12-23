@@ -111,22 +111,32 @@ export function createEngine(canvas, { quality } = {}) {
     },
     /** Behind the start screen only: what it draws is not seen. */
     warm(part) {
-      const others = scene.children.filter((child) => child !== part && !child.isLight && child.visible);
-      for (const child of others) child.visible = false;
-      // What shows nothing yet is drawn too: a figure that the level still has to bring.
-      const kept = [];
-      part.traverse((child) => {
-        kept.push([child, child.visible, child.frustumCulled]);
-        child.visible = true;
-        child.frustumCulled = false;
+      const undo = [];
+      const change = (object, key, value) => {
+        const before = object[key];
+        undo.push(() => { object[key] = before; });
+        object[key] = value;
+      };
+      const under = new Set();
+      part.traverse((child) => under.add(child));
+      scene.traverse((child) => {
+        if (/** @type {any} */ (child).isMesh && !under.has(child)) change(child, 'visible', false);
       });
+      for (let up = part.parent; up && up !== scene; up = up.parent) change(up, 'visible', true);
+      // What shows nothing yet is drawn too: a figure that the level still has to bring,
+      // a line that nobody has drawn. A draw of nothing would make nothing ready.
+      for (const child of under) {
+        change(child, 'visible', true);
+        change(child, 'frustumCulled', false);
+        if (child.count === 0) change(child, 'count', 1);
+        if (child.geometry?.drawRange.count === 0) change(child.geometry.drawRange, 'count', 3);
+      }
       renderer.setScissorTest(true);
       renderer.setScissor(0, 0, 1, 1);
       renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
       renderer.setScissorTest(false);
-      for (const [child, visible, culled] of kept) Object.assign(child, { visible, frustumCulled: culled });
-      for (const child of others) child.visible = true;
+      for (const step of undo) step();
     },
     render(lively = true) {
       const now = window.performance.now();
