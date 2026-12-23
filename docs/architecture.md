@@ -58,7 +58,7 @@ flowchart LR
 | `picture.js`, `drawing.js` | One picture: the moment, the ideas, help, miss and lesson, and the lines |
 | `flyer.js`, `playback.js` | The flight at 1.7 steps a second, its cues, its end |
 | `fit.js` | The camera, and finger to ground and back |
-| `scenery.js`, `host.js` | The place, and Pip beside it |
+| `scenery.js`, `host.js` | The place, and Pip beside it: his moods, and what he looks at (the line under the finger, else a hand on the board, else for a few seconds what a hint names) |
 | `timeline.js`, `effects.js` | What takes time: glide, waits, arriving, good night, jumps |
 | `help.js` | The three steps of help |
 | `miss.js`, `teach.js` | What a miss and a lesson show. They get a `BoardContext` (typed in `BoardScene.js`): `show` and `glide` to a step, `wait`, `tween`, `dress` to add to every picture, `trace` for a line of their own, `rest` for the white piece, `token` to know that they were skipped |
@@ -92,7 +92,7 @@ Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 - A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
 
 ### Only what moves is drawn
-While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`). A finger that draws counts as moving. Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second. Only full-rate pictures feed the watch over the quality.
+While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`). A finger that draws counts as moving. Any movement the board cannot see for itself calls `board.stir(seconds)`. Pip says so himself with `busy`: a leap, the start of a pose, a fade in calm motion. His breathing and waiting look fine at 30. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second. Only full-rate pictures feed the watch over the quality.
 
 ### A line under the finger
 The hardest moment for an old iPad: on every frame the line grows, is smoothed, the whole Flight is worked out, and the meshes change. So:
@@ -159,7 +159,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 
 **Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. It steps down when two windows of 3 seconds stay under 26 frames a second. It climbs only at a level load, after four windows at 57 or more, on trial. An old device never climbs.
 
-**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, its bushes and stones too. The engine and the board are made after the start screen is drawn. The start screen makes its own figures the same way and says when they are all in (`onSettled`). The scenery of the next place is made in such steps while the last level before it is still on the screen, and behind the start screen for every place the night map can open; so are the bushes and stones of the levels that can come next (`app/place-ahead.js`). A change of place then builds nothing at the tap.
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, its bushes and stones too. The engine and the board are made after the start screen is drawn, and Pip in small steps of his own (`render/pip/ahead.js`). The start screen makes its own figures the same way and says when they are all in (`onSettled`). The scenery of the next place is made in such steps while the last level before it is still on the screen, and behind the start screen for every place the night map can open; so are the bushes and stones of the levels that can come next (`app/place-ahead.js`). A change of place then builds nothing at the tap.
 
 **First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
 
@@ -193,7 +193,8 @@ Take Pip's Wind-Ups at the newest commit of its branch `develop`; it is still ge
 | --- | --- |
 | `package.json`, lock file, `vite.config.js`, `.oxlintrc.json`, `.fallowrc.json`, `.githooks/`, `.github/workflows/deploy.yml`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses}.mjs`, `public/unsupported.js`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed |
 | `src/i18n/`, `src/ui/base/`, `src/shared/{pace,play-time,settings}.js` | As it is |
-| `src/render/engine/`, `src/render/pip/` | As it is. `tone.js` and the highlight on shiny things may have become better in the meantime |
+| `src/render/engine/` | As it is. `tone.js` and the highlight on shiny things may have become better in the meantime |
+| `src/render/pip/` | The fox is the same in every Pip game that has the new, supple Pip: `pipModel.js`, `gestures.js`, `motion.js`, `Pip.js` and `tests/render/pip/pip.test.js` are kept identical, so change them in all games together. `extras.js` is what only one game's Pip wears (here nothing), `ahead.js` is this game's own |
 | `src/platform/`, `src/app/{loop,warm-up,merge-saves,preferences,recovery,crash,play-time,evening,button-sound,startup-error,test-hook}.js` | Nearly as it is |
 | `src/app/{state,game,menus}.js` | The shape. The contents follow this game's rules |
 | `src/audio/` | The engine, without the part that made up a tune, since every theme has a written one; tunes and themes from `reference/music/`; own effects |

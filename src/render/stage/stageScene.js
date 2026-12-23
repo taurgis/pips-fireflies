@@ -17,13 +17,14 @@ import { lightHex } from '../figures/shared.js';
 import { jarColour } from '../../shared/jar-colours.js';
 import { atlasSteps } from '../lines/atlas.js';
 import { createGlow } from '../lines/index.js';
-import { createPip } from '../pip/Pip.js';
+import { createPipAhead } from '../pip/ahead.js';
 import { createJars } from './jars.js';
 import { BESIDE, FLIGHTS, jarLayout, orbit, pipLayout, TILT } from './layout.js';
 
 installToonShading();
 
-const JUMP_S = 1.3;
+/** One leap: he is down again before it is over. */
+const JUMP_S = 1;
 const DANCE_S = 1.4;
 const ARRIVE_S = 1.3;
 /** Steps with nothing to do, so that the screen is up before the first figure is made. */
@@ -234,10 +235,12 @@ export function createStageScene() {
   function preparePip() {
     if (made.pip) return;
     made.pip = { nodes: [] };
+    const fox = createPipAhead({ preset: 'high' });
     queue = [
       ...Array.from({ length: WAIT }, () => () => {}),
+      ...fox.steps,
       () => {
-        const pip = createPip({ preset: 'high' });
+        const pip = fox.make();
         pip.setCalm(calm);
         const disc = new CircleGeometry(1, 48).rotateX(-Math.PI / 2);
         const mound = new Mesh(disc, new MeshBasicMaterial({ toneMapped: false }));
@@ -281,7 +284,10 @@ export function createStageScene() {
     scene,
     camera,
     /** Something comes in, jumps or dances, or is still being made. */
-    get lively() { return queue.length > 0 || arrived < 1 || jumping > 0 || dancing.size > 0; },
+    get lively() {
+      const leaping = mode === 'pip' && !calm && Boolean(made.pip?.pip?.busy);
+      return queue.length > 0 || arrived < 1 || jumping > 0 || dancing.size > 0 || leaping;
+    },
     /** Everything of the screen that is up has come in. */
     get settled() { return queue.length === 0 && arrived >= 1; },
     resize(nextWidth, nextHeight) {

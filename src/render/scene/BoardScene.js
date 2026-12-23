@@ -173,7 +173,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
   const teaching = teach(context);
 
   /** Whether a figure moves that the player of the frames cannot know of. */
-  const moving = () => flyer.on || timeline.busy || stirred > 0 || pops.busy(time)
+  const moving = () => flyer.on || timeline.busy || stirred > 0 || pops.busy(time) || host.busy
     || (!calm && help.moving);
 
   /** The camera, for this level and these buttons. */
@@ -199,6 +199,12 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     s = 0;
     arrived = 1;
     night = 0;
+  }
+
+  /** Pip looks where the line is drawn, or where a hand on the board goes. */
+  function watch(dt) {
+    const seen = picture.pictured().cast;
+    host.follow(finger === null ? null : seen?.flies[finger] ?? null, flyer.on ? null : seen?.hand ?? null, dt);
   }
 
   /** A change of quality shows in the figures at the next level. */
@@ -255,6 +261,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       arrived = 1;
       flight = nextFlight;
       help.show(null, time);
+      host.hint(null);
       pops.clear();
       finger = null;
       s = 0;
@@ -270,6 +277,8 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     },
     help(next) {
       help.show(next, time);
+      const named = next?.step === 1 ? (next.bed === undefined ? level.lamps[next.lamp] : level.flies[next.bed]) : null;
+      host.hint(named ? { x: named.at[0], z: named.at[1] } : null);
       stir();
     },
     ask(flies) {
@@ -326,6 +335,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       yield () => scenery.prepare(next, place, engine.preset);
       // Its bushes and stones too: of a heavy place they alone take longer than a step may.
       yield () => scenery.ahead(next, place, engine.preset);
+      yield* host.steps();
       // Builds the shader programs now, not at the first picture of the level, one part at a time.
       for (const part of [...scene.children]) yield () => engine.renderer?.compile?.(part, engine.camera, scene);
     },
@@ -358,6 +368,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
         let done = false;
         if (flyer.on) ({ s, done } = flyer.advance(dt));
         timeline.update(dt);
+        watch(dt);
         host.update(dt);
         paint(dt);
         if (done) flyer.land();
