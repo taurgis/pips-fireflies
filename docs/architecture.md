@@ -143,7 +143,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | Balanced | 60 | 100,000 | 1,500 / 1,500 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on figures and Pip only |
 | Battery saver | 40 | 40,000 | 700 / 700 | up to 1, at most 0.8 million pixels | neither |
 
-The counts include the shadow and ink passes, for the fullest level: 4 lights, 4 lanterns, 1 hedgehog, 1 flower, 6 bushes or hedges and 4 lines of full length. The sketch in `reference/prototype/` used 87 to 143 calls, because every figure and bush is a mesh of its own. How to get below it:
+The counts include the shadow and ink passes, for the fullest level: 4 lights, 4 lanterns, 1 hedgehog, 1 flower, 6 bushes or hedges and 4 lines of full length. The first sketch of this game used 87 to 143 calls, because every figure and bush was a mesh of its own. How to get below it:
 
 | Part | Calls at most (High, with shadow and ink) |
 | --- | --- |
@@ -204,5 +204,3 @@ Take Pip's Wind-Ups at the newest commit of its branch `develop`; it is still ge
 | `tools/{brand,privacy}/`, `tools/sound-levels.mjs`, `tests/e2e/` | The method |
 
 From Pip's Pocket Forts, only through Wind-Ups. Its `BoardScene.js`, `ui.js`, `main.js` and `styles.css` are too large to copy.
-
-`reference/prototype/` is the first sketch of this game's own figures, places and lines. It shows the look to aim for. It is a proof and not something to merge: Dutch texts in the code, a mesh for everything, new geometry on every frame.

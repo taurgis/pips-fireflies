@@ -121,13 +121,13 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 
 ### G1 Place kit and garden
 **Needs.** A0. **Files.** `src/render/places/{kit,shapes,anchors,index,garden}.js`, `tools/places.html`.
-**Read.** design.md sections 6 and 9, architecture.md section 4, `reference/prototype/worlds.js`, `reference/places.jpg`.
+**Read.** design.md sections 6 and 9, architecture.md section 4, `reference/places.jpg`.
 **Build.** The kit: ground, edge of the board, contact shadows, fixed spots for Pip and the moon, and obstacles from `Rock`, both round ones and hedges, in one mesh. The garden. Standing things stay outside the board and never in front of it.
 **Done when.** Place and obstacles stay within their calls and triangles in all three qualities. Everything is freed after ten changes of place, with a test. A grey picture of the board still shows where a line may go. Screenshots at both sizes.
 
 ### F1 Fireflies, lanterns, lines and signs
 **Needs.** A0. **Files.** `src/render/figures/` (firefly, lantern, hedgehog, flower), `src/render/lines/`, `tools/gallery.html`.
-**Read.** design.md sections 3 and 9, architecture.md sections 2, 4 and 5, `reference/prototype/{models,line}.js`.
+**Read.** design.md sections 3 and 9, architecture.md sections 2, 4 and 5.
 **Build.** Instanced figures at three levels of detail, four colours with four shapes. The lantern: two halves that show what is wanted, are filled when that light was there, and get a tick when it burns; built so that a third pane and dots can be added. Lines with a dark edge and the white shape of their light at every step, for four lights in two meshes (the look: design.md section 9). The white circle, the glow and the pools of light, painted on snow and sand.
 **Done when.** A test counts calls and triangles of the fullest level and stays in budget. Filling the buffers for four full lines takes under 2 ms, with no new geometry. In the gallery at the size of a 375 px wide phone, all four shapes, front and back of a firefly, and "wants, has had, burns" can be told apart, also in greyscale. Screenshots on a dark and a light ground.
 
@@ -147,7 +147,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 
 ### B1 Board and drawing
 **Needs.** C1, G1, F1. **Files.** `src/render/scene/` except `teach.js`, `miss.js` and `ideas/{twins,sleepyhead,mirror,three,round,turn}.js`; `src/input/`.
-**Read.** design.md sections 2, 3, 5 and 9, architecture.md section 2 and "A line under the finger", `reference/prototype/game.js` for the feel.
+**Read.** design.md sections 2, 3, 5 and 9, architecture.md section 2 and "A line under the finger".
 **Build.**
 1. **First push: a board that loads, draws and flies**, with the empty seams `teach.js`, `miss.js` and `ideas/`, so that ON and the ideas can start. The board can show a flight at any step, forwards and back, because a miss returns to its moment ([onboarding.md](onboarding.md) section 9.4).
 2. Conductor and parts: fit of the camera with the space of the buttons kept free, lines, flight, arriving, glide home, help, party, good night.

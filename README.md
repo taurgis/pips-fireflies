@@ -4,9 +4,15 @@ Can you light every lantern tonight?
 
 A 3D puzzle game for children of about 7. Draw a line for each firefly. They all leave at the same moment, and when the right lights reach a lantern together, it lights up. No ads, no tracking, no accounts.
 
-![The board in each of the eight places of the night](docs/reference/places.jpg)
+![The start screen, three levels and the map of the night, on a phone](docs/pictures/screens.jpg)
 
-**Status:** designed, and being built on this branch. All 200 levels can be played: the garden, the pond, the mushroom wood, the beach by moonlight, the snow, the village roofs, the cave and the clouds. Next is a test with a child ([docs/playtest.md](docs/playtest.md)). The picture is a sketch.
+**Play it:** <https://taurgis.github.io/pips-fireflies/>. It works on a phone, a tablet and a computer, in 16 languages, and offline after the first visit. It can be added to the home screen.
+
+- 200 levels in eight places of the night: the garden, the pond, the mushroom wood, the beach by moonlight, the snow, the village roofs, the cave and the clouds.
+- New ideas come one at a time, such as a sleeping hedgehog, a flower, a sleepyhead firefly and a mirrored line.
+- Draw with a finger, a mouse or the keyboard.
+
+**Status:** all 200 levels can be played. Still to come: a test with a child ([docs/playtest.md](docs/playtest.md)), a try on an old iPad, and a privacy page. No native speaker has read the fourteen languages besides Dutch and English.
 
 | Document | What it answers |
 | --- | --- |
@@ -18,7 +24,8 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 | [docs/playtest.md](docs/playtest.md) | How an adult tries the game with a child |
 | [docs/lessons.md](docs/lessons.md) | What the two earlier Pip games taught us, as requirements |
 | [docs/research/](docs/research/) | Sources, measurements and what is still unproven |
-| [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch |
+| [docs/progress/](docs/progress/) | What each package built, how it was checked and what is still unproven |
+| [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch of the places |
 
 ```bash
 npm ci
