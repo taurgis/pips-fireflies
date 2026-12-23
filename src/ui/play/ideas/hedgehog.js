@@ -13,7 +13,7 @@ export const hedgehog = {
     nl: {
       ask: 'Laat {redo} om de egel vliegen.',
       win: 'Hij slaapt nog. Knap!',
-      woke: 'Oei, twee lichtjes is te fel! De egel is wakker.',
+      woke: 'Oei, twee lichtjes zijn te fel! De egel is wakker.',
       around: 'Laat {one} om de egel vliegen.',
     },
     en: {

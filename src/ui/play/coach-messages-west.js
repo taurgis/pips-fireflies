@@ -2,7 +2,7 @@
 export default {
   de: {
     demo: 'Schau, Pip probiert es.',
-    ask: 'Jetzt du. Mach es richtig!',
+    ask: 'Du bist dran. Schaffst du es?',
     level1: { say: 'Zieh {yellow} zur Laterne!', win: 'Das Geheimnis: zusammen ankommen.' },
     level2: { say: 'Jetzt beide. Dann Los!', win: 'Zwei Lichter, eine Laterne.' },
     level3: { ask: 'Gib {redo} einen längeren Weg.', win: '{yellow} kam gerade rechtzeitig.' },
@@ -10,7 +10,7 @@ export default {
     level5: { say: '{yellow} darf zu beiden.', win: 'Zwei Laternen mit einer Linie!' },
     level6: { say: 'Wohin fliegt {yellow} zuerst?', win: 'Schlau! Unterwegs schon eine angezündet.' },
     level7: { say: 'Zusammen los!', win: 'Was für ein schönes Paar.' },
-    level8: { say: 'Welche Laterne kann zuerst?', win: 'Gut ausgedacht!' },
+    level8: { say: 'Welche Laterne kann zuerst?', win: 'Gut geplant!' },
     level9: { say: 'Drei Lichter. Wer fliegt wohin?', win: 'Wow, alle drei!' },
     level10: { say: 'Party! Alle machen mit.', win: 'Der ganze Garten leuchtet!' },
     while: {
@@ -74,13 +74,13 @@ export default {
   },
   es: {
     demo: 'Mira, Pip lo intenta.',
-    ask: 'Ahora tú. ¡Arréglalo!',
+    ask: 'Ahora tú. ¡Consíguelo!',
     level1: { say: '¡Lleva a {yellow} al farolillo!', win: 'El secreto: llegar juntos.' },
     level2: { say: 'Ahora los dos. Luego, ¡Ya!', win: 'Dos luces, un farolillo.' },
     level3: { ask: 'Dale a {redo} un camino más largo.', win: '{yellow} llegó justo a tiempo.' },
-    level4: { say: '¡Llegad juntos!', win: '¡Buen ojo!' },
+    level4: { say: '¡A llegar juntos!', win: '¡Buen ojo!' },
     level5: { say: '{yellow} puede visitar los dos.', win: '¡Dos farolillos con una línea!' },
-    level6: { say: '¿Adónde va primero {yellow}?', win: '¡Listo! Uno encendido de camino.' },
+    level6: { say: '¿Adónde va primero {yellow}?', win: '¡Bien pensado! Uno encendido de camino.' },
     level7: { say: '¡Juntos a volar!', win: '¡Qué buena pareja!' },
     level8: { say: '¿Qué farolillo va primero?', win: 'Muy bien pensado.' },
     level9: { say: 'Tres luces. ¿Quién va dónde?', win: '¡Hala, las tres!' },
@@ -161,7 +161,7 @@ export default {
       nice: 'Bello! Ora l’altra lucina.',
       ready: 'Pronto? Tocca Via!',
       further: 'Ancora un po’, fino alla lanterna!',
-      off: 'Eccoli che vanno!',
+      off: 'Eccole che vanno!',
     },
     miss: {
       late: '{first} c’era già. {other} era ancora qui.',

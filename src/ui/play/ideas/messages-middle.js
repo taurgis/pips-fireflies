@@ -83,7 +83,7 @@ export default {
     glow: {
       ask: '{redo} ışığa daha kısa yol çiz.',
       win: 'Işık tam yetti!',
-      spent: '{out} ışığın ışığı bitti.',
+      spent: '{out} ışık söndü.',
       shorter: '{out} ışığa daha kısa yol çiz.',
     },
     twins: {

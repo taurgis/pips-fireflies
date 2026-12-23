@@ -43,7 +43,7 @@ test('a light that ran out', () => {
 test('the hedgehog woke, and Pip says around', () => {
   const wake = { why: 'wake', s: 2, nest: 0, flies: [0, 1] };
   const hedgehog = level(31);
-  assert.equal(text(missWords(hedgehog, wake, none)), 'Oei, twee lichtjes is te fel! De egel is wakker.');
+  assert.equal(text(missWords(hedgehog, wake, none)), 'Oei, twee lichtjes zijn te fel! De egel is wakker.');
   assert.equal(text(helpWords(hedgehog, { step: 1, lamp: 0 }, wake)), 'Laat Geel om de egel vliegen.');
   assert.equal(text(lessonWords(hedgehog, 'ask')), 'Laat Geel om de egel vliegen.');
   assert.equal(text(lessonWords(hedgehog, 'win')), 'Hij slaapt nog. Knap!');
