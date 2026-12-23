@@ -3,14 +3,16 @@
  * here (docs/architecture.md, "An idea in Pip's words"). The common words are in
  * `../coach-messages.js`; a file here only adds what its piece changes.
  *
- * `messages` holds the idea's own texts in Dutch and English. Every hook gives a
- * line whose `key` is a key of those messages, or null to leave it to the common
- * words. `say`, `ask` and `win` belong to the level that introduces the piece
- * (its `lesson.idea` is the idea's `name`): at the start, after Pip's own try and
- * when it is solved. A key in the level's own `lesson` comes first. Without
- * `say`, a level with a demonstration starts with "Look, Pip is trying.".
- * `miss` and `help` work on every level that `uses` the piece; `help` is asked
- * for step 1 (a lantern pulses, or a sleeper left in bed) and step 2 (a pale line).
+ * `messages` holds the idea's own texts in Dutch and English; the other
+ * languages of all ideas are in the three `messages-*.js` files here, by
+ * language and then by idea. Every hook gives a line whose `key` is a key of
+ * those messages, or null to leave it to the common words. `say`, `ask` and
+ * `win` belong to the level that introduces the piece (its `lesson.idea` is the
+ * idea's `name`): at the start, after Pip's own try and when it is solved. A key
+ * in the level's own `lesson` comes first. Without `say`, a level with a
+ * demonstration starts with "Look, Pip is trying.". `miss` and `help` work on
+ * every level that `uses` the piece; `help` is asked for step 1 (a lantern
+ * pulses, or a sleeper left in bed) and step 2 (a pale line).
  *
  * A line is at most six words; `ask`, and what `miss` and `help` give, at most
  * twelve. A light is named with a placeholder, and `colors` says which one it
@@ -32,6 +34,9 @@
  */
 
 import { registerMessages } from '../../../i18n/index.js';
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
 import { flower } from './flower.js';
 import { glow } from './glow.js';
 import { hedgehog } from './hedgehog.js';
@@ -55,7 +60,15 @@ export const IDEAS = [
   flower,
 ];
 
-for (const idea of IDEAS) registerMessages(`pip-${idea.name}`, idea.messages);
+const OTHERS = { ...west, ...middle, ...asia };
+
+/** The idea's texts in every language. @param {CoachIdea} idea */
+export const messagesOf = (idea) => ({
+  ...idea.messages,
+  ...Object.fromEntries(Object.entries(OTHERS).map(([locale, ideas]) => [locale, ideas[idea.name]])),
+});
+
+for (const idea of IDEAS) registerMessages(`pip-${idea.name}`, messagesOf(idea));
 
 /** A line of an idea, as `readLine` takes it. @param {CoachIdea} idea @param {IdeaLine} line */
 export const lineOf = (idea, line) => ({ ...line, key: `pip-${idea.name}.${line.key}` });

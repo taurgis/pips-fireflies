@@ -2,8 +2,13 @@
  * Pip's own lines: the common ones and those of levels 1 to 10 (docs/onboarding.md
  * sections 2, 4 and 5). Dutch leads. At most six words; after a miss (`ask`,
  * `miss`, `help`) at most twelve. `{yellow}` and its like fill in the name of a
- * light, with its shape beside it.
+ * light, with its shape beside it. Dutch and English are here, the other
+ * languages in the files beside this one.
  */
+import asia from './coach-messages-asia.js';
+import middle from './coach-messages-middle.js';
+import west from './coach-messages-west.js';
+
 export default {
   nl: {
     demo: 'Kijk, Pip probeert het.',
@@ -77,4 +82,7 @@ export default {
       all: 'This works. Tap Go!',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

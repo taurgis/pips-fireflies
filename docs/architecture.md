@@ -67,7 +67,7 @@ The picture is built once a frame, in `update`; `lines` and the other calls only
 
 **An idea on the board** is one file in `render/scene/ideas/` and one line in its `index.js`. It is an object with a `name` and `uses(level)`, and as far as it needs them: `dress(cast, moment)` to add or change figures at one step, `stopsAt(flight)` to end the flight early, `pops(event, moment)` to let a figure jump, and `props(level, preset)` for things of its own on the board. `moment` holds the level, the Flight, the step `s`, the time and whether motion is calm. `hedgehog.js` and `flower.js` are the two to copy; `sleepyhead.js` also has a figure of its own on the board, as `props`, and shows its own miss from the Flight. What an idea adds to a common figure goes with that figure: the die faces of `turn` are placed by `figures/lantern.js`, and the glasses of `round` take over where the firefly's body is, just before each picture (`figures/round.js`).
 
-**An idea in Pip's words** is one file in `ui/play/ideas/` and one line in its `index.js`, where the form is typed (`CoachIdea`). It has a `name` (the `lesson.idea` of the level that introduces it), `uses(level)`, `messages` with its own texts in Dutch and English, and as far as it needs them five hooks that each give `{ key, colors }` or null: `say`, `ask` and `win` for that level, `miss(miss, level)` and `help(help, level, miss)` for every level with the piece. What a hook leaves out comes from the common words in `coach-messages.js`. `glow.js` and `hedgehog.js` are the two to copy. A test counts the words of every idea.
+**An idea in Pip's words** is one file in `ui/play/ideas/` and one line in its `index.js`, where the form is typed (`CoachIdea`). It has a `name` (the `lesson.idea` of the level that introduces it), `uses(level)`, `messages` with its own texts in Dutch and English (the other languages of all ideas stand in `messages-{west,middle,asia}.js` in the same folder, by language and then by idea), and as far as it needs them five hooks that each give `{ key, colors }` or null: `say`, `ask` and `win` for that level, `miss(miss, level)` and `help(help, level, miss)` for every level with the piece. What a hook leaves out comes from the common words in `coach-messages.js`. `glow.js` and `hedgehog.js` are the two to copy. A test counts the words of every idea.
 
 **The coach** (`ui/play/coach.js`) decides when Pip speaks and helps ([onboarding.md](onboarding.md) section 5). It reads the lines through `paths`, asks for help through `onHelp`, and for a hand at a light through `onNudge`.
 
@@ -127,7 +127,7 @@ Checked by a test from A0:
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
-**Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+**Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach's: `coach-messages-*.js`). A test refuses a text that is missing or extra in any of the sixteen, or that fills in other names than the English one.
 
 **Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
 

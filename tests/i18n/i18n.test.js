@@ -6,6 +6,7 @@ import {
   LOCALE_IDS, detectLocale, localeDir, onLocale, registerMessages, setLocale, t,
 } from '../../src/i18n/index.js';
 import { numberWords } from '../../src/i18n/number-words.js';
+import { IDEAS, messagesOf } from '../../src/ui/play/ideas/index.js';
 import { filesIn, root } from '../helpers/files.mjs';
 
 registerMessages('demo', {
@@ -58,24 +59,38 @@ test('numbers can be written in words in every language', () => {
   for (const locale of LOCALE_IDS) assert.ok(numberWords(42, locale), locale);
 });
 
-const files = filesIn('src/ui', ['messages.js']);
+// Every file that holds a game's texts, by where its text goes. A new one is found by name.
+const files = filesIn('src/ui', ['messages.js', 'messages-jar.js']);
 const load = async (file) => (await import(pathToFileURL(join(root, file)))).default;
-const keys = (value, prefix = '') => Object.entries(value)
-  // A plural is one text, with the forms its language needs.
-  .flatMap(([key, child]) => (typeof child === 'object' && typeof child.other !== 'string' ? keys(child, `${prefix}${key}.`) : [`${prefix}${key}`]))
-  .sort();
+/** Every text with its path. A plural is one text, with the forms its language needs. */
+const texts = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => (
+  typeof child === 'object' && typeof child.other !== 'string'
+    ? texts(child, `${prefix}${key}.`) : [[`${prefix}${key}`, child]]));
+const keys = (value) => texts(value).map(([key]) => key).sort();
+const holes = (text) => [...new Set((typeof text === 'string' ? text : Object.values(text).join(' ')).match(/\{\w+\}/g) ?? [])].sort();
 
-// The other fourteen languages of the game's own texts come with docs/plan.md, package TR.
-test('every messages.js has Dutch and English with the same keys', async () => {
-  assert.ok(files.length >= 3);
-  for (const file of files) {
-    const messages = await load(file);
-    assert.deepEqual(keys(messages.nl), keys(messages.en), file);
+/** All text objects of the game, by a name for the message. @returns {Promise<[string, Record<string, any>][]>} */
+const all = async () => [
+  ...await Promise.all(files.map(async (file) => /** @type {[string, any]} */ ([file, await load(file)]))),
+  ...IDEAS.map((idea) => /** @type {[string, any]} */ ([`idea ${idea.name}`, messagesOf(idea)])),
+];
+
+test('every text is there in all 16 languages, with nothing extra', async () => {
+  assert.ok(files.length >= 7);
+  for (const [name, messages] of await all()) {
+    assert.deepEqual(Object.keys(messages).sort(), [...LOCALE_IDS].sort(), name);
+    for (const locale of LOCALE_IDS) assert.deepEqual(keys(messages[locale]), keys(messages.en), `${name} ${locale}`);
   }
 });
 
-test('the shared texts speak all 16 languages', async () => {
-  const messages = await load('src/ui/base/messages.js');
-  assert.deepEqual(Object.keys(messages).sort(), [...LOCALE_IDS].sort());
-  for (const locale of LOCALE_IDS) assert.deepEqual(keys(messages[locale]), keys(messages.en), locale);
+test('every translation fills in the same names as the English text', async () => {
+  for (const [name, messages] of await all()) {
+    const english = new Map(texts(messages.en));
+    for (const locale of LOCALE_IDS) {
+      for (const [key, text] of texts(messages[locale])) {
+        assert.ok(typeof text === 'object' || text.trim(), `${name} ${locale} ${key}`);
+        assert.deepEqual(holes(text), holes(english.get(key)), `${name} ${locale} ${key}`);
+      }
+    }
+  }
 });

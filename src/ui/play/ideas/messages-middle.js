@@ -1,0 +1,398 @@
+/** What Pip says about each idea, in Polish, Turkish, Indonesian, Russian and Arabic. */
+export default {
+  pl: {
+    glow: {
+      ask: 'Narysuj krótszą drogę: {redo} światełko.',
+      win: 'Światła w sam raz!',
+      spent: '{out} światełko zgasło po drodze.',
+      shorter: 'Narysuj krótszą drogę: {out} światełko.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Dwie gwiazdki. Czyli {one} dwa razy.',
+        blue: 'Dwie kropelki. Czyli {one} dwa razy.',
+        red: 'Dwa serduszka. Czyli {one} dwa razy.',
+        green: 'Dwa kwadraciki. Czyli {one} dwa razy.',
+      },
+      win: '{one} dwa razy. Sprytnie!',
+      miss: {
+        yellow: 'Dwie gwiazdki. Czyli {one} dwa razy.',
+        blue: 'Dwie kropelki. Czyli {one} dwa razy.',
+        red: 'Dwa serduszka. Czyli {one} dwa razy.',
+        green: 'Dwa kwadraciki. Czyli {one} dwa razy.',
+        late: 'Jedno już było. Drugie jeszcze nie.',
+      },
+      help: { one: 'Które światełko może tu jeszcze przylecieć?' },
+    },
+    hedgehog: {
+      ask: 'Niech {redo} światełko ominie jeża.',
+      win: 'Jeż dalej śpi. Brawo!',
+      woke: 'Ojej, dwa światełka świecą za mocno! Jeż się obudził.',
+      around: 'Niech {one} światełko ominie jeża.',
+    },
+    sleepyhead: {
+      ask: 'Przeleć obok łóżeczka.',
+      win: 'Dzień dobry, śpiochu!',
+      miss: { abed: 'Jeszcze śpi. Przeleć obok łóżeczka!' },
+      help: { who: 'Kto przeleci obok łóżeczka?' },
+    },
+    mirror: {
+      ask: 'Zobacz, którędy leci drugie.',
+      win: 'Piękne lustro!',
+      miss: 'Zobacz, którędy leci drugie.',
+      help: { other: 'A dokąd leci drugie?' },
+    },
+    three: {
+      ask: 'Ta latarenka chce trzech.',
+      win: 'Wszystkie trzy razem. Sprytnie!',
+      miss: { late: '{other} światełko dopiero leciało. Wszystkie trzy razem!' },
+      help: { which: 'Które trzy pasują do tej latarenki?' },
+    },
+    round: {
+      ask: 'Poczekaj na starego świetlika.',
+      win: 'W sam raz. Sprytnie!',
+      miss: {
+        early: 'Poczekaj na starego świetlika.',
+        late: 'Stary świetlik już tu był. Krócej?',
+        never: 'Stary świetlik nigdy tędy nie leci.',
+      },
+      help: { when: 'Kiedy przylatuje tu stary świetlik?' },
+    },
+    turn: {
+      ask: 'Najpierw latarenka z jedną kropką.',
+      win: 'Po kolei. Sprytnie!',
+      miss: {
+        1: 'Najpierw latarenka z jedną kropką.',
+        2: 'Teraz latarenka z dwiema kropkami.',
+        3: 'Teraz latarenka z trzema kropkami.',
+      },
+      help: { start: 'Zacznij od latarenki z jedną kropką.' },
+    },
+    flower: {
+      ask: 'Niech {redo} światełko przeleci nad kwiatkiem.',
+      win: {
+        yellow: '{redo} światełko jest teraz żółte!',
+        blue: '{redo} światełko jest teraz niebieskie!',
+        red: '{redo} światełko jest teraz czerwone!',
+        green: '{redo} światełko jest teraz zielone!',
+      },
+      over: 'Niech {one} światełko przeleci nad kwiatkiem.',
+    },
+  },
+  tr: {
+    glow: {
+      ask: '{redo} ışığa daha kısa yol çiz.',
+      win: 'Işık tam yetti!',
+      spent: '{out} ışığın ışığı bitti.',
+      shorter: '{out} ışığa daha kısa yol çiz.',
+    },
+    twins: {
+      ask: {
+        yellow: 'İki yıldız. Yani iki {one} ışık.',
+        blue: 'İki damla. Yani iki {one} ışık.',
+        red: 'İki kalp. Yani iki {one} ışık.',
+        green: 'İki kare. Yani iki {one} ışık.',
+      },
+      win: 'İki {one} ışık. Akıllıca!',
+      miss: {
+        yellow: 'İki yıldız. Yani iki {one} ışık.',
+        blue: 'İki damla. Yani iki {one} ışık.',
+        red: 'İki kalp. Yani iki {one} ışık.',
+        green: 'İki kare. Yani iki {one} ışık.',
+        late: 'Biri varmıştı. Öbürü henüz yoktu.',
+      },
+      help: { one: 'Buraya hangi ışık da gelebilir?' },
+    },
+    hedgehog: {
+      ask: '{redo} ışığı kirpinin etrafından geçir.',
+      win: 'Hâlâ uyuyor. Aferin!',
+      woke: 'Eyvah, iki ışık çok parlak! Kirpi uyandı.',
+      around: '{one} ışığı kirpinin etrafından geçir.',
+    },
+    sleepyhead: {
+      ask: 'Küçük yatağın yanından uç.',
+      win: 'Günaydın, uykucu!',
+      miss: { abed: 'Hâlâ uyuyor. Yatağın yanından uç!' },
+      help: { who: 'Yatağın yanından kim uçacak?' },
+    },
+    mirror: {
+      ask: 'Öbürünün nereden uçtuğuna bak.',
+      win: 'Güzel yansıttın!',
+      miss: 'Öbürünün nereden uçtuğuna bak.',
+      help: { other: 'Peki öbürü nereye gidiyor?' },
+    },
+    three: {
+      ask: 'Bu fener üç tane ister.',
+      win: 'Üçü birlikte. Akıllıca!',
+      miss: { late: '{other} ışık buradaydı. Üçü birlikte!' },
+      help: { which: 'Bu fenere hangi üçü gider?' },
+    },
+    round: {
+      ask: 'Yaşlı ateş böceğini bekle.',
+      win: 'Tam zamanında. Akıllıca!',
+      miss: {
+        early: 'Yaşlı ateş böceğini bekle.',
+        late: 'Yaşlı ateş böceği geçti bile. Daha kısa?',
+        never: 'Yaşlı ateş böceği buraya hiç uğramaz.',
+      },
+      help: { when: 'Yaşlı ateş böceği buraya ne zaman gelir?' },
+    },
+    turn: {
+      ask: 'Önce tek noktalı fener.',
+      win: 'Sırayla oldu. Akıllıca!',
+      miss: {
+        1: 'Önce tek noktalı fener.',
+        2: 'Şimdi iki noktalı fener.',
+        3: 'Şimdi üç noktalı fener.',
+      },
+      help: { start: 'Tek noktalı fenerden başla.' },
+    },
+    flower: {
+      ask: '{redo} ışığı çiçeğin üstünden uçur.',
+      win: {
+        yellow: '{redo} ışık sarı oldu!',
+        blue: '{redo} ışık mavi oldu!',
+        red: '{redo} ışık kırmızı oldu!',
+        green: '{redo} ışık yeşil oldu!',
+      },
+      over: '{one} ışığı çiçeğin üstünden uçur.',
+    },
+  },
+  id: {
+    glow: {
+      ask: 'Gambar jalan lebih pendek untuk {redo}.',
+      win: 'Cahayanya pas!',
+      spent: 'Cahaya {out} habis.',
+      shorter: 'Gambar jalan lebih pendek untuk {out}.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Dua bintang. Jadi {one} dua kali.',
+        blue: 'Dua tetes. Jadi {one} dua kali.',
+        red: 'Dua hati. Jadi {one} dua kali.',
+        green: 'Dua kotak. Jadi {one} dua kali.',
+      },
+      win: '{one} dua kali. Pintar!',
+      miss: {
+        yellow: 'Dua bintang. Jadi {one} dua kali.',
+        blue: 'Dua tetes. Jadi {one} dua kali.',
+        red: 'Dua hati. Jadi {one} dua kali.',
+        green: 'Dua kotak. Jadi {one} dua kali.',
+        late: 'Satu sudah sampai. Satunya belum.',
+      },
+      help: { one: 'Cahaya mana yang bisa ikut?' },
+    },
+    hedgehog: {
+      ask: 'Bawa {redo} memutari landak.',
+      win: 'Masih tidur. Hebat!',
+      woke: 'Aduh, dua cahaya terlalu terang! Landaknya bangun.',
+      around: 'Bawa {one} memutari landak.',
+    },
+    sleepyhead: {
+      ask: 'Terbang lewat ranjang kecil.',
+      win: 'Selamat pagi, tukang tidur!',
+      miss: { abed: 'Masih tidur. Lewati ranjangnya!' },
+      help: { who: 'Siapa yang lewat ranjang?' },
+    },
+    mirror: {
+      ask: 'Lihat ke mana yang lain terbang.',
+      win: 'Cerminnya pas!',
+      miss: 'Lihat ke mana yang lain terbang.',
+      help: { other: 'Lalu yang lain ke mana?' },
+    },
+    three: {
+      ask: 'Lentera ini minta tiga.',
+      win: 'Bertiga bersama. Pintar!',
+      miss: { late: '{other} masih di sini. Bertiga bersama!' },
+      help: { which: 'Tiga mana untuk lentera ini?' },
+    },
+    round: {
+      ask: 'Tunggu si kunang-kunang tua.',
+      win: 'Pas sekali. Pintar!',
+      miss: {
+        early: 'Tunggu si kunang-kunang tua.',
+        late: 'Kunang-kunang tua sudah lewat. Lebih pendek?',
+        never: 'Kunang-kunang tua tak pernah lewat sini.',
+      },
+      help: { when: 'Kapan kunang-kunang tua lewat sini?' },
+    },
+    turn: {
+      ask: 'Dulu lentera bertitik satu.',
+      win: 'Urut dan rapi. Pintar!',
+      miss: {
+        1: 'Dulu lentera bertitik satu.',
+        2: 'Sekarang dulu lentera bertitik dua.',
+        3: 'Sekarang dulu lentera bertitik tiga.',
+      },
+      help: { start: 'Mulai dari lentera bertitik satu.' },
+    },
+    flower: {
+      ask: 'Terbangkan {redo} di atas bunga.',
+      win: {
+        yellow: '{redo} jadi kuning!',
+        blue: '{redo} jadi biru!',
+        red: '{redo} jadi merah!',
+        green: '{redo} jadi hijau!',
+      },
+      over: 'Terbangkan {one} di atas bunga.',
+    },
+  },
+  ru: {
+    glow: {
+      ask: 'Пусть {redo} огонёк летит короче.',
+      win: 'Света хватило в самый раз!',
+      spent: '{out} огонёк погас по дороге.',
+      shorter: 'Пусть {out} огонёк летит короче.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Две звезды. Значит, {one} дважды.',
+        blue: 'Две капли. Значит, {one} дважды.',
+        red: 'Два сердечка. Значит, {one} дважды.',
+        green: 'Два квадрата. Значит, {one} дважды.',
+      },
+      win: '{one} дважды. Умно!',
+      miss: {
+        yellow: 'Две звезды. Значит, {one} дважды.',
+        blue: 'Две капли. Значит, {one} дважды.',
+        red: 'Два сердечка. Значит, {one} дважды.',
+        green: 'Два квадрата. Значит, {one} дважды.',
+        late: 'Один уже там. Другой ещё нет.',
+      },
+      help: { one: 'Какой огонёк тоже может прилететь?' },
+    },
+    hedgehog: {
+      ask: 'Пусть {redo} огонёк облетит ёжика.',
+      win: 'Ёжик спит. Отлично!',
+      woke: 'Ой, два огонька — слишком ярко! Ёжик проснулся.',
+      around: 'Пусть {one} огонёк облетит ёжика.',
+    },
+    sleepyhead: {
+      ask: 'Пролети мимо кроватки.',
+      win: 'Доброе утро, соня!',
+      miss: { abed: 'Ещё спит. Пролети мимо кроватки!' },
+      help: { who: 'Кто пролетит мимо кроватки?' },
+    },
+    mirror: {
+      ask: 'Смотри, где летит другой.',
+      win: 'Ловкое отражение!',
+      miss: 'Смотри, где летит другой.',
+      help: { other: 'А куда летит другой?' },
+    },
+    three: {
+      ask: 'Этому фонарику нужно три.',
+      win: 'Все три вместе. Умно!',
+      miss: { late: '{other} огонёк ещё был здесь. Все три вместе!' },
+      help: { which: 'Какие три нужны этому фонарику?' },
+    },
+    round: {
+      ask: 'Дождись старого светлячка.',
+      win: 'Как раз вовремя. Умно!',
+      miss: {
+        early: 'Дождись старого светлячка.',
+        late: 'Старый светлячок уже пролетел. Короче?',
+        never: 'Старый светлячок тут не летает.',
+      },
+      help: { when: 'Когда тут пролетает старый светлячок?' },
+    },
+    turn: {
+      ask: 'Сначала фонарик с одной точкой.',
+      win: 'Всё по порядку. Умно!',
+      miss: {
+        1: 'Сначала фонарик с одной точкой.',
+        2: 'Теперь фонарик с двумя точками.',
+        3: 'Теперь фонарик с тремя точками.',
+      },
+      help: { start: 'Начни с фонарика с одной точкой.' },
+    },
+    flower: {
+      ask: 'Пусть {redo} огонёк пролетит над цветком.',
+      win: {
+        yellow: '{redo} огонёк стал жёлтым!',
+        blue: '{redo} огонёк стал синим!',
+        red: '{redo} огонёк стал красным!',
+        green: '{redo} огонёк стал зелёным!',
+      },
+      over: 'Пусть {one} огонёк пролетит над цветком.',
+    },
+  },
+  ar: {
+    glow: {
+      ask: 'ارسم للضوء {redo} طريقًا أقصر.',
+      win: 'الضوء كفى تمامًا!',
+      spent: 'نفد نور الضوء {out}.',
+      shorter: 'ارسم للضوء {out} طريقًا أقصر.',
+    },
+    twins: {
+      ask: {
+        yellow: 'نجمتان. إذن {one} مرتين.',
+        blue: 'قطرتان. إذن {one} مرتين.',
+        red: 'قلبان. إذن {one} مرتين.',
+        green: 'مربّعان. إذن {one} مرتين.',
+      },
+      win: '{one} مرتين. ذكي!',
+      miss: {
+        yellow: 'نجمتان. إذن {one} مرتين.',
+        blue: 'قطرتان. إذن {one} مرتين.',
+        red: 'قلبان. إذن {one} مرتين.',
+        green: 'مربّعان. إذن {one} مرتين.',
+        late: 'واحد وصل. والآخر لم يصل.',
+      },
+      help: { one: 'أي ضوء يمكنه المجيء أيضًا؟' },
+    },
+    hedgehog: {
+      ask: 'مرّر الضوء {redo} حول القنفذ.',
+      win: 'ما زال نائمًا. أحسنت!',
+      woke: 'أوه، ضوءان ساطعان جدًا! استيقظ القنفذ.',
+      around: 'مرّر الضوء {one} حول القنفذ.',
+    },
+    sleepyhead: {
+      ask: 'طِر قرب السرير الصغير.',
+      win: 'صباح الخير يا نعسان!',
+      miss: { abed: 'ما زال نائمًا. مرّ قرب السرير!' },
+      help: { who: 'من يمرّ قرب السرير؟' },
+    },
+    mirror: {
+      ask: 'انظر أين يطير الآخر.',
+      win: 'انعكاس رائع!',
+      miss: 'انظر أين يطير الآخر.',
+      help: { other: 'وأين يذهب الآخر؟' },
+    },
+    three: {
+      ask: 'هذا الفانوس يريد ثلاثة.',
+      win: 'الثلاثة معًا. ذكي!',
+      miss: { late: '{other} ما زال هنا. الثلاثة معًا!' },
+      help: { which: 'أي ثلاثة لهذا الفانوس؟' },
+    },
+    round: {
+      ask: 'انتظر اليراعة العجوز.',
+      win: 'في الوقت تمامًا. ذكي!',
+      miss: {
+        early: 'انتظر اليراعة العجوز.',
+        late: 'اليراعة العجوز مرّت. طريق أقصر؟',
+        never: 'اليراعة العجوز لا تمرّ من هنا.',
+      },
+      help: { when: 'متى تمرّ اليراعة العجوز من هنا؟' },
+    },
+    turn: {
+      ask: 'أولًا فانوس النقطة الواحدة.',
+      win: 'بالترتيب تمامًا. ذكي!',
+      miss: {
+        1: 'أولًا فانوس النقطة الواحدة.',
+        2: 'الآن أولًا فانوس النقطتين.',
+        3: 'الآن أولًا فانوس النقاط الثلاث.',
+      },
+      help: { start: 'ابدأ بفانوس النقطة الواحدة.' },
+    },
+    flower: {
+      ask: 'مرّر الضوء {redo} فوق الزهرة.',
+      win: {
+        yellow: 'صار الضوء {redo} أصفر!',
+        blue: 'صار الضوء {redo} أزرق!',
+        red: 'صار الضوء {redo} أحمر!',
+        green: 'صار الضوء {redo} أخضر!',
+      },
+      over: 'مرّر الضوء {one} فوق الزهرة.',
+    },
+  },
+};

@@ -1,7 +1,12 @@
 /**
- * The play screen: buttons, the light bar and the cards. Dutch and English; the
- * other languages come with package TR. Pip's lines belong to the coach.
+ * The play screen: buttons, the light bar and the cards. Dutch and English are
+ * here, the other languages in the files beside this one. Pip's lines belong to
+ * the coach. A colour is the light's name; some languages say "light" around it.
  */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     home: 'Naar het begin',
@@ -49,4 +54,7 @@ export default {
     lastOne: 'This one, then we rest.',
     color: { yellow: 'Yellow', blue: 'Blue', red: 'Red', green: 'Green' },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

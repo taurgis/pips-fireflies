@@ -1,0 +1,398 @@
+/** What Pip says about each idea, in German, French, Spanish, Portuguese (Brazil) and Italian. */
+export default {
+  de: {
+    glow: {
+      ask: 'Zeichne {redo} einen kürzeren Weg.',
+      win: 'Gerade genug Licht!',
+      spent: '{out} ging das Licht aus.',
+      shorter: 'Zeichne {out} einen kürzeren Weg.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Zwei Sterne. Also zweimal {one}.',
+        blue: 'Zwei Tropfen. Also zweimal {one}.',
+        red: 'Zwei Herzen. Also zweimal {one}.',
+        green: 'Zwei Quadrate. Also zweimal {one}.',
+      },
+      win: 'Zweimal {one}. Schlau!',
+      miss: {
+        yellow: 'Zwei Sterne. Also zweimal {one}.',
+        blue: 'Zwei Tropfen. Also zweimal {one}.',
+        red: 'Zwei Herzen. Also zweimal {one}.',
+        green: 'Zwei Quadrate. Also zweimal {one}.',
+        late: 'Eins war schon da. Das andere nicht.',
+      },
+      help: { one: 'Welches Licht passt hier noch dazu?' },
+    },
+    hedgehog: {
+      ask: 'Flieg {redo} um den Igel herum.',
+      win: 'Er schläft noch. Toll!',
+      woke: 'Oh, zwei Lichter sind zu hell! Der Igel ist wach.',
+      around: 'Flieg {one} um den Igel herum.',
+    },
+    sleepyhead: {
+      ask: 'Flieg am Bettchen vorbei.',
+      win: 'Guten Morgen, Schlafmütze!',
+      miss: { abed: 'Schläft noch. Flieg am Bettchen vorbei!' },
+      help: { who: 'Wer fliegt am Bettchen vorbei?' },
+    },
+    mirror: {
+      ask: 'Schau, wo der andere fliegt.',
+      win: 'Toll gespiegelt!',
+      miss: 'Schau, wo der andere fliegt.',
+      help: { other: 'Wo fliegt denn der andere?' },
+    },
+    three: {
+      ask: 'Diese Laterne will drei.',
+      win: 'Alle drei zusammen. Schlau!',
+      miss: { late: '{other} war noch hier. Alle drei zusammen!' },
+      help: { which: 'Welche drei gehören zu dieser Laterne?' },
+    },
+    round: {
+      ask: 'Warte auf das alte Glühwürmchen.',
+      win: 'Genau rechtzeitig. Schlau!',
+      miss: {
+        early: 'Warte auf das alte Glühwürmchen.',
+        late: 'Das alte Glühwürmchen war schon da. Kürzer?',
+        never: 'Das alte Glühwürmchen kommt hier nie vorbei.',
+      },
+      help: { when: 'Wann kommt das alte Glühwürmchen hierher?' },
+    },
+    turn: {
+      ask: 'Zuerst die Laterne mit einem Punkt.',
+      win: 'Schön der Reihe nach!',
+      miss: {
+        1: 'Zuerst die Laterne mit einem Punkt.',
+        2: 'Jetzt zuerst die Laterne mit zwei Punkten.',
+        3: 'Jetzt zuerst die Laterne mit drei Punkten.',
+      },
+      help: { start: 'Fang bei der Laterne mit einem Punkt an.' },
+    },
+    flower: {
+      ask: 'Flieg {redo} über die Blume.',
+      win: {
+        yellow: '{redo} ist jetzt gelb!',
+        blue: '{redo} ist jetzt blau!',
+        red: '{redo} ist jetzt rot!',
+        green: '{redo} ist jetzt grün!',
+      },
+      over: 'Flieg {one} über die Blume.',
+    },
+  },
+  fr: {
+    glow: {
+      ask: 'Trace à {redo} un chemin plus court.',
+      win: 'Juste assez de lumière !',
+      spent: '{out} n’avait plus de lumière.',
+      shorter: 'Trace à {out} un chemin plus court.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Deux étoiles. Donc deux fois {one}.',
+        blue: 'Deux gouttes. Donc deux fois {one}.',
+        red: 'Deux cœurs. Donc deux fois {one}.',
+        green: 'Deux carrés. Donc deux fois {one}.',
+      },
+      win: 'Deux fois {one}. Malin !',
+      miss: {
+        yellow: 'Deux étoiles. Donc deux fois {one}.',
+        blue: 'Deux gouttes. Donc deux fois {one}.',
+        red: 'Deux cœurs. Donc deux fois {one}.',
+        green: 'Deux carrés. Donc deux fois {one}.',
+        late: 'L’une était là. L’autre pas.',
+      },
+      help: { one: 'Quelle lumière peut venir aussi ?' },
+    },
+    hedgehog: {
+      ask: 'Fais contourner le hérisson à {redo}.',
+      win: 'Il dort encore. Bravo !',
+      woke: 'Oh, deux lumières, c’est trop fort ! Le hérisson s’est réveillé.',
+      around: 'Fais contourner le hérisson à {one}.',
+    },
+    sleepyhead: {
+      ask: 'Passe près du petit lit.',
+      win: 'Bonjour, gros dormeur !',
+      miss: { abed: 'Il dort encore. Passe près du lit !' },
+      help: { who: 'Qui passe près du lit ?' },
+    },
+    mirror: {
+      ask: 'Regarde où vole l’autre.',
+      win: 'Joli effet miroir !',
+      miss: 'Regarde où vole l’autre.',
+      help: { other: 'Et l’autre, où va-t-il ?' },
+    },
+    three: {
+      ask: 'Cette lanterne en veut trois.',
+      win: 'Les trois ensemble. Malin !',
+      miss: { late: '{other} était encore ici. Les trois ensemble !' },
+      help: { which: 'Quelles trois vont à cette lanterne ?' },
+    },
+    round: {
+      ask: 'Attends la vieille luciole.',
+      win: 'Pile à l’heure. Malin !',
+      miss: {
+        early: 'Attends la vieille luciole.',
+        late: 'La vieille luciole était déjà là. Plus court ?',
+        never: 'La vieille luciole ne passe jamais ici.',
+      },
+      help: { when: 'Quand la vieille luciole passe-t-elle ici ?' },
+    },
+    turn: {
+      ask: 'D’abord la lanterne à un point.',
+      win: 'Dans l’ordre. Malin !',
+      miss: {
+        1: 'D’abord la lanterne à un point.',
+        2: 'Maintenant, la lanterne à deux points.',
+        3: 'Maintenant, la lanterne à trois points.',
+      },
+      help: { start: 'Commence par la lanterne à un point.' },
+    },
+    flower: {
+      ask: 'Fais passer {redo} sur la fleur.',
+      win: {
+        yellow: '{redo} est devenu jaune !',
+        blue: '{redo} est devenu bleu !',
+        red: '{redo} est devenu rouge !',
+        green: '{redo} est devenu vert !',
+      },
+      over: 'Fais passer {one} sur la fleur.',
+    },
+  },
+  es: {
+    glow: {
+      ask: 'Dibuja a {redo} un camino más corto.',
+      win: '¡La luz justa!',
+      spent: 'A {out} se le acabó la luz.',
+      shorter: 'Dibuja a {out} un camino más corto.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Dos estrellas. Así que {one} dos veces.',
+        blue: 'Dos gotas. Así que {one} dos veces.',
+        red: 'Dos corazones. Así que {one} dos veces.',
+        green: 'Dos cuadrados. Así que {one} dos veces.',
+      },
+      win: '{one} dos veces. ¡Listo!',
+      miss: {
+        yellow: 'Dos estrellas. Así que {one} dos veces.',
+        blue: 'Dos gotas. Así que {one} dos veces.',
+        red: 'Dos corazones. Así que {one} dos veces.',
+        green: 'Dos cuadrados. Así que {one} dos veces.',
+        late: 'Una llegó. La otra no.',
+      },
+      help: { one: '¿Qué luz puede venir también?' },
+    },
+    hedgehog: {
+      ask: 'Lleva a {redo} rodeando al erizo.',
+      win: 'Sigue dormido. ¡Muy bien!',
+      woke: '¡Ay, dos luces brillan demasiado! El erizo se despertó.',
+      around: 'Lleva a {one} rodeando al erizo.',
+    },
+    sleepyhead: {
+      ask: 'Pasa junto a la camita.',
+      win: '¡Buenos días, dormilón!',
+      miss: { abed: 'Sigue dormido. ¡Pasa junto a la cama!' },
+      help: { who: '¿Quién pasa junto a la cama?' },
+    },
+    mirror: {
+      ask: 'Mira por dónde vuela el otro.',
+      win: '¡Buen espejo!',
+      miss: 'Mira por dónde vuela el otro.',
+      help: { other: '¿Y adónde va el otro?' },
+    },
+    three: {
+      ask: 'Este farolillo quiere tres.',
+      win: 'Los tres juntos. ¡Listo!',
+      miss: { late: '{other} seguía aquí. ¡Los tres juntos!' },
+      help: { which: '¿Qué tres van a este farolillo?' },
+    },
+    round: {
+      ask: 'Espera a la vieja luciérnaga.',
+      win: 'Justo a tiempo. ¡Listo!',
+      miss: {
+        early: 'Espera a la vieja luciérnaga.',
+        late: 'La vieja luciérnaga ya pasó. ¿Más corto?',
+        never: 'La vieja luciérnaga nunca pasa por aquí.',
+      },
+      help: { when: '¿Cuándo pasa por aquí la vieja luciérnaga?' },
+    },
+    turn: {
+      ask: 'Primero el farolillo de un punto.',
+      win: 'Todo en orden. ¡Listo!',
+      miss: {
+        1: 'Primero el farolillo de un punto.',
+        2: 'Ahora, el farolillo de dos puntos.',
+        3: 'Ahora, el farolillo de tres puntos.',
+      },
+      help: { start: 'Empieza por el farolillo de un punto.' },
+    },
+    flower: {
+      ask: 'Pasa a {redo} por la flor.',
+      win: {
+        yellow: '¡{redo} ahora es amarillo!',
+        blue: '¡{redo} ahora es azul!',
+        red: '¡{redo} ahora es rojo!',
+        green: '¡{redo} ahora es verde!',
+      },
+      over: 'Pasa a {one} por la flor.',
+    },
+  },
+  pt: {
+    glow: {
+      ask: 'Desenhe um caminho menor para o {redo}.',
+      win: 'Luz na medida certa!',
+      spent: 'A luz do {out} acabou.',
+      shorter: 'Desenhe um caminho menor para o {out}.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Duas estrelas. Então, {one} duas vezes.',
+        blue: 'Duas gotas. Então, {one} duas vezes.',
+        red: 'Dois corações. Então, {one} duas vezes.',
+        green: 'Dois quadrados. Então, {one} duas vezes.',
+      },
+      win: '{one} duas vezes. Esperto!',
+      miss: {
+        yellow: 'Duas estrelas. Então, {one} duas vezes.',
+        blue: 'Duas gotas. Então, {one} duas vezes.',
+        red: 'Dois corações. Então, {one} duas vezes.',
+        green: 'Dois quadrados. Então, {one} duas vezes.',
+        late: 'Um chegou. O outro não.',
+      },
+      help: { one: 'Que luz ainda pode vir aqui?' },
+    },
+    hedgehog: {
+      ask: 'Leve o {redo} em volta do ouriço.',
+      win: 'Ainda dormindo. Muito bem!',
+      woke: 'Ih, duas luzes brilham demais! O ouriço acordou.',
+      around: 'Leve o {one} em volta do ouriço.',
+    },
+    sleepyhead: {
+      ask: 'Passe perto da caminha.',
+      win: 'Bom dia, dorminhoco!',
+      miss: { abed: 'Ainda dormindo. Passe perto da cama!' },
+      help: { who: 'Quem passa perto da cama?' },
+    },
+    mirror: {
+      ask: 'Veja por onde o outro voa.',
+      win: 'Espelhou direitinho!',
+      miss: 'Veja por onde o outro voa.',
+      help: { other: 'E o outro, aonde vai?' },
+    },
+    three: {
+      ask: 'Esta lanterna quer três.',
+      win: 'Os três juntos. Esperto!',
+      miss: { late: 'O {other} ainda estava aqui. Os três juntos!' },
+      help: { which: 'Quais três vão nesta lanterna?' },
+    },
+    round: {
+      ask: 'Espere o velho vaga-lume.',
+      win: 'Bem na hora. Esperto!',
+      miss: {
+        early: 'Espere o velho vaga-lume.',
+        late: 'O velho vaga-lume já passou. Mais curto?',
+        never: 'O velho vaga-lume nunca passa aqui.',
+      },
+      help: { when: 'Quando o velho vaga-lume passa aqui?' },
+    },
+    turn: {
+      ask: 'Primeiro a lanterna de um ponto.',
+      win: 'Tudo na ordem. Esperto!',
+      miss: {
+        1: 'Primeiro a lanterna de um ponto.',
+        2: 'Agora, a lanterna de dois pontos.',
+        3: 'Agora, a lanterna de três pontos.',
+      },
+      help: { start: 'Comece pela lanterna de um ponto.' },
+    },
+    flower: {
+      ask: 'Passe o {redo} por cima da flor.',
+      win: {
+        yellow: 'O {redo} ficou amarelo!',
+        blue: 'O {redo} ficou azul!',
+        red: 'O {redo} ficou vermelho!',
+        green: 'O {redo} ficou verde!',
+      },
+      over: 'Passe o {one} por cima da flor.',
+    },
+  },
+  it: {
+    glow: {
+      ask: 'Disegna a {redo} una strada più corta.',
+      win: 'Luce giusta giusta!',
+      spent: 'A {out} è finita la luce.',
+      shorter: 'Disegna a {out} una strada più corta.',
+    },
+    twins: {
+      ask: {
+        yellow: 'Due stelle. Allora {one} due volte.',
+        blue: 'Due gocce. Allora {one} due volte.',
+        red: 'Due cuori. Allora {one} due volte.',
+        green: 'Due quadrati. Allora {one} due volte.',
+      },
+      win: '{one} due volte. Furbo!',
+      miss: {
+        yellow: 'Due stelle. Allora {one} due volte.',
+        blue: 'Due gocce. Allora {one} due volte.',
+        red: 'Due cuori. Allora {one} due volte.',
+        green: 'Due quadrati. Allora {one} due volte.',
+        late: 'Una c’era già. L’altra no.',
+      },
+      help: { one: 'Quale lucina può venire ancora qui?' },
+    },
+    hedgehog: {
+      ask: 'Fai girare {redo} intorno al riccio.',
+      win: 'Dorme ancora. Bravo!',
+      woke: 'Ops, due lucine sono troppo forti! Il riccio si è svegliato.',
+      around: 'Fai girare {one} intorno al riccio.',
+    },
+    sleepyhead: {
+      ask: 'Vola vicino al lettino.',
+      win: 'Buongiorno, dormiglione!',
+      miss: { abed: 'Dorme ancora. Passa vicino al letto!' },
+      help: { who: 'Chi passa vicino al letto?' },
+    },
+    mirror: {
+      ask: 'Guarda dove vola l’altro.',
+      win: 'Specchio perfetto!',
+      miss: 'Guarda dove vola l’altro.',
+      help: { other: 'E l’altro dove va?' },
+    },
+    three: {
+      ask: 'Questa lanterna ne vuole tre.',
+      win: 'Tutti e tre insieme. Furbo!',
+      miss: { late: '{other} era ancora qui. Tutti e tre insieme!' },
+      help: { which: 'Quali tre vanno a questa lanterna?' },
+    },
+    round: {
+      ask: 'Aspetta la vecchia lucciola.',
+      win: 'Giusto in tempo. Furbo!',
+      miss: {
+        early: 'Aspetta la vecchia lucciola.',
+        late: 'La vecchia lucciola è già passata. Più corto?',
+        never: 'La vecchia lucciola non passa mai di qui.',
+      },
+      help: { when: 'Quando passa di qui la vecchia lucciola?' },
+    },
+    turn: {
+      ask: 'Prima la lanterna con un punto.',
+      win: 'Tutto in ordine. Furbo!',
+      miss: {
+        1: 'Prima la lanterna con un punto.',
+        2: 'Ora la lanterna con due punti.',
+        3: 'Ora la lanterna con tre punti.',
+      },
+      help: { start: 'Comincia dalla lanterna con un punto.' },
+    },
+    flower: {
+      ask: 'Fai passare {redo} sul fiore.',
+      win: {
+        yellow: '{redo} è diventato giallo!',
+        blue: '{redo} è diventato blu!',
+        red: '{redo} è diventato rosso!',
+        green: '{redo} è diventato verde!',
+      },
+      over: 'Fai passare {one} sul fiore.',
+    },
+  },
+};

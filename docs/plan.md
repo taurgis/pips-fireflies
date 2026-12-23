@@ -72,7 +72,7 @@ Most files have one owner for good: the package that lists them. These few chang
 
 ## 2. Foundation (wave 1)
 
-Every package also owns the tests of its files, in `tests/<same folder>/`, and the messages and CSS of its screens. New texts are written in Dutch and English; TR adds the other fourteen languages. Files copied from Wind-Ups keep all sixteen.
+Every package also owns the tests of its files, in `tests/<same folder>/`, and the messages and CSS of its screens. New texts are written in Dutch and English; TR adds the other fourteen languages. Files copied from Wind-Ups keep all sixteen. Since TR, a new text comes in all sixteen at once: a test refuses one that does not.
 
 ### A0 Foundation
 **Goal.** An empty but complete app that builds, tests, deploys and starts, with a working stub for every module.
