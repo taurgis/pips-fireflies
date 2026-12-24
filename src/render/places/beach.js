@@ -10,7 +10,7 @@
 
 import { BufferAttribute, BufferGeometry, Color, SphereGeometry, Vector3 } from 'three';
 import { blob, cyl, paint, ramp, ring, slab, soft, tube } from '../engine/geo.js';
-import { paintShore, shoreThings } from './beach-shore.js';
+import { homeShore, paintShore, shoreThings } from './beach-shore.js';
 import { createPlace } from './kit.js';
 import { layer, polygon, stone, tuft } from './shapes.js';
 
@@ -263,6 +263,7 @@ export default createPlace({
   // Two palms frame him; the castle and what he played with lie beside him.
   home: {
     dim: 0.7,
+    flat: (d) => ({ level: shoreThings(d), own: homeShore(d) }),
     litter: { make: shell, variants: 3, shade: 0.28 },
     props: [
       { make: palm, variants: 3, shade: 0.55, at: [[-3.4, -2.3, 1.05], [3.5, -2.9, 0.95, 2.6], [-6.4, 0.4, 1.1, 0.4], [6.6, -0.6, 1.05, 0.8]] },

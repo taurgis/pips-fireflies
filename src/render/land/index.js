@@ -124,6 +124,23 @@ function mixIn(geometry, sky, dim) {
 }
 
 /**
+ * The path of the moon on the water of one rise: broken glints from `low` to
+ * `high`, fewer and narrower the further off.
+ */
+function moonPath(made, { x, colour }, [low, high], z) {
+  /** Between -1 and 1, the same on every visit. */
+  const odd = (k) => Math.sin(k * 127.1) * Math.sin(k * 31.7 + 2);
+  for (let y = low + 0.04; y < high - 0.02; y += 0.062) {
+    const wide = 0.3 - 0.22 * y;
+    for (const side of [-1, 1]) {
+      const at = x + side * wide * 0.45 + odd(y + side) * wide * 0.8;
+      const long = wide * (0.22 + 0.5 * Math.abs(odd(y * 3 + side)));
+      dome(made, [at, y + odd(y * 7 + side) * 0.022, z], [long, 0.011], colour, 0.05, 6);
+    }
+  }
+}
+
+/**
  * The land of a place, `half` units to each side, in steps.
  * @param {string} name @param {number} half
  * @param {{ side: number, from: number }} [quiet] where the name stands beside Pip:
@@ -131,7 +148,7 @@ function mixIn(geometry, sky, dim) {
  */
 export function landSteps(name, half, quiet = { side: 0, from: 0 }) {
   const made = soup();
-  const { sky, dim, rises } = LANDS[name] ?? LANDS.garden;
+  const { sky, dim, moon, rises } = LANDS[name] ?? LANDS.garden;
   const steps = rises.map((entry, n) => () => {
     // Low enough to leave the night above it.
     const crest = (x) => entry.crest(x) * (n === 2 ? 0.72 : 0.92);
@@ -143,6 +160,11 @@ export function landSteps(name, half, quiet = { side: 0, from: 0 }) {
       if (Math.abs(x) < half + 1.5) THINGS[kind](made, [x, crest(x) - 0.06, z - 0.3], size, colour, HAZE[n]);
     }
     rise(made, { ...entry, crest, z, deep: 0.4, haze: HAZE[n], wide: half + 1, step: 0.42 }, -0.3, n * 3.1);
+    // Between him and the name, on whichever side that stands.
+    if (moon && n < 2) {
+      const x = moon.x * (quiet.side || 1);
+      moonPath(made, { ...moon, x }, [n ? rises[0].crest(x) * 0.92 : 0, crest(x)], z + 0.05);
+    }
   });
   return { steps, build: () => mixIn(made.build(), sky, dim) };
 }

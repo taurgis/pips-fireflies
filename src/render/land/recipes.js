@@ -18,6 +18,7 @@ const other = all.filter((_, i) => i % 2 === 1);
 /**
  * `sky`: the colour that everything far fades into, as low in the sky as the land.
  * `dim`: how much of its own light is left to the land.
+ * `moon`: the moon on the water, `x` beside Pip, on the two rises that are sea.
  */
 export const LANDS = {
   garden: { sky: '#2f6a68', dim: 0.8, rises: [
@@ -32,7 +33,7 @@ export const LANDS = {
     { colours: ['#3a2868', '#32235c', '#422e74'], crest: roll(0.35, 0.18, 0.5, 1.3, 1), things: spread('shroom', other, 1.4, ['#c06a94', '#5aa898', '#bc9054', '#8874bc']) },
     { colours: ['#3d3072', '#372a68', '#45367c'], crest: roll(0.9, 0.25, 0.42, 1.1, 3), things: spread('shroom', half, 2, ['#6a58a8', '#8e5a94', '#527c98']) },
     { colours: ['#463985', '#40337a', '#4d418e'], crest: roll(1.5, 0.35, 0.33, 0.9, 0), things: spread('shroom', other, 2.5, ['#584a98', '#51458e']) }] },
-  beach: { sky: '#54709a', dim: 0.76, rises: [
+  beach: { sky: '#54709a', dim: 0.76, moon: { x: 1.2, colour: '#e6f6ff' }, rises: [
     { colours: ['#3f7494', '#467c9c', '#3a6c8c'], crest: flat(0.5), things: [] },
     { colours: ['#3a688c', '#346288', '#417092'], crest: flat(1.02), things: [{ kind: 'sail', x: 2.4, size: 0.75, colour: '#d8cbb4' }, { kind: 'sail', x: -3.4, size: 0.55, colour: '#cc9c90' }] },
     { colours: ['#4a6a8a', '#446284', '#507290'], crest: (x) => 1.28 + Math.max(0, Math.sin(x * 0.42 + 1.2)) ** 2 * 1.1, things: [{ kind: 'beam', x: 5.1, size: 1.1, colour: '#cabcae' }] }] },

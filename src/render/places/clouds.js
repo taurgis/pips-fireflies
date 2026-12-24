@@ -122,6 +122,10 @@ function sky(d) {
   return parts;
 }
 
+/** Clouds further from the sun: behind his own on the start screen, which is the pale one. */
+const ROSY = { dark: new Color('#9a5f8c'), light: new Color('#dcaab4'), gradient: 0.7 };
+const MAUVE = { dark: new Color('#835489'), light: new Color('#bd8fb2'), gradient: 0.7 };
+
 /** The round cloud that carries Pip on the start screen, seen as a whole. */
 const SEAT = { z: 0.35, x: 2.45, deep: 1.55 };
 /** Around its rim, `n` spots from angle to angle; 0 is to the right, a quarter turn is towards us. */
@@ -136,17 +140,18 @@ function homeSky(d) {
   return {
     level: [...rainbow(), ...gaps(d, rnd), ...birds()],
     own: [
-      // Its shade falls towards us, so that it stands off the sky below.
-      disc({ x: 0.1, z: SEAT.z + 0.3, rx: SEAT.x * 1.02, rz: SEAT.deep * 1.04, sides: 30, y: layer(0) }, '#c288a6'),
-      disc({ x: 0, z: SEAT.z, rx: SEAT.x * 0.9, rz: SEAT.deep * 0.86, sides: 30, y: layer(1) }, '#fff1e2', 0.1),
-      ...puffs(d, rim, '#fff1e2', layer(1) + 0.001, 0.1),
+      // A deep edge of shade all round it, more towards us, so that it stands off the sky.
+      disc({ x: 0.1, z: SEAT.z + 0.34, rx: SEAT.x * 1.38, rz: SEAT.deep * 1.46, sides: 34, y: layer(0) }, '#ae749c'),
+      disc({ x: 0.08, z: SEAT.z + 0.28, rx: SEAT.x * 1.24, rz: SEAT.deep * 1.3, sides: 34, y: layer(0) + 0.0008 }, '#85558e'),
+      disc({ x: 0, z: SEAT.z, rx: SEAT.x * 0.9, rz: SEAT.deep * 0.86, sides: 30, y: layer(1) }, '#fff6ea', 0.35),
+      ...puffs(d, rim, '#fff6ea', layer(1) + 0.001, 0.35),
     ],
   };
 }
 
 /** Full heads of cloud all round him: high behind, lower at his sides, low along the front. */
 function homeSeat(d) {
-  const head = ([x, z], r, y) => blob({ c: [x, y, z], r: [r, r * 0.74, r * 0.8], seg: d.mid }, WHITE);
+  const head = ([x, z], r, y) => blob({ c: [x, y, z], r: [r, r * 0.74, r * 0.8], seg: d.mid }, WHITE, 0.3);
   const ring = (from, to, n, r, y) => around(from, to, n)
     .map(([x, z], i) => head([x * 0.95, SEAT.z + (z - SEAT.z) * 0.92], r - (i % 2) * 0.1, y));
   return [
@@ -175,8 +180,8 @@ const LILAC = new Color('#a983c8');
 const MORNING = new Color('#f4ab86');
 
 /** A heap of cloud beside the board. */
-function heap(d, rnd, variant) {
-  const colour = variant === 1 ? PEACH : WHITE;
+function heap(d, rnd, variant, colours = [WHITE, PEACH]) {
+  const colour = colours[variant === 1 ? 1 : 0];
   const parts = [blob({ c: [0, 0.34, 0], r: [0.85, 0.6, 0.72], seg: d.big }, colour)];
   for (const [x, z, r] of [[-0.8, 0.14, 0.52], [0.78, 0.08, 0.58], [-0.3, -0.42, 0.55], [0.34, 0.42, 0.45], [1.3, 0.24, 0.32]]) {
     parts.push(blob({ c: [x, r * 0.5, z], r: [r, r * (0.78 + rnd() * 0.12), r], seg: d.mid }, colour));
@@ -185,10 +190,15 @@ function heap(d, rnd, variant) {
 }
 
 /** A little cloud on its own. */
-function wisp(d, rnd, variant) {
-  const colour = variant === 1 ? PEACH : WHITE;
+function wisp(d, rnd, variant, colours = [WHITE, PEACH]) {
+  const colour = colours[variant === 1 ? 1 : 0];
   return [[0, 0, 0.3], [0.32, 0.05, 0.21], [-0.3, 0.08, 0.19]].map(([x, z, r]) => blob({ c: [x, r * 0.5, z], r: [r, r * (0.66 + rnd() * 0.1), r * 0.85], seg: d.small }, colour));
 }
+
+/** The same, far enough from the sun to stay behind Pip's own cloud. */
+const farHeap = (d, rnd, variant) => heap(d, rnd, variant, [ROSY, MAUVE]);
+
+const farWisp = (d, rnd, variant) => wisp(d, rnd, variant, [ROSY, MAUVE]);
 
 /** An obstacle: a plump little night cloud, as wide as the line has to go round. */
 function round(d, radius, rnd) {
@@ -229,7 +239,17 @@ export default createPlace({
   paint: dawn,
   edge: { gap: 0.62, make: edgeMark },
   flat: sky,
-  home: { dim: 0.66, flat: homeSky, seat: homeSeat, litter: { make: wisp, variants: 2, shade: 0.4 } },
+  // Few and darker, with open sky round his cloud and behind the name.
+  home: {
+    dim: 0.66,
+    flat: homeSky,
+    seat: homeSeat,
+    props: [
+      { make: farHeap, variants: 2, shade: 0.8, at: [[-5.4, -2.9, 1], [-5.2, 1.7, 0.9], [6.8, -3.3, 0.8], [-3.6, -4.2, 0.7], [4.4, -4.3, 0.6], [-4.8, 5.8, 0.95], [5.4, 6.8, 0.9], [-1.6, 8.8, 0.9]] },
+      { make: farHeap, variants: 2, shade: 0.8, extra: true, at: [[-9.2, -1.2, 1.3], [9.6, 0.8, 1.1], [-8.6, 7.8, 1.3], [8.8, 11.4, 1.2], [-4.2, 12.4, 1.1], [2.6, 12, 0.9], [-7.6, 16.2, 1.2], [1.8, 17, 1]] },
+      { make: farWisp, variants: 2, shade: 0.4, at: [[2.6, 4.6, 0.8], [-2.9, 5.2, 0.7], [1.1, 9.8], [-3.4, 10, 0.9], [3.8, 9.2, 0.8]] },
+    ],
+  },
   props: [
     {
       make: heap, variants: 2, shade: 1.1, at: [
