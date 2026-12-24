@@ -180,7 +180,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
 - **Depth.** Lines, signs and glow all lie on the ground. Give each its own height or `renderOrder`, or they flicker on old devices. Lines write no depth: what lies on top follows from the order of their triangles in the index.
 - **Added light** (`AdditiveBlending`) disappears on snow and sand. Places with `glow` under 0.7 paint it instead.
-- **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
+- **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. `touchmove` is stopped too: `touch-action` does not stop a fling, and the tap after a quick swipe, on a button also, only ends it. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
 - **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
 - **The browser test takes long.** The workflow shares its files out over five runners. One share of it: `node --import ./tests/helpers/register.mjs --test --test-shard=1/5 tests/e2e/*.e2e.mjs`, after `npm run build`.

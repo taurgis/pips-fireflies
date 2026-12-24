@@ -191,3 +191,10 @@ test('dispose removes every listener', () => {
   input.dispose();
   assert.equal(page.canvas.count() + page.window.count(), 0);
 });
+
+test('a swipe over the board cannot fling: the next tap, on a button too, stays a tap', () => {
+  const { page, input } = open();
+  assert.ok(page.canvas.fire('touchmove', { cancelable: true }).defaultPrevented);
+  input.dispose();
+  assert.equal(page.canvas.fire('touchmove', { cancelable: true }).defaultPrevented, false);
+});
