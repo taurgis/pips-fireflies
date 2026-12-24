@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { Scene, Vector3 } from 'three';
 import { createSession } from '../../../src/core/session.js';
 import { createPipAhead } from '../../../src/render/pip/ahead.js';
-import { pipGeometry } from '../../../src/render/pip/pipModel.js';
-import { PIP_DETAIL } from '../../../src/render/engine/geo.js';
+import { pipGeometry } from '../../../src/render/pip/fox/shape.js';
+import { LEVELS } from '../../../src/levels/index.js';
+import { anchors } from '../../../src/render/places/anchors.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { createBoard } from '../../../src/render/scene/BoardScene.js';
 import { createHost } from '../../../src/render/scene/host.js';
@@ -58,11 +59,13 @@ test('the finger wins from a hand, and a hand from a hint', async () => {
 
 test('a hint keeps his eyes for a while, and then he looks at the child again', async () => {
   const { scene, pip, run } = host();
+  await run(1);
+  const rest = bone(scene, 'head').rotation.x;
   pip.hint({ x: 4, z: -5 });
   await run(3);
-  assert.ok(bone(scene, 'head').rotation.x < -0.4, 'up at the lantern');
+  assert.ok(bone(scene, 'head').rotation.x < rest - 0.15, 'up at the lantern');
   await run(6);
-  assert.ok(bone(scene, 'head').rotation.x > -0.4, 'down again');
+  assert.ok(bone(scene, 'head').rotation.x > rest - 0.05, 'down again');
 });
 
 test('a mood is not ended by the clock of the mood before it', async () => {
@@ -72,17 +75,40 @@ test('a mood is not ended by the clock of the mood before it', async () => {
   pip.mood('point');
   await run(1);
   scene.updateMatrixWorld(true);
-  const paw = bone(scene, 'pawL').getWorldPosition(new Vector3());
-  assert.ok(paw.y > 0.6, `still pointing: ${paw.y}`);
+  // One front paw up: which one depends on the side he points to.
+  const [left, right] = ['pawL', 'pawR'].map((name) => bone(scene, name).getWorldPosition(new Vector3()).y);
+  assert.ok(Math.abs(left - right) > 0.3, `still pointing: ${left}, ${right}`);
+});
+
+test('pointing, he stays facing the child and looks to the side of the thing named', async () => {
+  const { scene, pip, run } = host();
+  const body = () => fox(scene).parent.rotation.y;
+  const head = () => fox(scene).getObjectByName('head').rotation.y;
+  // The child sits towards +z. A lamp far up to the right is behind him.
+  pip.hint({ x: 1.5, z: -4 });
+  pip.mood('point');
+  await run(1.5);
+  assert.ok(Math.abs(body()) < 0.05, `his back to nobody: ${body()}`);
+  assert.ok(head() > 0.4 && head() < 1.2, `head to the right: ${head()}`);
+});
+
+test('no light, lantern, flower or nest of any level lies where he would cover it', () => {
+  const { pip } = anchors();
+  for (const level of LEVELS) {
+    for (const thing of [level.flies, level.lamps, level.flowers ?? [], level.sleepers ?? []].flat()) {
+      // His ears reach about this far up the screen, on the ground of the board.
+      assert.ok(Math.hypot(thing.at[0] - pip.x, thing.at[1] - pip.z) > 1.65, `level ${level.id}: ${thing.at}`);
+    }
+  }
 });
 
 test('steps that were not run are run when he is wanted, and give the same shape', () => {
-  const whole = pipGeometry(PIP_DETAIL.balanced);
+  const whole = pipGeometry('balanced');
   for (const ran of [0, 3, 99]) {
     const ahead = createPipAhead();
     ahead.steps.slice(0, ran).forEach((step) => step());
     const pip = ahead.make();
-    const { geometry } = pip.group.children[0];
+    const { geometry } = pip.group.getObjectByName('pip');
     assert.equal(geometry.attributes.position.count, whole.attributes.position.count);
     assert.equal(geometry.userData.line, whole.userData.line);
     pip.dispose();

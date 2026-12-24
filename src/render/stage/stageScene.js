@@ -20,7 +20,7 @@ import { lightHex } from '../figures/shared.js';
 import { jarColour } from '../../shared/jar-colours.js';
 import { createPipAhead } from '../pip/ahead.js';
 import { createGarden, SCALE } from './garden.js';
-import { BESIDE, FLIGHTS, jarLayout, orbit, pipLayout, TILT } from './layout.js';
+import { BESIDE, FLIGHTS, jarLayout, orbit, pipLayout, standAside, TILT } from './layout.js';
 import { createMound, disposeMound, figureSteps, MOUNDS } from './make.js';
 
 installToonShading();
@@ -73,6 +73,7 @@ export function createStageScene() {
   /** 0 to 1: how far the figures have come in. */
   let arrived = 0;
   let jumping = 0;
+  let way = 0;
   /** key of a jar -> seconds it still dances */
   const dancing = new Map();
   /** @type {(() => void)[]} what is still to be made */
@@ -134,7 +135,7 @@ export function createStageScene() {
     flies.show(arrived > 0 ? FLIGHTS.length + beside.length : 0);
     glow.begin();
     FLIGHTS.forEach((flight, i) => {
-      const at = orbit(i, time);
+      const at = orbit(i, time, way);
       // They come in from above, from their own side.
       const far = 1 - k;
       const px2 = px + unit * (at.x + Math.sign(at.x || 1) * 2.4 * far);
@@ -223,7 +224,8 @@ export function createStageScene() {
   function preparePip() {
     if (made.pip) return;
     made.pip = { nodes: [] };
-    const fox = createPipAhead({ preset: 'high' });
+    // Finer only where the device can spare it: the start screen has a budget of triangles.
+    const fox = createPipAhead({ preset: preset === 'high' ? 'high' : 'balanced' });
     queue = [
       ...Array.from({ length: WAIT }, () => () => {}),
       ...fox.steps,
@@ -285,7 +287,7 @@ export function createStageScene() {
     /** Something comes in, jumps or dances, or is still being made. */
     get lively() {
       const leaping = mode === 'pip' && !calm && Boolean(made.pip?.pip?.busy);
-      return queue.length > 0 || garden.busy || garden.fading || arrived < 1 || jumping > 0 || dancing.size > 0 || leaping;
+      return queue.length > 0 || garden.busy || garden.fading || arrived < 1 || jumping > 0 || way > 0 || dancing.size > 0 || leaping;
     },
     /** Everything of the screen that is up has come in. */
     get settled() { return queue.length === 0 && !garden.busy && !garden.fading && arrived >= 1; },
@@ -366,6 +368,7 @@ export function createStageScene() {
           jumping -= dt;
           if (jumping <= 0) made.pip?.pip?.setPose('idle');
         }
+        way = standAside(way, jumping > 0, dt);
         if (!calm) {
           time += dt;
           if (mode === 'pip') made.pip?.pip?.update(dt);
