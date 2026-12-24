@@ -52,12 +52,11 @@ export function createHome(root, callbacks) {
     }, [icon('back', 'home')]);
   }
 
-  /** Pip in the canvas of the start screen: a tap makes him jump. */
+  /** Pip in the canvas of the start screen, which is all of it: a tap on him makes him jump. */
   function showPip() {
-    const { stage: area, figures } = screen;
-    const canvas = stage.mount(area, (view) => view.showPip(...figures));
-    if (!canvas) return;
-    canvas.onclick = () => {
+    const { stage: area, open: whole, name, quality, figures } = screen;
+    if (!stage.mount(whole, (view) => view.showPip(...figures), { room: area, name, quality })) return;
+    area.onclick = () => {
       stage.dance();
       // The note of a firefly; with calm motion there is still this.
       callbacks.onSfx('pick');
@@ -67,6 +66,8 @@ export function createHome(root, callbacks) {
   /** @param {ScreenName} [name] @param {ScreenName|null} [from] the screen that was left */
   function open(name = 'start', from = null) {
     clear();
+    // A start screen that is only drawn again keeps what it has.
+    if (name !== 'start') stage.leave();
     if (name === 'start') leave();
     else if (!leaveLayer) {
       leaveLayer = callbacks.onLayer(name, () => {
@@ -102,6 +103,7 @@ export function createHome(root, callbacks) {
     close() {
       leave();
       clear();
+      stage.leave();
     },
   };
 }

@@ -75,6 +75,9 @@ export function createDrawInput(canvas, handlers) {
   // A long press must not open a menu over the line.
   const menu = (event) => event.preventDefault();
   const away = () => release();
+  // A quick swipe must not fling: `touch-action: none` does not stop a browser from
+  // using the next tap, on a button too, to end the fling.
+  const still = (event) => event.preventDefault();
 
   function release() {
     if (finger !== null) letGo(false);
@@ -87,6 +90,7 @@ export function createDrawInput(canvas, handlers) {
     ['lostpointercapture', lost], ['contextmenu', menu],
   ];
   for (const [type, listener] of listeners) canvas.addEventListener(type, listener);
+  canvas.addEventListener('touchmove', still, { passive: false });
   window.addEventListener('blur', away);
 
   return {
@@ -98,6 +102,7 @@ export function createDrawInput(canvas, handlers) {
     dispose() {
       release();
       for (const [type, listener] of listeners) canvas.removeEventListener(type, listener);
+      canvas.removeEventListener('touchmove', still);
       window.removeEventListener('blur', away);
       keyboard.dispose();
     },

@@ -21,6 +21,10 @@ export function createStageHost(createView, onSettled) {
   let failed = false;
   let frame = 0;
   let size = '';
+  /** @type {HTMLElement|null} Pip's part of a canvas that is larger than it */
+  let room = null;
+  /** @type {Element|null} the name, which the picture behind keeps dark */
+  let name = null;
   let told = false;
   const pace = createPace();
 
@@ -31,11 +35,22 @@ export function createStageHost(createView, onSettled) {
     onSettled?.();
   }
 
+  /** Where the name shows on the canvas. */
+  function nameBox() {
+    if (!name) return null;
+    const from = canvas.getBoundingClientRect();
+    const { left, top, width, height } = name.getBoundingClientRect();
+    return { x: left - from.left, y: top - from.top, width, height };
+  }
+
   function fit() {
-    const next = `${canvas.clientWidth}x${canvas.clientHeight}`;
+    // The canvas and the room count from the same corner, that of the screen.
+    const own = room && { x: room.offsetLeft, y: room.offsetTop, width: room.offsetWidth, height: room.offsetHeight };
+    const title = nameBox();
+    const next = `${canvas.clientWidth}x${canvas.clientHeight} ${[own, title].map((box) => box && Object.values(box).map(Math.round))}`;
     if (next === size) return;
     size = next;
-    view.resize();
+    view.resize(own, title);
   }
 
   function tick(now) {
@@ -74,10 +89,16 @@ export function createStageHost(createView, onSettled) {
      * Put the canvas in `parent` and draw it from now on.
      * @param {HTMLElement} parent already on the page
      * @param {(view: import('../../contracts.js').StageView) => void} setup says what to show
+     * @param {Object} [screen] the start screen, where `parent` is all of it
+     * @param {HTMLElement} [screen.room] where Pip stays
+     * @param {Element} [screen.name] where the name stands
+     * @param {'auto'|import('../../contracts.js').QualityPreset} [screen.quality] the chosen picture quality
      * @returns {HTMLCanvasElement | null}
      */
-    mount(parent, setup) {
+    mount(parent, setup, screen = {}) {
       stop();
+      room = screen.room ?? null;
+      name = screen.name ?? null;
       create();
       if (!view) {
         settle();
@@ -85,6 +106,7 @@ export function createStageHost(createView, onSettled) {
       }
       parent.append(canvas);
       view.setCalm(isCalm());
+      view.setQuality?.(screen.quality ?? 'auto');
       setup(view);
       size = '';
       fit();
@@ -92,6 +114,8 @@ export function createStageHost(createView, onSettled) {
       frame = window.requestAnimationFrame(tick);
       return canvas;
     },
+    /** The start screen is left: what its place made is freed. */
+    leave: () => view?.leave?.(),
     /** A screen without pictures is up: nothing will come in here. */
     none: settle,
     /** @param {string} [key] a jar; without it, Pip */

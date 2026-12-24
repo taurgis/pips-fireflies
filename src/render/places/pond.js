@@ -10,7 +10,7 @@ import { Color } from 'three';
 import { blob, cyl, soft } from '../engine/geo.js';
 import { anchors } from './anchors.js';
 import { createPlace } from './kit.js';
-import { disc, flatMesh, layer, polygon, random, stone } from './shapes.js';
+import { disc, flatMesh, grouped, layer, polygon, random, stone } from './shapes.js';
 
 const PAD = '#358a60';
 const PAD_RIM = '#1f6a55';
@@ -58,7 +58,7 @@ function lilyPad([x, z, r, turn], sides) {
       [x + Math.sin(a) * side, z + Math.cos(a) * side],
     ], VEIN, layer(2));
   });
-  return [leaf(r * 1.1, PAD_RIM, layer(0)), leaf(r * 0.94, PAD, layer(1)), ...veins];
+  return grouped(x, z, [leaf(r * 1.1, PAD_RIM, layer(0)), leaf(r * 0.94, PAD, layer(1)), ...veins]);
 }
 
 /** A stroke of moving water: a flat bent line that is thin at both ends. */
@@ -116,10 +116,10 @@ function moonInWater() {
   // Each band: from and to (parts of the radius), and how far the water pushed it aside.
   const bands = [[-0.99, -0.36, 0], [-0.24, 0.06, 0.2], [0.18, 0.42, -0.17], [0.56, 0.7, 0.26], [0.85, 0.93, -0.12]];
   const glints = [[-1.45, -0.35, 0.6], [1.35, -0.55, 0.45], [-1.2, 0.55, 0.45], [1.3, 0.55, 0.7], [-0.45, 1.08, 0.95], [0.55, 1.34, 0.5]];
-  return [
+  return grouped(x, z, [
     ...bands.map(([from, to, aside]) => slice(x + aside, z, 0.86, from, to, MOON, 0.45)),
     ...glints.map(([dx, dz, long]) => ripple(x + dx, z + dz, long, '#c6f4e8', layer(2))),
-  ];
+  ]);
 }
 
 /** Pip's raft, flat on the water so that he stands on it: round logs and two ties. */
@@ -142,6 +142,26 @@ function raft() {
   }
   return [...parts, ripple(x - 0.2, z + 1.2, 1.3, '#9fdede'), ripple(x + 1.4, z + 0.3, 0.6, '#9fdede')];
 }
+
+/** The raft on the start screen: large enough to carry Pip as he sits there. */
+function homeRaft() {
+  const { pip } = anchors();
+  return raft().map((shape) => shape.translate(-pip.x, 0, -(pip.z + 0.08)).scale(2.15, 1, 1.45).translate(0.2, 0, 0.3));
+}
+
+/** Around Pip: the moon beside him in the water, and his raft. */
+function homeWater(d) {
+  const { moon } = anchors();
+  return {
+    level: [...water(d), ...PADS.flatMap((pad) => lilyPad(pad, d.rich ? 18 : 10))],
+    own: [...moonInWater().map((shape) => shape.translate(-3.7 - moon.x, 0, -3.1 - moon.z)), ...homeRaft()],
+  };
+}
+
+/** A small pad, some with a flower: what floats at the front of the start screen. */
+const floating = (d, rnd, variant) => [
+  ...lilyPad([0, 0, 0.55, rnd() * 6], 10), ...(variant ? lily(d, rnd, variant - 1).map((g) => g.scale(0.85, 0.85, 0.85)) : []),
+];
 
 /** Reed: a clump of long leaves with brown cattails above them. */
 function reed(d, rnd, variant) {
@@ -287,6 +307,7 @@ export default createPlace({
   pools: [[3.1, -6.6, 3.6, '#9fe8e0', 0.5], [-7, -2, 5, '#093a52', 0.4], [5.5, 9, 6, '#093a52', 0.35]],
   edge: { gap: 0.62, make: edgeMark },
   flat: (d) => [...water(d), ...PADS.flatMap((pad) => lilyPad(pad, d.rich ? 18 : 10)), ...moonInWater(), ...raft()],
+  home: { dim: 0.85, flat: homeWater, litter: { make: floating, variants: 4 } },
   props: [
     {
       make: reed, variants: 2, shade: 0.5, at: [

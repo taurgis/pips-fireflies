@@ -1,12 +1,15 @@
 /**
  * @file Pip on the start screen and the light jars, in one canvas of their own.
- * What it shows is in stageScene.js. It draws only when the picture changed.
+ * What it shows is in stageScene.js. It draws only when the picture changed. On
+ * the start screen the canvas is the whole screen, and what stands still behind
+ * Pip is drawn once and laid under him from then on (print.js).
  */
 
 import { WebGLRenderer } from 'three';
 import { describeDevice } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
+import { createPrint } from './print.js';
 import { createStageScene } from './stageScene.js';
 
 /** @typedef {import('../../contracts.js').StageView} StageView */
@@ -16,12 +19,32 @@ export function createStage(canvas) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   // The same colours as the board.
   renderer.toneMapping = GRADE;
+  renderer.autoClear = false;
   const content = createStageScene();
+  const print = createPrint(renderer);
   const old = isOld(describeDevice(renderer));
   let lost = false;
+  /** How sharp and how full the picture is: the chosen quality, or the middle one for 'auto'. */
+  let preset = /** @type {import('../../contracts.js').QualityPreset} */ ('balanced');
+  /** Pip's part of a canvas that is the whole screen, and the name's, or null. */
+  let room = null;
+  let title = null;
 
   function draw() {
-    if (!lost) renderer.render(content.scene, content.camera);
+    if (!lost) print.draw(content);
+  }
+
+  /** @param {import('../../contracts.js').CanvasBox|null} [nextRoom] @param {import('../../contracts.js').CanvasBox|null} [nextName] */
+  function resize(nextRoom, nextName) {
+    if (nextRoom !== undefined) [room, title] = [nextRoom, nextName ?? null];
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    renderer.setPixelRatio(pixelRatioFor(preset, window.devicePixelRatio, width, height, old));
+    renderer.setSize(width, height, false);
+    content.resize(width, height, room, title);
+    content.update(0);
+    draw();
   }
 
   canvas.addEventListener('webglcontextlost', (event) => {
@@ -30,6 +53,7 @@ export function createStage(canvas) {
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
+    print.free();
     draw();
   });
 
@@ -43,18 +67,20 @@ export function createStage(canvas) {
     update(dt) {
       if (content.update(dt)) draw();
     },
-    resize() {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (!width || !height) return;
-      renderer.setPixelRatio(pixelRatioFor('balanced', window.devicePixelRatio, width, height, old));
-      renderer.setSize(width, height, false);
-      content.resize(width, height);
-      content.update(0);
-      draw();
+    resize,
+    setQuality(choice) {
+      const next = choice === 'auto' ? 'balanced' : choice;
+      if (next === preset) return;
+      preset = next;
+      content.setQuality(preset);
+    },
+    leave() {
+      content.leave();
+      print.free();
     },
     dispose() {
       content.dispose();
+      print.dispose();
       renderer.dispose();
     },
   };

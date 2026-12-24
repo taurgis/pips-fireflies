@@ -118,6 +118,32 @@ function water(d) {
   return parts;
 }
 
+/**
+ * The shore behind Pip on the start screen, where the sea of a level would lie
+ * in a heap: a sea that is lighter in the shallows, one line of surf, and the
+ * moon on the water behind him. In the units of the place.
+ * @param {{ rich: boolean }} d
+ */
+export function homeShore(d) {
+  const step = d.rich ? 0.35 : 0.7;
+  const along = Array.from({ length: Math.ceil(32 / step) + 1 }, (_, i) => {
+    const x = i * step - 16;
+    return { x, z: -3.25 + 0.11 * Math.sin(x * 1.35) + 0.05 * Math.sin(x * 3.1 + 1), out: [0, -1], walked: x };
+  });
+  const rnd = random(47);
+  const glints = Array.from({ length: d.rich ? 12 : 6 }, (_, i) => {
+    const near = i / (d.rich ? 11 : 5);
+    const [x, z] = [1.95 + (rnd() - 0.5) * (0.4 + near * 0.9), -4.3 + near * 0.8];
+    return disc({ x, z, rx: 0.12 + near * 0.2 + rnd() * 0.12, rz: 0.035, sides: 8, y: layer(2) + 0.001, glow: 0.75 }, '#e6f6ff');
+  });
+  return [
+    band(along, 0.08, 1.0, '#2f86ad', SEA, layer(0) + 0.001, 0.12),
+    band(along, 0.02, 0.3, '#7ce9da', '#2f86ad', layer(1), 0.4, 0.06),
+    band(along, -0.08, 0.08, FOAM, FOAM, layer(2), 0.55, 0.05),
+    ...glints,
+  ];
+}
+
 /** A thin wavy stripe, left in the sand by the water. */
 function ripple(x, z, long, phase, colour) {
   const points = [];

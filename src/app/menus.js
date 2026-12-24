@@ -118,6 +118,7 @@ export function createMenus({
         updateReady,
         evening: false,
         levels: levels.map(({ id, place, dots }) => ({ id, place, dots })),
+        quality: state().save.quality,
       };
     },
     onPlay(levelId) {

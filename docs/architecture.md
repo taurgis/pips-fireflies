@@ -41,7 +41,8 @@ flowchart LR
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them; `guide` lays one pale line beneath them, for help. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
 | `render/places/index.js` | `placeFor(name)` → `Place`, and `freeScenery(object)` for what a place made. A place is a recipe for `kit.js`, which says what it holds; `garden.js` shows one. `steps(preset)` does the work of `build` ahead, in small pieces |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
-| `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen the canvas is the whole screen: Pip has his part of it (`resize(room, name)`), `garden.js` puts the place around him, and `print.js` draws what stands still once and lays it under him from then on |
+| `render/land/index.js` | `landSteps(name, half)`: the painted land behind a place, one drawing without a lamp. `recipes.js` says what lies there; `paint.js` is the same file as in Pip's Starfish |
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
@@ -112,7 +113,7 @@ src/app/                game, visit, pip-shows, place-ahead, guard, state, menus
 src/core/               rules, session, solver, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
-src/render/{engine,pip,figures,lines,places,scene,stage}/
+src/render/{engine,pip,figures,lines,places,scene,stage,land}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts}/
 tools/                  levels, brand, privacy, licences, lint rules, meters
@@ -158,6 +159,8 @@ The counts include the shadow and ink passes, for the fullest level: 4 lights, 4
 
 Of the triangles of a frame, the place and the obstacles of a level take at most 60,000 on High, 30,000 on Balanced and 14,000 on Battery saver, shadow and ink passes included. To stay there, only the obstacles cast a shadow; what stands around the board has its shadow painted on the ground. `tests/render/places/` holds every place to this.
 
+The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, counting everything in it, also what is drawn once (`tests/render/stage/start.test.js`). Its still part is kept as a picture, so a frame draws Pip, the fireflies, what moves far off and that picture: under 60% of the frame time of level 21.
+
 **Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. It steps down when two windows of 3 seconds stay under 26 frames a second. It climbs only at a level load, after four windows at 57 or more, on trial. An old device never climbs.
 
 **No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, its bushes and stones too. Then every mesh is drawn once, alone, into a single pixel, also the figures and lines that are not there yet: much of a shader program is only made at its first draw, and on an old tablet the first level would hitch. The echo of the sound is made after the first tap, a few milliseconds at a time while nothing moves. The engine and the board are made after the start screen is drawn, and Pip in small steps of his own (`render/pip/ahead.js`). The start screen makes its own figures the same way and says when they are all in (`onSettled`). The scenery of the next place is made in such steps while the last level before it is still on the screen, and behind the start screen for every place the night map can open; so are the bushes and stones of the levels that can come next (`app/place-ahead.js`). A change of place then builds nothing at the tap.
@@ -180,7 +183,7 @@ Of the triangles of a frame, the place and the obstacles of a level take at most
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
 - **Depth.** Lines, signs and glow all lie on the ground. Give each its own height or `renderOrder`, or they flicker on old devices. Lines write no depth: what lies on top follows from the order of their triangles in the index.
 - **Added light** (`AdditiveBlending`) disappears on snow and sand. Places with `glow` under 0.7 paint it instead.
-- **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
+- **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. `touchmove` is stopped too: `touch-action` does not stop a fling, and the tap after a quick swipe, on a button also, only ends it. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
 - **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
 - **The browser test takes long.** The workflow shares its files out over five runners. One share of it: `node --import ./tests/helpers/register.mjs --test --test-shard=1/5 tests/e2e/*.e2e.mjs`, after `npm run build`.

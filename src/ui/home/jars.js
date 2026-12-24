@@ -96,8 +96,6 @@ export function createJarShelf({ callbacks, back, stage }) {
         return back;
       }
       const canvas = stage.mount(body, (view) => view.showJars(places));
-      // A tap goes to the jar under it, not to what the canvas did before.
-      if (canvas) canvas.onclick = null;
       // The one earned last hops, without its sound: the button that led here has one.
       if (canvas && newest && 'feat' in newest && feats.includes(newest.feat)) stage.dance(newest.feat);
       return back;

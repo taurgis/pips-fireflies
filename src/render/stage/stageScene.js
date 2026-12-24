@@ -1,25 +1,27 @@
 /**
- * @file What the canvas of the start screen and the jars shows: Pip on a mound
- * with fireflies around him, or the jars, each in the place the page gives it.
- * Only Three.js objects, so tests can count them; StageView.js draws them.
+ * @file What the canvas of the start screen and the jars shows: Pip with fireflies
+ * around him, or the jars, each in the place the page gives it. On the start screen
+ * Pip has a room of the canvas and the place itself is around him (garden.js); on
+ * the jar page he sits on a mound. Only Three.js objects, so tests can count them;
+ * StageView.js draws them.
  *
  * One world unit is one CSS pixel. Everything is made ahead in small steps, one
  * with each update, and nothing moves until it is all there: a step that takes
- * long on an old tablet then does not show as a stutter. The fireflies fly in,
- * and the jars pop up, after the last one.
+ * long on an old tablet then does not show as a stutter. Land and ground come
+ * first, then Pip, then what stands around him; the fireflies fly in, and the jars
+ * pop up, after the last one.
  */
 
-import { CircleGeometry, Mesh, MeshBasicMaterial, OrthographicCamera, Scene } from 'three';
+import { OrthographicCamera, Scene } from 'three';
 import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
-import { createFireflies, FLY_HEIGHT } from '../figures/firefly.js';
+import { FLY_HEIGHT } from '../figures/firefly.js';
 import { lightHex } from '../figures/shared.js';
 import { jarColour } from '../../shared/jar-colours.js';
-import { atlasSteps } from '../lines/atlas.js';
-import { createGlow } from '../lines/index.js';
 import { createPipAhead } from '../pip/ahead.js';
-import { createJars } from './jars.js';
+import { createGarden, SCALE } from './garden.js';
 import { BESIDE, FLIGHTS, jarLayout, orbit, pipLayout, TILT } from './layout.js';
+import { createMound, disposeMound, figureSteps, MOUNDS } from './make.js';
 
 installToonShading();
 
@@ -32,12 +34,6 @@ const WAIT = 2;
 /** A firefly's size beside Pip, in his units, and in a jar, in the jar's. */
 const FLY = 0.46;
 const INSIDE = 0.72;
-/** Far to the left of every screen: drawn, so that its shader is made, and not seen. */
-const AWAY = -1e5;
-const MOUNDS = Object.freeze({
-  garden: '#2f7a55', pond: '#2b7d85', forest: '#6b4a8c', beach: '#d8b67c',
-  snow: '#dfeaf7', roofs: '#a35240', cave: '#3a4a82', clouds: '#f1b3c2',
-});
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -54,6 +50,12 @@ export function createStageScene() {
   camera.lookAt(0, 0, 0);
   addLights(scene);
 
+  const garden = createGarden();
+  /** Pip's part of a canvas that is the whole start screen, or null. */
+  let room = null;
+  /** Where the name stands on that canvas, or null. */
+  let title = null;
+  let preset = /** @type {import('../../contracts.js').QualityPreset} */ ('balanced');
   let width = 300;
   let height = 300;
   /** @type {'pip'|'jars'|null} */
@@ -85,15 +87,41 @@ export function createStageScene() {
     set.set(i, { x, z, turn, color, size, height: y - FLY_HEIGHT });
   }
 
+  /** Where Pip is on the canvas: in his room, or in all of it. */
+  function fitPip() {
+    const own = room ?? { x: 0, y: 0, width, height };
+    const { unit, x, feet } = pipLayout(own.width, own.height);
+    return { unit, x: x + own.x, feet: feet + own.y };
+  }
+
+  /** The place around Pip for the canvas as it is now. */
+  function plant() {
+    if (mode !== 'pip' || !room) return;
+    const { unit, x, feet } = fitPip();
+    // In the units of the place, from Pip.
+    const k = unit * SCALE;
+    // Where the name and the buttons stand beside Pip, the place stays low.
+    const aside = width - room.width > width * 0.3;
+    garden.set(ground, preset, {
+      left: -x / k,
+      right: (width - x) / k,
+      front: (height - feet) / k / Math.sin(TILT) + 0.5,
+      tilt: TILT,
+      quiet: { side: aside ? Math.sign(width / 2 - room.x - room.width / 2) : 0, from: room.width / 2 / k },
+    });
+  }
+
   /** Pip, his fireflies and the jars beside him, as they stand now. */
   function writePip() {
-    if (!made.pip?.pip) return;
-    const { unit, x, feet } = pipLayout(width, height);
+    const { unit, x, feet } = fitPip();
     const [px, py] = place(x, feet);
+    garden.moveTo(px, py, unit);
+    if (!made.pip?.pip) return;
     const { pip, mound } = made.pip;
     pip.group.position.set(px, py, 0);
     pip.group.scale.setScalar(unit);
     pip.group.rotation.y = 0.2;
+    mound.visible = mode === 'pip' && !room;
     mound.position.set(px, py - unit * 0.03, 0);
     mound.scale.set(unit * 1.5, 1, unit * 1.05);
     mound.material.color.set(MOUNDS[ground] ?? MOUNDS.garden);
@@ -102,7 +130,8 @@ export function createStageScene() {
     // While the rest is being made the figures stay away: writing them would draw them all at once.
     if (queue.length || !jars || !flies || !glow) return;
     const k = easeOut(arrived);
-    flies.show(FLIGHTS.length + beside.length);
+    // Not before they fly in: on the whole screen there is no edge to wait behind.
+    flies.show(arrived > 0 ? FLIGHTS.length + beside.length : 0);
     glow.begin();
     FLIGHTS.forEach((flight, i) => {
       const at = orbit(i, time);
@@ -110,7 +139,7 @@ export function createStageScene() {
       const far = 1 - k;
       const px2 = px + unit * (at.x + Math.sign(at.x || 1) * 2.4 * far);
       const py2 = py + unit * (at.y + 1.8 * far);
-      const item = { x: px2, y: py2, z: unit * at.z, size: unit * FLY, color: flight.color, turn: at.turn };
+      const item = { x: px2, y: py2, z: unit * at.z, size: unit * FLY * clamp(arrived * 4), color: flight.color, turn: at.turn };
       fly(flies, i, item);
       glow.halo({ x: px2, y: py2, z: item.z - unit * 0.2, radius: unit * 0.42, color: lightHex(flight.color), alpha: 0.55 * k });
     });
@@ -127,6 +156,11 @@ export function createStageScene() {
       });
       glow.halo({ x: jx, y: py + size * 0.6, z: jz, radius: size * (dancing.has(key) ? 1.1 : 0.75), color: jarColour(key), alpha: 0.75 * clamp(size / unit * 2) });
     });
+    if (room) {
+      garden.lights((gx, gy, gz, color, alpha) => {
+        glow.halo({ x: px + unit * gx, y: py + unit * gy, z: unit * gz, radius: unit * 0.09, color, alpha: alpha * k });
+      }, calm);
+    }
     glow.end();
     flies.update(time, { calm });
   }
@@ -167,69 +201,23 @@ export function createStageScene() {
     dirty = true;
   };
 
-  /** Only the parts of the screen that is up are seen. */
+  /** Only the parts of the screen that is up are seen; on the start screen nobody before the land. */
   function reveal() {
+    const early = mode === 'pip' && room && !garden.version;
     for (const [name, parts] of Object.entries(made)) {
-      for (const node of parts.nodes) node.visible = name === mode;
+      for (const node of parts.nodes) node.visible = name === mode && !early;
     }
-  }
-
-  /**
-   * Draw the meshes of a set for the first time one by one, far off the screen:
-   * each step then makes one shader and no more. They are hidden at once, before
-   * the set is ever drawn.
-   * @param {import('three').Object3D} group
-   */
-  const compileOneByOne = (group) => {
-    const meshes = [...group.children];
-    for (const mesh of meshes) mesh.visible = false;
-    queue.unshift(...meshes.map((mesh) => () => { mesh.visible = /** @type {any} */ (mesh).count !== 0; }));
-  };
-
-  /** The soft picture of the light, one drawing a step, and then the light itself. */
-  function glowStep(parts, add) {
-    const cells = atlasSteps();
-    const next = () => {
-      const { value, done } = cells.next();
-      if (!done) {
-        /** @type {() => void} */ (value)();
-        queue.unshift(next);
-        return;
-      }
-      parts.glow = createGlow();
-      parts.glow.begin();
-      parts.glow.halo({ x: AWAY, y: 0, z: 0, radius: 1, color: '#ffffff' });
-      parts.glow.end();
-      add(parts.glow.group);
-    };
-    return next;
+    if (made.pip?.mound && room) made.pip.mound.visible = false;
   }
 
   /** The steps that make the fireflies, jars and glow of one screen. */
-  function figureSteps(name, count) {
-    const parts = made[name];
-    const add = (group) => {
-      parts.nodes.push(group);
-      scene.add(group);
-      group.visible = name === mode;
+  function figures(name, count) {
+    const add = (node) => {
+      made[name].nodes.push(node);
+      scene.add(node);
+      reveal();
     };
-    return [
-      () => {
-        parts.flies = createFireflies(count, { preset: 'high' });
-        parts.flies.prepare();
-        for (let i = 0; i < count; i++) parts.flies.set(i, { x: AWAY, z: 0, size: 1 });
-        add(parts.flies.mesh);
-        compileOneByOne(parts.flies.mesh);
-      },
-      () => {
-        parts.jars = createJars(count);
-        for (let i = 0; i < count; i++) parts.jars.set(i, { x: AWAY, y: 0, scale: 1 });
-        parts.jars.show(count);
-        add(parts.jars.group);
-        compileOneByOne(parts.jars.group);
-      },
-      glowStep(parts, add),
-    ];
+    return figureSteps(made[name], count, add, (...steps) => queue.unshift(...steps));
   }
 
   function preparePip() {
@@ -242,26 +230,20 @@ export function createStageScene() {
       () => {
         const pip = fox.make();
         pip.setCalm(calm);
-        const disc = new CircleGeometry(1, 48).rotateX(-Math.PI / 2);
-        const mound = new Mesh(disc, new MeshBasicMaterial({ toneMapped: false }));
-        // A darker edge under it, a little lower: closer and the two would flicker.
-        const edge = new Mesh(disc, new MeshBasicMaterial({ toneMapped: false }));
-        edge.scale.set(1.08, 1, 1.12);
-        edge.position.y = -0.6;
-        mound.add(edge);
+        const mound = createMound();
         Object.assign(made.pip, { pip, mound });
         made.pip.nodes.push(pip.group, mound);
         scene.add(mound, pip.group);
         reveal();
       },
-      ...figureSteps('pip', FLIGHTS.length + BESIDE.length),
+      ...figures('pip', FLIGHTS.length + BESIDE.length),
     ];
   }
 
   function prepareJars() {
     if (made.jars) return;
     made.jars = { nodes: [] };
-    queue = [...Array.from({ length: WAIT }, () => () => {}), ...figureSteps('jars', 8)];
+    queue = [...Array.from({ length: WAIT }, () => () => {}), ...figures('jars', 8)];
   }
 
   /** A screen comes up: what is missing is made, and its figures come in anew. */
@@ -277,26 +259,60 @@ export function createStageScene() {
     queue = [...rest, ...queue];
     arrived = calm ? 1 : 0;
     reveal();
+    plant();
+    write();
+  }
+
+  /** One step of what is still to be made: land and ground, Pip, the things, the rest. */
+  function make() {
+    const beforePip = mode === 'pip' && !made.pip?.pip;
+    if (garden.first) garden.step();
+    else if (garden.busy && !beforePip) garden.step();
+    else queue.shift()?.();
+    reveal();
     write();
   }
 
   return {
     scene,
     camera,
+    /** What stands still behind Pip on the start screen, for print.js; null elsewhere. */
+    get still() {
+      if (mode !== 'pip' || !room || !garden.version) return null;
+      const name = title && { x: title.x / width, y: title.y / height, width: title.width / width, height: title.height / height };
+      return { scene: garden.still, far: garden.far, key: garden.version, fade: garden.fade, name };
+    },
     /** Something comes in, jumps or dances, or is still being made. */
     get lively() {
       const leaping = mode === 'pip' && !calm && Boolean(made.pip?.pip?.busy);
-      return queue.length > 0 || arrived < 1 || jumping > 0 || dancing.size > 0 || leaping;
+      return queue.length > 0 || garden.busy || garden.fading || arrived < 1 || jumping > 0 || dancing.size > 0 || leaping;
     },
     /** Everything of the screen that is up has come in. */
-    get settled() { return queue.length === 0 && arrived >= 1; },
-    resize(nextWidth, nextHeight) {
+    get settled() { return queue.length === 0 && !garden.busy && !garden.fading && arrived >= 1; },
+    /**
+     * @param {number} nextWidth @param {number} nextHeight of the canvas
+     * @param {import('../../contracts.js').CanvasBox|null} [nextRoom] Pip's part of it
+     * @param {import('../../contracts.js').CanvasBox|null} [name] where the name stands
+     */
+    resize(nextWidth, nextHeight, nextRoom = null, name = null) {
+      room = nextRoom;
+      title = name;
       width = Math.max(1, nextWidth);
       height = Math.max(1, nextHeight);
       Object.assign(camera, { left: -width / 2, right: width / 2, top: height / 2, bottom: -height / 2 });
       camera.updateProjectionMatrix();
       if (mode === 'jars') shelf = places().slice(0, 8);
+      reveal();
+      plant();
       write();
+    },
+    /** @param {import('../../contracts.js').QualityPreset} next */
+    setQuality(next) {
+      preset = next;
+    },
+    /** The start screen is left: what the place made goes, Pip and the rest stay. */
+    leave() {
+      garden.free();
     },
     /** @param {import('../../contracts.js').PlaceName} [name] @param {string[]} [jars] */
     showPip(name = 'garden', jars = []) {
@@ -331,11 +347,13 @@ export function createStageScene() {
     },
     /** @returns {boolean} whether the picture changed */
     update(dt) {
-      if (dt > 0 && queue.length) {
-        queue.shift()();
-        write();
+      if (dt > 0 && (queue.length || garden.busy)) {
+        // What has come fades in while the rest is made.
+        if (garden.update(dt, calm)) dirty = true;
+        make();
       } else if (dt > 0) {
-        if (arrived < 1) {
+        if (garden.update(dt, calm)) dirty = true;
+        if (arrived < 1 && !garden.fading) {
           arrived = Math.min(1, arrived + dt / ARRIVE_S);
           dirty = true;
         }
@@ -360,13 +378,11 @@ export function createStageScene() {
       return changed;
     },
     dispose() {
+      garden.dispose();
       for (const { pip, mound, flies, jars, glow } of Object.values(made)) {
         pip?.dispose();
         pip?.group.removeFromParent();
-        mound?.geometry.dispose();
-        mound?.material.dispose();
-        /** @type {any} */ (mound?.children[0])?.material.dispose();
-        mound?.removeFromParent();
+        if (mound) disposeMound(mound);
         flies?.dispose();
         flies?.mesh.removeFromParent();
         jars?.dispose();

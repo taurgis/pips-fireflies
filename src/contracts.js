@@ -219,14 +219,23 @@
  *              onUp(): void, onCancel(): void, stops?(): ScreenPoint[] }} DrawHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
 
+/** A part of the canvas, in CSS pixels from its upper left corner. */
+/** @typedef {{ x: number, y: number, width: number, height: number }} CanvasBox */
+
 /** Pip on the start screen and the light jars, in one canvas (`render/stage/StageView.js`).
- *  `showPip`: Pip in the colours of `place`, with up to three of the `jars` beside him (names from
- *  core/feats.js). `update` does ahead what a screen needs, one small step at a time, before anything
- *  moves; `settled` says that everything has come in. */
+ *  `showPip`: Pip in `place`, with up to three of the `jars` beside him (names from core/feats.js).
+ *  On the start screen the canvas is the whole screen and `resize` gets `room`, the part that is
+ *  Pip's, and `name`, where the name stands: then the place itself is around him, with its land
+ *  behind, and what lies behind the name is kept dark. Without `room` (the jar page) he sits on a
+ *  mound. `setQuality` comes before `showPip`. `leave` frees what the place made.
+ *  `update` does ahead what a screen needs, one small step at a time, before anything moves;
+ *  `settled` says that everything has come in. */
 /** @typedef {{ showPip(place?: PlaceName, jars?: string[]): void,
- *              showJars(places: () => { key: string, x: number, y: number, width: number, height: number }[]): void,
+ *              showJars(places: () => ({ key: string } & CanvasBox)[]): void,
  *              dance(key?: string): void, setCalm(calm: boolean): void, update(dt: number): void,
- *              resize(): void, dispose(): void, readonly lively: boolean, readonly settled: boolean }} StageView */
+ *              setQuality?(choice: 'auto'|QualityPreset): void, leave?(): void,
+ *              resize(room?: CanvasBox|null, name?: CanvasBox|null): void, dispose(): void,
+ *              readonly lively: boolean, readonly settled: boolean }} StageView */
 
 /* ---------------------------------------------------------------- the screens */
 
@@ -282,7 +291,8 @@
  *  making them stutter. Called once. */
 /** @typedef {{
  *   getState(): { solved: number[], feats: string[], newest: Earned|null, muted: boolean,
- *                 soundChosen: boolean, updateReady: boolean, levels: Pick<Level, 'id'|'place'|'dots'>[], evening: boolean },
+ *                 soundChosen: boolean, updateReady: boolean, levels: Pick<Level, 'id'|'place'|'dots'>[], evening: boolean,
+ *                 quality?: 'auto'|QualityPreset },
  *   onPlay(levelId: number): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
  *   onUpdate(): void, onSfx(name: SoundName): void, onReadAloud(text: string): void, canReadAloud(): boolean,
  *   onLayer(kind: string, onBack: () => void): () => void, createStage(canvas: HTMLCanvasElement): StageView,

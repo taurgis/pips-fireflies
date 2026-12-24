@@ -7,7 +7,7 @@
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
 import { blob, cyl } from '../engine/geo.js';
 import { createPlace } from './kit.js';
-import { disc, layer, polygon, random, stone } from './shapes.js';
+import { disc, grouped, layer, polygon, random, stone } from './shapes.js';
 
 /** Cool colours only: yellow, red and green belong to the fireflies. */
 const GEMS = ['#5fe6f5', '#b193ff', '#ff8fe0'];
@@ -128,7 +128,7 @@ function pools() {
     const turn = i * 1.3 - 0.4;
     // Two ellipses that overlap: water does not lie in a perfect oval.
     const lobe = { x: x + rx * (i % 2 ? -0.5 : 0.5), z: z + rz * 0.3, rx: rx * 0.6, rz: rz * 0.65 };
-    return [
+    return grouped(x, z, [
       disc({ x, z, rx: rx * 1.12, rz: rz * 1.16, turn, sides: 16, y: layer(0) }, '#0a0f2c'),
       disc({ ...lobe, rx: lobe.rx * 1.18, rz: lobe.rz * 1.2, turn, sides: 12, y: layer(0) + 0.0005 }, '#0a0f2c'),
       disc({ x, z, rx, rz, turn, sides: 16, y: layer(1), glow: 0.14 }, '#175a80'),
@@ -136,7 +136,7 @@ function pools() {
       disc({ x: x - rx * 0.1, z: z - rz * 0.1, rx: rx * 0.55, rz: rz * 0.5, turn, sides: 12, y: layer(1) + 0.001, glow: 0.22 }, '#1f7f9e'),
       disc({ x: x - rx * 0.36, z: z - rz * 0.36, rx: rx * 0.2, rz: rz * 0.06, turn: -0.3, y: layer(2), glow: 0.6 }, '#bdf2ff'),
       disc({ x: x + rx * 0.24, z: z + rz * 0.2, rx: 0.05, y: layer(2), glow: 0.8 }, '#bdf2ff'),
-    ];
+    ]);
   });
 }
 
@@ -242,6 +242,7 @@ export default createPlace({
   ],
   edge: { gap: 0.62, make: edgeMark },
   flat: floor,
+  home: { dim: 0.85, litter: { make: shard, variants: 3, shade: 0.25 } },
   props: [
     {
       make: boulder, variants: 3, shade: 1.4, at: [

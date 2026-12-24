@@ -11,7 +11,7 @@
 import { Color } from 'three';
 import { blob, cyl, ramp, ring, slab, soft, tube } from '../engine/geo.js';
 import { createPlace } from './kit.js';
-import { disc, layer, polygon, random, stone } from './shapes.js';
+import { disc, grouped, layer, polygon, random, stone } from './shapes.js';
 
 const FIR = ['#124846', '#185041', '#0e3844'];
 const SNOW = { dark: new Color('#c3d5f2'), light: new Color('#ffffff') };
@@ -57,7 +57,7 @@ function ice() {
     const crack = (dx, dz, long, lean) => polygon([
       [x + dx, z + dz + 0.025], [x + dx + long, z + dz + lean], [x + dx, z + dz - 0.025],
     ], '#f2fbff', layer(2));
-    return [
+    return grouped(x, z, [
       disc({ x, z, rx: rx * 1.14, rz: rz * 1.18, turn, sides: 18, y: layer(0) }, '#8fb0dc'),
       disc({ x, z, rx, rz, turn, sides: 18, y: layer(1) }, '#56a8cc'),
       disc({ x: x + rx * 0.55, z: z + rz * 0.35, rx: rx * 0.62, rz: rz * 0.6, turn, sides: 14, y: layer(1) }, '#56a8cc'),
@@ -65,7 +65,7 @@ function ice() {
       crack(-rx * 0.1, rz * 0.1, rx * 0.6, 0.18),
       crack(-rx * 0.1, rz * 0.1, -rx * 0.45, 0.26),
       crack(rx * 0.2, rz * 0.18, rx * 0.2, -0.3),
-    ];
+    ]);
   });
 }
 
@@ -219,6 +219,9 @@ function pebbles(d, rnd) {
   ]);
 }
 
+/** What peeps out of the snow at the front of the start screen: stones, or a bush with berries. */
+const peeping = (d, rnd, variant) => (variant ? berries(d, rnd) : pebbles(d, rnd));
+
 /** An obstacle: a thicket of young firs, dark in the white. */
 function round(d, radius, rnd) {
   const green = soft(FIR[Math.floor(rnd() * FIR.length)]);
@@ -270,6 +273,7 @@ export default createPlace({
   pools: [[4, -4.5, 5, '#c5e4ff', 0.18], [-6.5, 7, 6, '#7d86c8', 0.3]],
   edge: { gap: 0.62, make: edgeMark },
   flat: ground,
+  home: { dim: 0.6, litter: { make: peeping, variants: 2, shade: 0.35 } },
   props: [
     {
       make: fir, variants: 3, shade: 1.05, at: [

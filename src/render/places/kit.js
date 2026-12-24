@@ -25,7 +25,8 @@
  *   hedge       (d, length, half, rnd) => shapes: along x, centred
  *
  * `d` is the detail of the quality (`DETAIL` of geo.js) with `rich`, false on
- * Battery saver, where a recipe may leave small things out.
+ * Battery saver, where a recipe may leave small things out. `home` is what the
+ * place needs on the start screen, where around.js lays it out around Pip.
  */
 
 import { Color, Group, Matrix4, Mesh, MeshStandardMaterial } from 'three';
@@ -96,16 +97,31 @@ function spotsOf(props) {
   })));
 }
 
-/** The colour of the ground at any point, and the glow there. */
-function painter(recipe, spots) {
+/** How much of the light is left at a point, under and beside standing things. */
+export function shadeFrom(spots) {
+  const shades = spots.filter((spot) => spot.prop.shade).map((spot) => ({ x: spot.x, z: spot.z, r: spot.prop.shade * spot.scale }));
+  return (x, z) => {
+    let shade = 1;
+    for (const spot of shades) {
+      const dx = x - spot.x;
+      const dz = z - spot.z;
+      if (Math.abs(dx) < spot.r * 1.4 && Math.abs(dz) < spot.r * 1.4) {
+        shade = Math.min(shade, 1 - 0.3 * ramp(spot.r * 1.4, spot.r * 0.6, Math.hypot(dx, dz)));
+      }
+    }
+    return shade;
+  };
+}
+
+/** The colour of the ground at any point, and the glow there. `inside`: how far it is the clearing. */
+export function painter(recipe, spots) {
   const { around, board, scale = 2.4 } = recipe.ground;
   const [a0, a1, b0, b1] = [...around, ...board].map((colour) => new Color(colour));
   const inner = new Color();
   const pools = (recipe.pools ?? []).map(([x, z, r, colour, strength]) => ({ x, z, r, strength, colour: new Color(colour) }));
-  const shades = spots.filter((spot) => spot.prop.shade).map((spot) => ({ x: spot.x, z: spot.z, r: spot.prop.shade * spot.scale }));
+  const shade = shadeFrom(spots);
 
-  return (x, z, out) => {
-    const inside = onBoard(x, z);
+  return (x, z, out, inside = onBoard(x, z)) => {
     // Turned and in two sizes, so that the squares of the noise do not show.
     const u = (x * 0.83 - z * 0.56) / scale;
     const w = (x * 0.56 + z * 0.83) / scale;
@@ -121,15 +137,7 @@ function painter(recipe, spots) {
       const near = ramp(pool.r, 0, Math.hypot(x - pool.x, z - pool.z));
       if (near > 0) out.lerp(pool.colour, near * pool.strength);
     }
-    let shade = 1;
-    for (const spot of shades) {
-      const dx = x - spot.x;
-      const dz = z - spot.z;
-      if (Math.abs(dx) < spot.r * 1.4 && Math.abs(dz) < spot.r * 1.4) {
-        shade = Math.min(shade, 1 - 0.3 * ramp(spot.r * 1.4, spot.r * 0.6, Math.hypot(dx, dz)));
-      }
-    }
-    out.multiplyScalar(shade);
+    out.multiplyScalar(shade(x, z));
     return glow;
   };
 }
@@ -196,7 +204,7 @@ function edgePoints(gap) {
 }
 
 /** A mesh of standing things, with its ink line. */
-function standingMesh(geometry, name, castShadow) {
+export function standingMesh(geometry, name, castShadow) {
   const mesh = new Mesh(geometry, sceneryMaterial);
   mesh.name = name;
   mesh.castShadow = castShadow;
@@ -209,14 +217,14 @@ function standingMesh(geometry, name, castShadow) {
 }
 
 /** Glues shapes that need no more work: flat ones, or ones that have their ink directions. */
-function mergeParts(parts) {
+export function mergeParts(parts) {
   const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
   const merged = mergeGeometries(list, false);
   for (const part of list) part.dispose();
   return merged;
 }
 
-const detailFor = (preset) => ({ ...DETAIL[preset], rich: preset !== 'saver' });
+export const detailFor = (preset) => ({ ...DETAIL[preset], rich: preset !== 'saver' });
 /** What stands this far out is small on the screen, and drawn a step coarser. */
 const isFar = (spot) => Math.abs(spot.x) > 7 || Math.abs(spot.z) > 9;
 const COARSER = { high: 'balanced', balanced: 'saver', saver: 'saver' };
@@ -240,13 +248,13 @@ function copyTo(shape, spot) {
   return copy.translate(spot.x, 0, spot.z);
 }
 
-const keyOf = (spot) => `${spot.variant} ${isFar(spot)}`;
+export const keyOf = (spot) => `${spot.variant} ${isFar(spot)}`;
 
 /**
  * One kind of thing, drawn once per variant, near and far, with its ink line
  * worked out. Its spots then only copy it, not work it out for every bush.
  */
-function drawKind(spots, preset, seed) {
+export function drawKind(spots, preset, seed) {
   const shapes = new Map();
   for (const spot of spots) {
     if (shapes.has(keyOf(spot))) continue;
@@ -257,7 +265,7 @@ function drawKind(spots, preset, seed) {
 }
 
 /** Every kind copied to its spots, as one geometry. */
-function standingThings(spots, drawn) {
+export function standingThings(spots, drawn) {
   const parts = spots.map((spot) => copyTo(drawn.get(spot.prop).get(keyOf(spot)), spot));
   for (const shapes of drawn.values()) for (const shape of shapes.values()) shape.dispose();
   return mergeParts(parts);
@@ -277,6 +285,9 @@ function obstacle(recipe, rock, d, colourAt) {
     .map((g) => g.rotateY(turn).translate((x1 + x2) / 2, 0, (z1 + z2) / 2));
   return [contactShadow(colourAt, x1, z1, x2, z2, half), ...parts];
 }
+
+/** What a place is drawn from, for who draws it another way (around.js). */
+export const drawnFrom = new WeakMap();
 
 /** @returns {import('../../contracts.js').Place} */
 export function createPlace(recipe) {
@@ -304,7 +315,7 @@ export function createPlace(recipe) {
     return job;
   }
 
-  return {
+  const place = {
     background: recipe.background,
     glow: recipe.glow,
     *steps(preset) {
@@ -331,6 +342,8 @@ export function createPlace(recipe) {
       return standingMesh(merge(rocks.flatMap((rock) => obstacle(recipe, rock, d, colourAt))), 'obstacles', true);
     },
   };
+  drawnFrom.set(place, { recipe, spots });
+  return place;
 }
 
 /**
