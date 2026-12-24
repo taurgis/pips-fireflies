@@ -36,6 +36,7 @@ flowchart LR
 | `shared/{play-time,pace,settings}.js` | As in Wind-Ups |
 | `shared/jar-colours.js` | The firefly of each light jar, for the shelf and the card |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/engine/warm.js` | `warmDraw`: one part drawn unseen into one pixel, behind the start screen |
 | `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → an instanced set with per-item values, no board logic. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them; `guide` lays one pale line beneath them, for help. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
 | `render/places/index.js` | `placeFor(name)` → `Place`, and `freeScenery(object)` for what a place made. A place is a recipe for `kit.js`, which says what it holds; `garden.js` shows one. `steps(preset)` does the work of `build` ahead, in small pieces |
