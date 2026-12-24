@@ -6,7 +6,7 @@
 import { Color } from 'three';
 import { blob, cyl, ring, slab, soft } from '../engine/geo.js';
 import { createPlace } from './kit.js';
-import { blossom, circle, disc, layer, polygon, random, stalk, stone, tuft } from './shapes.js';
+import { blossom, circle, disc, grouped, layer, polygon, random, stalk, stone, tuft } from './shapes.js';
 
 const GRASS = '#1f6a52';
 const LEAF = ['#104f3a', '#1b5833', '#0c4642'];
@@ -23,13 +23,13 @@ const PUDDLES = [[-6.3, -0.4, 1.0, 0.65], [6.4, 2.9, 1.15, 0.72], [-2.5, -6.2, 0
 function puddles() {
   return PUDDLES.flatMap(([x, z, rx, rz], i) => {
     const turn = i * 0.7 - 1;
-    return [
+    return grouped(x, z, [
       disc({ x, z, rx: rx * 1.14, rz: rz * 1.2, turn, sides: 16, y: layer(0) }, '#27574c'),
       disc({ x, z, rx, rz, turn, sides: 16, y: layer(1) }, '#3b7c9d'),
       disc({ x: x - rx * 0.3, z: z - rz * 0.4, rx: rx * 0.3, rz: rz * 0.1, turn: -0.3, y: layer(2) }, '#c4e6f0'),
       disc({ x: x + rx * 0.05, z: z - rz * 0.52, rx: rx * 0.07, rz: rz * 0.07, y: layer(2) }, '#c4e6f0'),
       circle({ x: x + rx * 0.3, z: z + rz * 0.2, rx: rx * 0.3, rz: rz * 0.3, width: 0.04, y: layer(2) }, '#c4e6f0'),
-    ];
+    ]);
   });
 }
 
@@ -182,6 +182,7 @@ export default createPlace({
   pools: [[4.5, -5.5, 7, '#b4c862', 0.22], [-5, 7, 6, '#24506a', 0.35]],
   edge: { gap: 0.62, make: edgeMark },
   flat: (d) => [...puddles(), ...litter(d)],
+  home: { dim: 0.82, litter: { make: daisies, shade: 0.3 } },
   props: [
     { make: fence, shade: 0.45, at: [-6.05, -4.84, -3.63, -2.42, -1.21, 0, 1.21, 2.42, 3.63, 4.84, 6.05].map((x) => [x, -7.5]) },
     {

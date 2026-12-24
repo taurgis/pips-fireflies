@@ -260,6 +260,23 @@ export default createPlace({
   pools: [[4, -5, 5.5, '#e4ecff', 0.14], [-7, 8, 8, '#44497f', 0.5], [6.5, 9, 6, '#44497f', 0.3]],
   edge: { gap: 0.62, make: edgeMark },
   flat: shoreThings,
+  // Two palms frame him; the castle and what he played with lie beside him.
+  home: {
+    dim: 0.7,
+    litter: { make: shell, variants: 3, shade: 0.28 },
+    props: [
+      { make: palm, variants: 3, shade: 0.55, at: [[-3.4, -2.3, 1.05], [3.5, -2.9, 0.95, 2.6], [-6.4, 0.4, 1.1, 0.4], [6.6, -0.6, 1.05, 0.8]] },
+      { make: boat, shade: 1, at: [[-5.6, -3.4, 0.9, 0.25]] },
+      { make: parasol, variants: 2, shade: 0.6, at: [[5.2, -2.2, 0.85]] },
+      { make: castle, shade: 0.85, at: [[3.1, 1.5, 0.8, -0.2]] },
+      { make: bucket, shade: 0.35, at: [[-2.9, 1.6, 0.8, 0.2]] },
+      { make: beachBall, shade: 0.4, at: [[-3.3, 3.4, 0.9], [5.3, 1.2, 1]] },
+      { make: crab, shade: 0.35, at: [[-3.0, -0.6, 0.75, 0.3], [4.4, -3.9, 0.9, -0.6]] },
+      { make: rocks, shade: 0.55, spin: true, at: [[2.9, 5.6, 0.9], [-5.0, -1.4, 1], [5.7, 3.2, 0.8]] },
+      { make: duneGrass, variants: 2, extra: true, at: [[-4.4, -2.9], [-4.6, 2.4], [4.6, -0.8, 1.2], [4.6, 4.4, 1.1], [-4.4, 6.5]] },
+      { make: buoy, extra: true, at: [[-2.2, -4.2, 0.8], [7.6, -4.1, 1]] },
+    ],
+  },
   props: [
     { make: palm, variants: 3, shade: 0.55, at: [[-7, -4.3, 1.1], [-7.6, 1.6, 1.05, 0.4], [-6.2, 7.4, 1.1, -0.3], [-9.6, -5.4, 1.3], [-10, 6, 1.25, 0.8], [6.1, 6.9, 0.95, 2.6], [-5.2, 10.3, 1.2]] },
     { make: rocks, shade: 0.55, spin: true, at: [[-4.9, -5.9, 0.8], [-6.6, -1.5, 1.1], [5.7, -1.1, 0.9], [2.9, 9.8, 1.1], [-8.6, 9.2, 1.3], [6.2, 2.3, 0.8]] },

@@ -41,7 +41,8 @@ flowchart LR
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them; `guide` lays one pale line beneath them, for help. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
 | `render/places/index.js` | `placeFor(name)` → `Place`, and `freeScenery(object)` for what a place made. A place is a recipe for `kit.js`, which says what it holds; `garden.js` shows one. `steps(preset)` does the work of `build` ahead, in small pieces |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
-| `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen the canvas is the whole screen: Pip has his part of it (`resize(room, name)`), `garden.js` puts the place around him, and `print.js` draws what stands still once and lays it under him from then on |
+| `render/land/index.js` | `landSteps(name, half)`: the painted land behind a place, one drawing without a lamp. `recipes.js` says what lies there; `paint.js` is the same file as in Pip's Starfish |
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
@@ -112,7 +113,7 @@ src/app/                game, visit, pip-shows, place-ahead, guard, state, menus
 src/core/               rules, session, solver, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
-src/render/{engine,pip,figures,lines,places,scene,stage}/
+src/render/{engine,pip,figures,lines,places,scene,stage,land}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts}/
 tools/                  levels, brand, privacy, licences, lint rules, meters
@@ -157,6 +158,8 @@ The counts include the shadow and ink passes, for the fullest level: 4 lights, 4
 | Lines and their glow, signs, pools of light, marks | 10 |
 
 Of the triangles of a frame, the place and the obstacles of a level take at most 60,000 on High, 30,000 on Balanced and 14,000 on Battery saver, shadow and ink passes included. To stay there, only the obstacles cast a shadow; what stands around the board has its shadow painted on the ground. `tests/render/places/` holds every place to this.
+
+The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, counting everything in it, also what is drawn once (`tests/render/stage/start.test.js`). Its still part is kept as a picture, so a frame draws Pip, the fireflies, what moves far off and that picture: under 60% of the frame time of level 21.
 
 **Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. It steps down when two windows of 3 seconds stay under 26 frames a second. It climbs only at a level load, after four windows at 57 or more, on trial. An old device never climbs.
 

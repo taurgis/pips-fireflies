@@ -7,7 +7,7 @@
 import { Color } from 'three';
 import { blob, ramp } from '../engine/geo.js';
 import { createPlace } from './kit.js';
-import { disc, flatMesh, layer, polygon, random } from './shapes.js';
+import { disc, flatMesh, grouped, layer, polygon, random } from './shapes.js';
 
 /** Where the sun comes up, beyond the far edge of the board. */
 const SUN = { x: 0, z: -7.6 };
@@ -48,9 +48,9 @@ function sun() {
 
 /** A rainbow below the board: the night is done. */
 function rainbow() {
-  return ['#ff7d8a', '#ffac6b', '#ffe27a', '#8fdc9a', '#7ec6f5', '#b79af0'].map((colour, i) => arc({
+  return grouped(0.3, 8.9, ['#ff7d8a', '#ffac6b', '#ffe27a', '#8fdc9a', '#7ec6f5', '#b79af0'].map((colour, i) => arc({
     x: 0.3, z: 8.9, inner: 3.05 - (i + 1) * 0.2, outer: 3.05 - i * 0.2, from: 0, to: Math.PI, sides: 30, y: layer(1),
-  }, colour, 0.12));
+  }, colour, 0.12)));
 }
 
 /** A round soft edge of cloud: overlapping discs. */
@@ -86,7 +86,7 @@ function gaps(d, rnd) {
     for (let i = 0; i < 8; i++) {
       parts.push(disc({ x: x + (rnd() - 0.5) * r * 1.5, z: z + (rnd() - 0.5) * r * 0.9, rx: 0.028, sides: 6, y: layer(2) + 0.0015, glow: 0.8 }, '#ffe9a8'));
     }
-    return parts;
+    return grouped(x, z, parts);
   });
 }
 
@@ -120,6 +120,43 @@ function sky(d) {
     parts.push(disc({ x, z, rx: 0.035 + rnd() * 0.035, sides: 6, y: layer(2) + 0.002, glow: 0.7 }, '#fff6c8'));
   }
   return parts;
+}
+
+/** The round cloud that carries Pip on the start screen, seen as a whole. */
+const SEAT = { z: 0.35, x: 2.45, deep: 1.55 };
+/** Around its rim, `n` spots from angle to angle; 0 is to the right, a quarter turn is towards us. */
+const around = (from, to, n) => Array.from({ length: n }, (_, i) => {
+  const a = from + ((to - from) * i) / (n - 1);
+  return [Math.cos(a) * SEAT.x, SEAT.z + Math.sin(a) * SEAT.deep];
+});
+
+function homeSky(d) {
+  const rnd = random(83);
+  const rim = around(0, Math.PI * 2, 19).map(([x, z]) => [x * 0.93, SEAT.z + (z - SEAT.z) * 0.9, 0.46 + rnd() * 0.14]);
+  return {
+    level: [...rainbow(), ...gaps(d, rnd), ...birds()],
+    own: [
+      // Its shade falls towards us, so that it stands off the sky below.
+      disc({ x: 0.1, z: SEAT.z + 0.3, rx: SEAT.x * 1.02, rz: SEAT.deep * 1.04, sides: 30, y: layer(0) }, '#c288a6'),
+      disc({ x: 0, z: SEAT.z, rx: SEAT.x * 0.9, rz: SEAT.deep * 0.86, sides: 30, y: layer(1) }, '#fff1e2', 0.1),
+      ...puffs(d, rim, '#fff1e2', layer(1) + 0.001, 0.1),
+    ],
+  };
+}
+
+/** Full heads of cloud all round him: high behind, lower at his sides, low along the front. */
+function homeSeat(d) {
+  const head = ([x, z], r, y) => blob({ c: [x, y, z], r: [r, r * 0.74, r * 0.8], seg: d.mid }, WHITE);
+  const ring = (from, to, n, r, y) => around(from, to, n)
+    .map(([x, z], i) => head([x * 0.95, SEAT.z + (z - SEAT.z) * 0.92], r - (i % 2) * 0.1, y));
+  return [
+    // Far enough from him that none of them reaches into his tail.
+    ...[[-2.75, -0.7, 0.75], [-1.75, -1.6, 0.66], [-0.65, -1.85, 0.78], [0.65, -1.8, 0.7], [1.75, -1.6, 0.68], [2.75, -0.7, 0.72]]
+      .map(([x, z, r]) => head([x, z], r, 0.2)),
+    ...ring(-0.3, 0.3, 2, 0.45, -0.1),
+    ...ring(Math.PI - 0.3, Math.PI + 0.3, 2, 0.45, -0.1),
+    ...ring(0.65, Math.PI - 0.65, 6, 0.55, -0.14),
+  ];
 }
 
 /**
@@ -192,6 +229,7 @@ export default createPlace({
   paint: dawn,
   edge: { gap: 0.62, make: edgeMark },
   flat: sky,
+  home: { dim: 0.66, flat: homeSky, seat: homeSeat, litter: { make: wisp, variants: 2, shade: 0.4 } },
   props: [
     {
       make: heap, variants: 2, shade: 1.1, at: [

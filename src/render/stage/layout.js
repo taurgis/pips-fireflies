@@ -33,9 +33,10 @@ export function jarLayout({ x, y, width, height }) {
 /** The three fireflies around Pip: their round, how high, and how fast. */
 export const FLIGHTS = Object.freeze([
   // High above his ears, low past his feet and high the other way round, so that none crosses his face.
-  { color: 'yellow', rx: 1.3, rz: 0.4, y: 1.9, phase: 2.9, speed: 0.45 },
+  { color: 'yellow', rx: 1.3, rz: 0.4, y: 1.9, phase: 2.9, speed: 0.42 },
   { color: 'blue', rx: 1.3, rz: 0.85, y: 0.45, phase: 0.9, speed: -0.5 },
-  { color: 'red', rx: 0.95, rz: 0.4, y: 2.15, phase: 5.6, speed: 0.38 },
+  // The round of the yellow one, half a turn further and higher up: they never meet.
+  { color: 'red', rx: 0.95, rz: -0.4, y: 2.35, phase: 2.9 + Math.PI, speed: 0.42 },
 ]);
 
 /** Where firefly `i` is after `t` seconds, in Pip's units, looking the way it flies. */

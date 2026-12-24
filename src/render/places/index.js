@@ -13,6 +13,7 @@ import pond from './pond.js';
 import roofs from './roofs.js';
 import snow from './snow.js';
 
+export { aroundSteps } from './around.js';
 export { freeScenery } from './kit.js';
 
 /** @typedef {import('../../contracts.js').Place} Place */

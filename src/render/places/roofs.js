@@ -93,7 +93,7 @@ function arched(x, z, half, high, colour, y, glow = 0) {
 }
 
 /** One neighbouring house: its shadow in the street, its roof and its lit front. */
-function house(d, [x1, z1, x2, z2, colour, line, front], rnd) {
+function house(d, [x1, z1, x2, z2, colour, line, front], rnd, windowed = true) {
   const parts = [
     rect(x1 + 0.2, z1 + 0.25, x2 + 0.28, z2 + WALL + 0.22, '#1a1533', layer(0)),
     rect(x1 + 0.12, z2, x2 - 0.12, z2 + WALL, front, layer(1)),
@@ -103,7 +103,7 @@ function house(d, [x1, z1, x2, z2, colour, line, front], rnd) {
     rect(x1, z2 - 0.1, x2, z2, '#332c58', layer(2)),
     ...(d.rich ? tiles(d, [x1, z1, x2, z2], line, 0.72, 0.065, layer(2)) : []),
   ];
-  const windows = Math.max(1, Math.floor((x2 - x1 - 0.5) / 1.1));
+  const windows = windowed ? Math.max(1, Math.floor((x2 - x1 - 0.5) / 1.1)) : 0;
   for (let i = 0; i < windows; i++) {
     const x = x1 + ((i + 0.5) / windows) * (x2 - x1);
     const lit = rnd() < 0.72;
@@ -134,6 +134,41 @@ function village(d) {
     parts.push(disc({ x, z, rx: 0.14, rz: 0.1, turn: rnd() * 3, sides: 6, y: layer(0) }, '#534a80'));
   }
   return [...bigRoof(d), ...parts];
+}
+
+/** The roofs around Pip on the start screen; the big one under him is `homeRoof`. */
+const AROUND = [
+  [-7.8, -4.5, -3.7, -2.7, ...DUSK], [-3.2, -4.55, 0.3, -3.1, ...RUST], [0.9, -4.5, 4.7, -2.8, ...PLUM], [5.2, -4.3, 9.4, -2.3, ...DUSK],
+  [-8, -1.7, -3.7, 1.3, ...PLUM], [3.7, -1.6, 7.5, 1.4, ...RUST], [8, -0.9, 11.4, 2.4, ...DUSK],
+  [-7.6, 3.2, -3.1, 5.4, ...DUSK], [3.1, 3.3, 7.7, 5.5, ...PLUM], [8.3, 3.7, 11.4, 6.4, ...RUST],
+  [-4.6, 7.2, -0.3, 9.4, ...PLUM], [0.2, 7.5, 4.8, 9.7, ...DUSK], [-9.4, 8, -5.2, 11, ...RUST], [5.4, 7.6, 10, 10.4, ...DUSK],
+  [-3.2, 10.8, 2.6, 13.2, ...RUST], [3.3, 11.4, 8, 13.8, ...PLUM], [-6, 14.6, -0.4, 17, ...DUSK], [0.4, 15, 6, 17.4, ...RUST],
+];
+/** In front of his feet, a roof with no window. */
+const BELOW = [-2.6, 3.9, 2.5, 5.9, ...RUST];
+
+/** The wide roof whose ridge Pip sits on: the far side in shade, rows of tiles towards us. */
+function homeRoof(d) {
+  const [x1, x2, far, ridge, near] = [-3.1, 3.1, -1.5, -0.2, 2.1];
+  const ends = Array.from({ length: 17 }, (_, i) => x1 + 0.19 + i * 0.367);
+  return [
+    rect(x1 + 0.2, far + 0.25, x2 + 0.28, near + WALL + 0.22, '#1a1533', layer(0)),
+    // The front of the house, with windows only far to the sides.
+    rect(x1 + 0.12, near, x2 - 0.12, near + WALL, '#9a93b4', layer(1)),
+    ...[-2.55, 2.55].flatMap((x) => [arched(x, near + WALL - 0.06, 0.22, 0.52, FRAME, layer(1) + 0.001), arched(x, near + WALL - 0.1, 0.16, 0.43, LIT, layer(2), 0.75)]),
+    rect(x1, far, x2, ridge, '#5c2632', layer(1)),
+    rect(x1, ridge, x2, near, '#86404a', layer(1)),
+    ...tiles(d, [x1, far - 0.2, x2, ridge], '#4a1c2a', 0.62, 0.05, layer(2)),
+    ...tiles(d, [x1, ridge + 0.15, x2, near], '#62293a', 0.62, 0.055, layer(2)),
+    rect(x1, ridge - 0.08, x2, ridge + 0.08, '#a4606a', layer(2) + 0.001),
+    ...ends.map((x) => disc({ x, z: ridge, rx: 0.17, rz: 0.12, sides: 9, y: layer(2) + 0.002 }, '#b87078')),
+    rect(x1, near - 0.1, x2, near + 0.02, '#6c689c', layer(2) + 0.002),
+  ];
+}
+
+function homeRoofs(d) {
+  const rnd = random(47);
+  return { own: [...AROUND.flatMap((roof) => house(d, roof, rnd)), ...house(d, BELOW, rnd, false), ...homeRoof(d)] };
 }
 
 /** A round pot on a chimney, with its dark mouth. */
@@ -264,6 +299,18 @@ export default createPlace({
   pools: [[-4.5, -5.7, 2.2, '#c07a55', 0.4], [4.55, 2.6, 2.2, '#c07a55', 0.45], [-4.5, 2.8, 2, '#c07a55', 0.4], [3.8, 5.6, 2, '#c07a55', 0.4], [0, -1, 6, '#b45648', 0.12]],
   edge: { gap: 0.62, make: edgeMark },
   flat: village,
+  home: {
+    dim: 0.8,
+    flat: homeRoofs,
+    // Around Pip: a chimney beside him, the tower and the lit windows further off.
+    props: [
+      { make: tower, shade: 0.9, at: [[-3.9, -4, 0.95]] },
+      { make: dormer, variants: 3, shade: 0.65, at: [[-5.9, -3.3], [3.3, -3.7, 0.75], [6.6, -3.3, 0.9], [-6, -0.2], [5.8, -0.1], [-5.2, 4.3, 0.9], [5.4, 4.4, 0.9], [9.6, 0.6, 1.1], [-2.4, 8.3, 0.9], [2.6, 8.6, 0.85]] },
+      { make: chimney, variants: 3, shade: 0.6, at: [[-2.85, -0.45, 0.95], [1.7, -3.7, 0.7], [-1.6, -3.9, 0.6], [4.4, -0.7, 0.75], [-4.4, 1, 0.7], [7, 1, 0.8], [-6.7, 4.4, 0.9], [6.8, 4.6, 0.9], [-0.2, 11.6, 0.8]] },
+      { make: cat, variants: 2, shade: 0.45, at: [[3.8, 3.9, 0.95, -0.2], [-4.6, -0.9, 0.85, 0.3]] },
+      { make: streetLamp, shade: 0.3, at: [[-3.4, 2.9, 0.85], [3.45, 2.8, 0.85], [8.1, 6.7], [-8.2, 6.2]] },
+    ],
+  },
   props: [
     { make: tower, shade: 0.9, at: [[0.1, -7.5]] },
     { make: dormer, variants: 3, shade: 0.65, at: [[-5.1, -6.9], [-2.9, -7.0, 0.9], [5.6, -6.9], [-6.1, -2.9], [6.2, 0.2], [-6.2, 3.9, 0.85], [-4.8, 7.4], [1.6, 7.6], [5.9, 6.8], [6.5, -4, 1.1], [10.9, -5, 1.3], [-10.9, -3, 1.3], [11.2, 3.8, 1.3], [-10.8, 7, 1.3]] },

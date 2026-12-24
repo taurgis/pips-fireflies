@@ -1,6 +1,6 @@
 /**
- * @file The start screen: Pip with fireflies under the sky of the place the child
- * is in, the name, one large Play button and the two small ones. The top row is
+ * @file The start screen: Pip with fireflies in the place the child is in, under
+ * its sky, the name, one large Play button and the two small ones. The top row is
  * the same as in the other Pip games: the language, then sound and settings.
  * Until it is answered, the sound button asks about sound.
  */
@@ -86,17 +86,24 @@ export function createStart({ callbacks, go }) {
   }
 
   const stage = el('div', { class: 'home-stage' });
+  // The whole screen, behind all the rest: the canvas with Pip and his place.
+  const whole = el('div', { class: 'home-open', 'aria-hidden': 'true' });
+  const name = wordmark();
   const node = el('main', { class: `home home--start home-at--${place}` }, [
     el('div', { class: 'home-land', 'aria-hidden': 'true' }),
+    whole,
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
     // The name is a drawing; its words are there for a screen reader.
-    el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), wordmark()]),
+    el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), name]),
     stage,
     el('div', { class: 'home-actions' }, actions),
   ]);
   return {
     node,
     stage,
+    open: whole,
+    name,
+    quality: callbacks.getState().quality,
     focus: { play, ...places },
     syncSound,
     /** Behind Pip and beside him: what `StageView.showPip` takes. */

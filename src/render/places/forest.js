@@ -8,7 +8,7 @@
 
 import { blob, cyl, ring, soft } from '../engine/geo.js';
 import { createPlace } from './kit.js';
-import { disc, layer, polygon, random, tuft } from './shapes.js';
+import { disc, grouped, layer, polygon, random, tuft } from './shapes.js';
 
 const STEM = '#f3e3d6';
 const SPOT = '#fff6e8';
@@ -108,7 +108,7 @@ function fern([x, z, size, turn]) {
       parts.push(leaf(along + long * 0.5, hand * long * 0.85, long, towards, i % 2 ? '#237d83' : '#2b8c8b'));
     }
   }
-  return [...parts, leaf(1.2, 0, 0.11, ahead, '#2b8c8b')];
+  return grouped(x, z, [...parts, leaf(1.2, 0, 0.11, ahead, '#2b8c8b')]);
 }
 
 const onBoard = (x, z) => Math.abs(x) < 4.3 && Math.abs(z) < 5.5;
@@ -206,6 +206,7 @@ export default createPlace({
   pools,
   edge: { gap: 0.62, make: edgeMark },
   flat: (d) => [...FERNS.flatMap(fern), ...litter(d)],
+  home: { dim: 0.72, litter: { make: cluster, variants: 4, shade: 0.45 } },
   props: [
     // One variant per colour: the number of a giant is its place in GIANTS.
     { make: giant, variants: 4, shade: 0.9, at: GIANTS },

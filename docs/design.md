@@ -144,13 +144,21 @@ About 28 lasting rewards over 200 levels. Why so few: [research in Wind-Ups](htt
 
 | Screen | Contents |
 | --- | --- |
-| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the night map and the jars. Two columns on a device on its side |
+| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the night map and the jars. Two columns on a device on its side. The whole screen is the place the child is in (below) |
 | Night map | The night as one winding road through eight places and twenty parts. Finished parts are lit. A lantern stands only at a part that can be played, and tapping it shows the levels of it that can be played |
 | Game | Top: Home and the level. The light bar only where light is limited. Bottom: Go, large and yellow, with Step back and Wipe beside it. Pip stands at the edge of the board and is the button for help, with a sign that says so. His bubble hides while a finger draws |
 | Solved | Low card at the edge. Pip and the lanterns stay in view |
 | End of a part | See section 7 |
 | Light jars | The jars that were earned. Tapping one makes it glow and shows what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about |
+
+**The place behind the start screen.** Pip sits in the place of the next level, with the same ground and things as in a level: the board has shrunk to a clearing round him, and behind it lies that place's own land (trees and a house, reeds and willows, giant mushrooms, the sea with a sail and a lighthouse, firs, a town with lit windows, crystals, castles of cloud).
+
+- Nothing half made is seen: land and ground come together, then the things fade in, then the fireflies fly in. In calm motion it is all simply there.
+- Nothing stands in front of Pip or behind him through his tail, and the room left free is long enough for a fox on four legs. On the pond he sits on a raft, on the roofs on a wide roof, above the clouds on a cloud.
+- It is night: the fireflies are the brightest thing. Behind the name the picture stays dark in all eight places, at least 4.5 to 1 against its letters, and what would stand out there goes to his other side.
+- A few things live: small lights far off (garden, pond, mushroom wood), clouds that drift slowly (beach, roofs, above the clouds). In calm motion they stand still.
+- On Battery saver there is land and ground only.
 
 **Which level is open.** A level is open when at most one level before it is unsolved and the first level of its part is solved. So one level that does not appeal never closes the game. The solved card offers that other level as a small second button. Levels 1 to 4 are the exception: they open one at a time, so that no child passes over how Go or "together" works. A solved level stays open.
 

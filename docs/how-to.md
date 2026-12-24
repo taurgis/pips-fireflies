@@ -11,6 +11,8 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | A new idea | `src/core/`, `tools/levels/ideas.js`, `src/render/figures/`, `src/render/scene/ideas/`, `src/ui/play/ideas/`, one line in each `index.js` | architecture.md says which form an idea has. Its first level needs a lesson |
 | Where the buttons, the bubble and the card stand | `src/ui/play/{play.css,place.js}`, `src/ui/base/variables.css`. `sideways` in `place.js` and the media queries in the CSS ask the same question: change both | `tests/ui/play/` |
 | Start screen, night map, jars | `src/ui/home/`, `src/ui/base/` | `tests/ui/home/` |
+| The place behind the start screen | `src/render/land/` (what lies far off), `src/render/places/around.js` and `home` in a place's recipe (ground and things round Pip), `src/render/stage/{garden,print}.js` | `tests/render/stage/`, `tests/e2e/start.e2e.mjs` (the name stays readable). Look at all eight, on a tablet and a phone |
+| A new place | a recipe in `src/render/places/` with its `home`, one line in `places/index.js`, and a land in `src/render/land/recipes.js` | `tests/render/`, `tests/e2e/start.e2e.mjs` |
 | Settings and the grown-ups corner | `src/ui/settings/` | `tests/ui/settings/` |
 | What happens in a level | `src/app/game.js`, `src/input/` | `tests/app/`, `tests/input/` |
 | The privacy page | `tools/privacy/`: who is responsible in `page.html`, the texts in `west.html`, `middle.html` and `asia.html`. A change of what is kept or sent changes all 16 and the date | `tests/tooling/privacy-page.test.js`, `tests/e2e/privacy.e2e.mjs` |

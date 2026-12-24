@@ -131,6 +131,12 @@ export function tuft({ x, z, size, y = layer(1), turn = 0 }, colour) {
   });
 }
 
+/** Shapes that make one thing on the ground, at [x, z]: around Pip they move together (around.js). */
+export function grouped(x, z, shapes) {
+  for (const shape of shapes) shape.userData.at = [x, z];
+  return shapes;
+}
+
 /** A rounded stone of radius `r`, around its own place on the ground. */
 export function stone(d, r, colour, rnd) {
   const squash = 0.55 + rnd() * 0.2;

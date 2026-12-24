@@ -169,7 +169,7 @@ test('with no jar yet, Pip sits there with a line about jars', () => {
 test('a tap on Pip makes him jump', () => {
   const at = open();
   at.home.open('start');
-  at.byClass('home-canvas')[0].click();
+  at.byClass('home-stage')[0].click();
   assert.deepEqual(at.drawn.at(-1), ['dance', undefined]);
   assert.deepEqual(at.called('sfx'), [['sfx', 'pick']]);
 });
