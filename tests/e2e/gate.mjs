@@ -18,6 +18,9 @@ const sums = () => {
 export async function answerGate(page) {
   const asked = (await page.locator('.gate-sum').textContent()).replace(/\s*=.*$/, '');
   const { answer } = sums().find((sum) => challengeWords(sum, 'nl').words === asked);
+  // As long as a person takes to read a sum. A digit can lie where the button to the corner was, and
+  // sooner than this the game takes a tap there for the same one (src/ui/base/ghost-taps.js).
+  await page.waitForTimeout(500);
   for (const digit of String(answer)) await page.click(key(`gate-${digit}`));
   await page.click(key('gate-ok'));
 }
