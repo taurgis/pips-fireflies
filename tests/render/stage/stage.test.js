@@ -6,7 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FLIGHTS, jarLayout, orbit, pipLayout, SCENE } from '../../../src/render/stage/layout.js';
+import { FLIGHTS, jarLayout, orbit, pipLayout, SCENE, standAside } from '../../../src/render/stage/layout.js';
 import { createStageScene } from '../../../src/render/stage/stageScene.js';
 
 const DT = 1 / 30;
@@ -43,11 +43,24 @@ test('Pip and his fireflies fit on every canvas', () => {
     assert.ok(feet > height / 2 && feet < height);
     FLIGHTS.forEach((_, i) => {
       for (let t = 0; t < 20; t += 0.25) {
-        const at = orbit(i, t);
-        assert.ok(Math.abs(at.x * unit) < width / 2 && at.y > 0 && at.y * unit < feet, `${width}x${height} fly ${i}`);
+        for (const at of [orbit(i, t), orbit(i, t, 1)]) {
+          assert.ok(Math.abs(at.x * unit) < width / 2 && at.y > 0 && at.y * unit < feet, `${width}x${height} fly ${i}`);
+        }
       }
     });
   }
+});
+
+test('the fireflies stand aside before he is off the ground, and drift back after', () => {
+  let way = 0;
+  for (let t = 0; t < 0.36; t += DT) way = standAside(way, true, DT);
+  assert.equal(way, 1);
+  for (let t = 0; t < 1; t += DT) way = standAside(way, false, DT);
+  assert.equal(way, 0);
+  FLIGHTS.forEach((_, i) => {
+    const [own, clear] = [orbit(i, 3), orbit(i, 3, 1)];
+    assert.ok(clear.y > own.y && Math.abs(clear.z) > Math.abs(own.z) && Math.abs(clear.x) > Math.abs(own.x));
+  });
 });
 
 test('a jar stands inside its place, on the bottom edge', () => {

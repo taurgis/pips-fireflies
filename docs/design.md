@@ -129,7 +129,7 @@ Every line has a dark edge, so that it reads on snow as well as in the cave (sec
 
 ## 7. Pip and rewards
 
-Pip guides and cheers. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains a miss. Everything he says is also shown.
+Pip is a little fox on four legs in a turquoise scarf. He sits, hops for joy and waves. For a hint he stays sitting, facing the child, and lifts a paw and his head towards the thing: seen from above, turning to it would show only his back. Pip guides and cheers. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains a miss. Everything he says is also shown.
 
 He moves like something alive. While he waits he breathes, blinks, looks round and now and then does a small thing by himself. His eyes follow the line being drawn and the hand on the board, he looks at and points towards what a hint names, his mouth moves when he speaks, and he leaps when all lanterns burn. In calm motion he only fades from one still pose into the next.
 
@@ -146,7 +146,7 @@ About 28 lasting rewards over 200 levels. Why so few: [research in Wind-Ups](htt
 | --- | --- |
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the night map and the jars. Two columns on a device on its side. The whole screen is the place the child is in (below) |
 | Night map | The night as one winding road through eight places and twenty parts. Finished parts are lit. A lantern stands only at a part that can be played, and tapping it shows the levels of it that can be played |
-| Game | Top: Home and the level. The light bar only where light is limited. Bottom: Go, large and yellow, with Step back and Wipe beside it. Pip stands at the edge of the board and is the button for help, with a sign that says so. His bubble hides while a finger draws |
+| Game | Top: Home and the level. The light bar only where light is limited. Bottom: Go, large and yellow, with Step back and Wipe beside it. Pip sits at the lower corner of the board, below every light and lantern, and is the button for help, with a sign that says so, low beside him so that his face stays free. His bubble hides while a finger draws |
 | Solved | Low card at the edge. Pip and the lanterns stay in view |
 | End of a part | See section 7 |
 | Light jars | The jars that were earned. Tapping one makes it glow and shows what it was for |
