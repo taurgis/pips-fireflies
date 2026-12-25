@@ -142,15 +142,17 @@ About 28 lasting rewards over 200 levels. Why so few: [research in Wind-Ups](htt
 
 ## 8. Screens
 
+On every screen the words on the buttons of a child are 16 px or more, two buttons stand at least 8 px apart, the buttons at the edge of the screen take a tap a little beside or under them, and nothing stands under a camera or a rounded corner.
+
 | Screen | Contents |
 | --- | --- |
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the night map and the jars. Two columns on a device on its side. The whole screen is the place the child is in (below) |
-| Night map | The night as one winding road through eight places and twenty parts. Finished parts are lit. A lantern stands only at a part that can be played, and tapping it shows the levels of it that can be played |
-| Game | Top: Home and the level. The light bar only where light is limited. Bottom: Go, large and yellow, with Step back and Wipe beside it. Pip sits at the lower corner of the board, below every light and lantern, and is the button for help, with a sign that says so, low beside him so that his face stays free. His bubble hides while a finger draws |
-| Solved | Low card at the edge. Pip and the lanterns stay in view |
+| Night map | The night as one winding road through eight places and twenty parts. Finished parts are lit. A lantern stands only at a part that can be played, and tapping it shows the levels of it that can be played. On a low screen without the picture of the place, and opened at the level whose turn it is |
+| Game | Top: Home and the level. The light bar only where light is limited. Bottom: Go, large and yellow, with Step back and Wipe beside it. Pip sits at the lower corner of the board, below every light and lantern, and is the button for help, with a sign that says so, low beside him so that his face stays free (where the buttons would hide the sign, it stands beside him higher up). His bubble hides while a finger draws, takes at most four lines in every language, and hides the light bar where it lies over it |
+| Solved | Low card at the edge. Pip and the lanterns stay in view. Upright its three buttons stand in one row |
 | End of a part | See section 7 |
 | Light jars | The jars that were earned. Tapping one makes it glow and shows what it was for |
-| Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about |
+| Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about. The close button and Back stay at the top while the rest scrolls. On a wide screen and on a phone on its side the parts stand at the left |
 
 **The place behind the start screen.** Pip sits in the place of the next level, with the same ground and things as in a level: the board has shrunk to a clearing round him, and behind it lies that place's own land (trees and a house, reeds and willows, giant mushrooms, the sea with a sail and a lighthouse, firs, a town with lit windows, crystals, castles of cloud).
 
