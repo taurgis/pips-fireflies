@@ -64,6 +64,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   /** Level 2, the first with a Go: it comes when both lines are there (onboarding.md section 2). */
   let goToCome = false;
   let canUndo = false;
+  let canRedo = false;
   let flying = false;
   let drawing = false;
   let held = false;
@@ -87,10 +88,13 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     };
   };
 
-  /** The top of the row of buttons under the board; the screen's edge where they stand aside. */
-  const floor = ({ sides, height }) => {
+  /** The top of the row of buttons under the board; the screen's edge where they stand aside.
+   * `over`: what stands on that row as well. */
+  const floor = ({ sides, height }, over = null) => {
     const { bar, node } = hud;
-    return sides || bar.hidden || bar.offsetHeight === 0 ? height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
+    if (sides || bar.hidden || bar.offsetHeight === 0) return height;
+    const highest = over && !over.hidden && over.offsetHeight > 0 ? over : bar;
+    return highest.getBoundingClientRect().top - node.getBoundingClientRect().top;
   };
 
   function placePip() {
@@ -115,7 +119,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (!bubble.hidden) {
       const at = size();
       setSpot(bubble, bubbleSpot({
-        ...at, pip, floor: floor(at), rtl: localeDir(getLocale()) === 'rtl',
+        ...at, pip, floor: floor(at, hud.redo), rtl: localeDir(getLocale()) === 'rtl',
         measure(maxWidth, stacked) {
           setSpot(bubble, { left: 0, right: null, top: 0, maxWidth, stacked });
           return bubble.offsetHeight;
@@ -140,7 +144,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   /** The buttons and the bubble as things are now. */
   function render() {
     if (!hud) return;
-    const { go, undo, clear, help, sign, bubble, line, speaker, speakerOff, bar } = hud;
+    const { go, undo, redo, clear, help, sign, bubble, line, speaker, speakerOff, bar } = hud;
     const busy = flying;
     go.hidden = !shows.go || goToCome;
     // Not `disabled`: a tap on it while a light has no line still gets an answer.
@@ -148,6 +152,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     go.classList.toggle('is-glowing', ready && !busy && (coach.pulse === 'go' || !missed));
     undo.hidden = !shows.history;
     undo.disabled = !canUndo;
+    // Only there when there is a step to go forward to.
+    redo.hidden = !shows.history || !canRedo;
     clear.hidden = !shows.history;
     clear.disabled = busy || !canUndo;
     bar.hidden = Boolean(card);
@@ -234,6 +240,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       ready = false;
       goToCome = isNew && !resumed && next.id === 2;
       canUndo = false;
+      canRedo = false;
       flying = false;
       drawing = false;
       held = false;
@@ -249,6 +256,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
           render();
         },
         onUndo: () => change(() => callbacks.onUndo()),
+        onRedo: () => change(() => callbacks.onRedo()),
         onClear: () => change(() => callbacks.onClear()),
         onPip: askPip,
         onBubble: tapBubble,
@@ -266,6 +274,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       ready = state.ready;
       goToCome &&= !ready;
       canUndo = state.canUndo;
+      canRedo = state.canRedo;
       coach.sync(state);
       render();
     },

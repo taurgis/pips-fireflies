@@ -128,27 +128,29 @@
 /**
  * One level being played (`core/session.js`). `paths[i]` is null while light i has no line; a
  * light that nobody draws or whose line is given cannot be grabbed, and `ready` does not wait for the first. `undo`
- * takes back the last change of a line, `clear` wipes all drawn lines and can be undone. `flight`
+ * takes back the last change of a line (`forGood`: not to be put forward), `redo` puts it forward again, and a new change
+ * keeps what was taken back within reach of `undo`. `clear` wipes all drawn lines and can be undone. `flight`
  * works out what the lines would do now. `help` goes one step further each time. At step 2 the
  * light's own line makes way for the pale one, which is not a line: `ready` stays false until the
  * child draws. At step 3 all lines are put down. `demo` puts down Pip's lines of the lesson and
  * returns their flight; it is not an attempt. Each of these is one change that `undo` takes back. `launch` counts the attempt and returns the same.
  * `snapshot` is what a level that is left half way needs to go on: `start` are the lines the level opened with.
  */
-/** @typedef {{ start: (Path|null)[], lines: (Path|null)[], history: (Path|null)[][], attempts: number,
- *              helped: number }} Snapshot */
+/** @typedef {{ start: (Path|null)[], lines: (Path|null)[], history: (Path|null)[][], ahead: (Path|null)[][],
+ *              attempts: number, helped: number }} Snapshot */
 /** What the visit of `core/feats.js` has seen. `before`: the drawn lines of the last miss. */
 /** @typedef {{ launches: number, misses: number, step: number, oneChange: boolean, before: Path[]|null }} Seen */
 /** A half-played level as saved (`core/session/saved.js`): every different line once, and rows that
- *  say which light has which. -1: no line, -2: as the level opens. `of`: which level it was. */
+ *  say which light has which. -1: no line, -2: as the level opens. `of`: which level it was. `ahead`: the steps forward. */
 /** @typedef {{ level: number, of: string, lines: number[][], now: number[], steps: number[][],
- *              helped: number, attempts: number,
+ *              ahead?: number[][], helped: number, attempts: number,
  *              seen: { launches: number, misses: number, step: number, oneChange: boolean, before: number[]|null } }} Halfway */
 /** @typedef {{ level: Level, readonly paths: (Path|null)[],
  *              grab(p: Point, room: number): Grab | null, begin(grab: Grab): Stroke,
- *              undo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
+ *              undo(how?: { forGood?: boolean }): boolean, redo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
  *              help(): Help, demo(): Flight | null, readonly helped: number, readonly attempts: number,
- *              readonly ready: boolean, readonly canUndo: boolean, readonly solved: boolean, snapshot(): Snapshot }} Session */
+ *              readonly ready: boolean, readonly canUndo: boolean, readonly canRedo: boolean,
+ *              readonly solved: boolean, snapshot(): Snapshot }} Session */
 
 /* ---------------------------------------------------------------- the picture */
 
@@ -267,7 +269,7 @@
  * step of help this visit to the level already had, when it goes on where it was.
  */
 /** @typedef {{
- *   onGo(): void, onUndo(): void, onClear(): void, onHelp(): Help['step'] | Help,
+ *   onGo(): void, onUndo(): void, onRedo(): void, onClear(): void, onHelp(): Help['step'] | Help,
  *   paths?(): readonly (Path|null)[], onNudge?(fly: number): void,
  *   onNext(): void, onOther(): void, onAgain(): void, onHome(): void, onMap(): void,
  *   onMoreTime(granted: () => void): void,
@@ -285,7 +287,7 @@
  *  version, so the card does not say that all of it is lit. */
 /** @typedef {{
  *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
- *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean }): void,
+ *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean, canRedo: boolean }): void,
  *   drawing(state: { fly: number, color: Color, spent: number|null, empty: boolean } | null): void,
  *   flying(on: boolean): void,
  *   missed(miss: Miss, attempts: number): void,
@@ -360,7 +362,7 @@
 
 /* ---------------------------------------------------------------- sound */
 
-/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'late'|'solved'|'map'|'jar'|'undo'|'button'} SoundName */
+/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'late'|'solved'|'map'|'jar'|'undo'|'redo'|'button'} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. For `lit`, `nth` of `of` lanterns: together they play

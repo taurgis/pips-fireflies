@@ -45,7 +45,7 @@ const OPENING = 4;
  *
  * @typedef {{
  *   start(level: Level, info: { resumed: boolean, isNew: boolean, canHelp: boolean }): void,
- *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean }): void,
+ *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean, canRedo: boolean }): void,
  *   drawing(state: { fly: number, color: import('../../contracts.js').Color, spent: number|null, empty: boolean } | null): void,
  *   flying(on: boolean): void,
  *   hold(held: boolean): void,

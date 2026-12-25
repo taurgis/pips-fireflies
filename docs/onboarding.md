@@ -304,7 +304,7 @@ Everything is optional data, so other levels do not change. In brackets: what to
    - `auto?: true`, the flight starts by itself when all lines are there;
    - `demo?: { lines: Point[][], redo: number }`, what Pip draws and which light the child mends;
    - `ask?` and `win?`, message keys beside `say`.
-3. **Buttons per level** (play UI). The play screen shows Go from level 2 (it leaves Go out only on a new level that flies by itself), and Step back and Wipe from level 5. Pip as help from level 4; before that a tap on him repeats his line. A child that comes back later sees all of them. (Or a fixed rule on the level number.)
+3. **Buttons per level** (play UI). The play screen shows Go from level 2 (it leaves Go out only on a new level that flies by itself), and Step back and Wipe from level 5 (Step forward with them, once something was taken back). Pip as help from level 4; before that a tap on him repeats his line. A child that comes back later sees all of them. (Or a fixed rule on the level number.)
 4. **A miss needs more facts** (`core/miss.js`). In `other`: the path that was left, from `at` to the lantern. For limited light: that it ran out. And the board needs to show the flight at any step `s`, forwards and back, to return to the moment of the miss.
 5. **An event when the glow runs out** (`core/flight.js`, board, sound). Proposed: `type: 'out'` at the arrival plus the window, with the cue `out`. It drives the soft note and the end of the ring. The ring around the lantern belongs to the lantern itself.
 6. **The level checker** (`npm run levels check`). Levels with `idea: 'together'` may have a plan with a detour of up to 4 steps. "Nearest first must fail" holds for part 1 only in levels 6, 8 and 9.

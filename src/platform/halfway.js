@@ -38,8 +38,9 @@ export function halfPlayed(input, highest) {
   if (typeof input.of !== 'string' || !/^[0-9a-f]{8}$/.test(input.of)) return null;
   const lines = lineList(input.lines);
   if (!lines || !isRow(input.now, lines.length)) return null;
-  const steps = input.steps;
-  if (!Array.isArray(steps) || steps.length > MOST_STEPS || !steps.every((row) => isRow(row, lines.length))) return null;
+  const isStack = (stack) => Array.isArray(stack) && stack.length <= MOST_STEPS && stack.every((row) => isRow(row, lines.length));
+  const { steps, ahead = [] } = input;
+  if (!isStack(steps) || !isStack(ahead)) return null;
   const seen = isObject(input.seen) ? input.seen : {};
   const before = Array.isArray(seen.before) && seen.before.length <= MOST_LIGHTS
     && seen.before.every((k) => whole(k, 0, lines.length - 1)) ? [...seen.before] : null;
@@ -49,6 +50,7 @@ export function halfPlayed(input, highest) {
     lines,
     now: [...input.now],
     steps: steps.map((row) => [...row]),
+    ...(ahead.length && { ahead: ahead.map((row) => [...row]) }),
     helped: count(input.helped, 3),
     attempts: count(input.attempts, 9999),
     seen: {

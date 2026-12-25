@@ -34,7 +34,7 @@ test('a button gives one sound, decided before its own handler runs', () => {
 
 test('not for a button with a sound of its own, one that reads aloud, or what is no button', () => {
   const { tap } = setUp();
-  for (const key of ['undo', 'clear', 'sound', 'unmute', 'read-aloud']) assert.equal(tap({ key }), 0, key);
+  for (const key of ['undo', 'redo', 'clear', 'sound', 'unmute', 'read-aloud']) assert.equal(tap({ key }), 0, key);
   assert.equal(tap({ inside: [] }), 0, 'the bubble, the board, the page behind a dialog');
   assert.equal(tap({ disabled: true }), 0);
 });

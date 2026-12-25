@@ -64,8 +64,8 @@ const LIT_GAP_S = 0.1;
 const HANG_GAP_S = 0.6;
 /** What makes two calls of one name two different sounds. */
 const VARIES_BY = Object.freeze({ glow: 'side', out: 'side', lit: 'nth', pick: 'color', paint: 'color' });
-/** A button, or Step back, ends what Pip was about to say. */
-const HUSHES = new Set(['button', 'undo']);
+/** A button, Step back or Step forward ends what Pip was about to say. */
+const HUSHES = new Set(['button', 'undo', 'redo']);
 
 /**
  * @param {{ window?: any, document?: any, seed?: number, now?: () => number }} [env] injectable for

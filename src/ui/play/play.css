@@ -12,7 +12,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-:root[dir="rtl"] .play-icon--undo, :root[dir="rtl"] .play-icon--next, :root[dir="rtl"] .play-icon--chevronNext { transform: scaleX(-1); }
+:root[dir="rtl"] .play-icon--undo, :root[dir="rtl"] .play-icon--redo, :root[dir="rtl"] .play-icon--next, :root[dir="rtl"] .play-icon--chevronNext { transform: scaleX(-1); }
 /* A light's shape, filled with its colour and drawn round in ink. */
 .play-shape { flex: none; width: 24px; height: 24px; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 
@@ -50,6 +50,28 @@
 .play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .play-bottom .play-go { flex: 1 1 0; max-width: 180px; min-height: 68px; }
 .play-bottom .play-side { flex: 0 1 96px; font-size: 16px; line-height: 1.1; }
+/* Step back and, over it, Step forward. The second lies out of the row: nothing moves when it comes. */
+.play-back { position: relative; display: flex; flex: 0 1 96px; min-width: 0; }
+.play-bottom .play-back .play-side { flex: 1 1 auto; }
+/* It is only there just after a step back: in yellow and with one hop, as in Pip's Sunfair, so that
+ * a child who slipped finds it. */
+.play-bottom .play-back .play-redo { background: var(--sun); animation: redo-hop 0.5s ease-out; }
+@keyframes redo-hop { 40% { transform: translateY(-14px); } }
+/* On a phone it is low, its drawing beside the word, so that no light lies under it. */
+.play-bottom .play-back .play-redo {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  flex-direction: row;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  min-height: 48px;
+  padding: 2px 1px;
+}
+.play-back .play-redo .play-icon { width: 16px; height: 16px; }
+/* Only as far down as the gap: under it is Step back. */
+.play-bottom .play-back .play-redo::after { bottom: -3px; }
 .play--left .play-bottom { flex-direction: row-reverse; }
 /* A tap just beside or under a button counts, to the edge of the screen. */
 .play-bottom .btn { position: relative; }
@@ -129,6 +151,9 @@
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
   .play-bottom { gap: var(--space-2); }
   .play-bottom .play-go { font-size: 21px; }
+  .play-back { flex-basis: 90px; }
+  /* A little wider than Step back, for the longest word beside the drawing. */
+  .play-bottom .play-back .play-redo { width: calc(100% + 8px); }
   .play-bottom .play-side { flex-basis: 90px; padding-inline: 1px; }
   .play-bubble { font-size: 15px; }
 }
@@ -140,8 +165,12 @@
   .play-top .play-icon { width: 34px; height: 34px; }
   .play-light { max-width: 260px; min-height: 56px; }
   .play-bottom .play-go { max-width: 260px; min-height: 88px; font-size: 28px; }
+  .play-back { flex-basis: 160px; }
   .play-bottom .play-side { flex-basis: 160px; min-height: 80px; font-size: 19px; }
   .play-bottom .play-icon { width: 36px; height: 36px; }
+  /* Here there is room for it as large as Step back. */
+  .play-bottom .play-back .play-redo { flex-direction: column; min-height: 80px; }
+  .play-back .play-redo .play-icon { width: 36px; height: 36px; }
   .play-pip { width: 104px; height: 96px; margin: -30px 0 0 -52px; }
   .play-sign { width: 44px; height: 44px; bottom: 4px; left: -26px; }
   .play-sign .play-icon { width: 30px; height: 30px; }
@@ -167,13 +196,30 @@
     flex-direction: column;
   }
   .play-bottom .btn { flex: none; width: 100%; max-width: none; }
+  .play-back { flex: none; width: 100%; }
   /* Left and right are sides of the hand here, not of the language. */
   :root[dir="rtl"] .play-top { align-items: flex-end; }
   .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .play--left .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
   /* Toward the edge of the screen, not toward the board. */
   .play-bottom .btn::after { top: -11px; bottom: -11px; left: -3px; right: calc(-3px - max(var(--space-2), var(--safe-right))); }
-  .play-bottom .btn:last-child::after { bottom: calc(-3px - max(var(--space-2), var(--safe-bottom))); }
+  .play-bottom > .btn:last-child::after { bottom: calc(-3px - max(var(--space-2), var(--safe-bottom))); }
   .play--left .play-bottom .btn::after { right: -3px; left: calc(-3px - max(var(--space-2), var(--safe-left))); }
   :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
+}
+
+/* Upright, Pip sits over the left end of the row. Where Step back is at that end, Step forward
+ * stands one place further in, over Start, so that it does not hide him. */
+@media (orientation: portrait), (min-height: 501px) and (max-aspect-ratio: 5/4) {
+  :root:not([dir="rtl"]) .play:not(.play--left) .play-bottom .play-back .play-redo,
+  :root[dir="rtl"] .play--left .play-bottom .play-back .play-redo { left: calc(100% + var(--space-3)); }
+}
+
+/* A phone on its side has no room above: there it stands beside Step back, toward the board, as
+ * a narrow button with its drawing alone. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-bottom .play-back .play-redo { top: 0; bottom: 0; right: calc(100% + var(--space-1)); left: auto; width: 52px; }
+  .play--left .play-bottom .play-back .play-redo { right: auto; left: calc(100% + var(--space-1)); }
+  .play-back .play-redo span { display: none; }
+  .play-back .play-redo .play-icon { width: 28px; height: 28px; }
 }

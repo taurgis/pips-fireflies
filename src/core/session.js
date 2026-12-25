@@ -1,5 +1,6 @@
 /**
- * @file One level being played: the lines, drawing them, taking a change back, and help.
+ * @file One level being played: the lines, drawing them, taking a change back and putting it
+ * forward again, and help.
  */
 
 import { lineThrough } from './path.js';
@@ -18,7 +19,8 @@ import { drawStroke } from './session/stroke.js';
 
 /**
  * @param {Level} level
- * @param {{ lines: (Path|null|undefined)[], history: (Path|null|undefined)[][], attempts: number, helped: number } | null} [kept]
+ * @param {{ lines: (Path|null|undefined)[], history: (Path|null|undefined)[][], ahead?: (Path|null|undefined)[][],
+ *           attempts: number, helped: number } | null} [kept]
  *   a level that goes on where it was (`session/saved.js`); undefined: the line the level opens with
  * @returns {Session}
  */
@@ -34,6 +36,8 @@ export function createSession(level, kept = null) {
   let lines = kept ? own(kept.lines) : start;
   /** @type {(Path|null)[][]} */
   const history = kept ? kept.history.map(own) : [];
+  /** What was taken back, the next step forward last. @type {(Path|null)[][]} */
+  const ahead = kept?.ahead ? kept.ahead.map(own) : [];
   /** @type {{ fly: number, draw: ReturnType<typeof drawStroke> } | null} */
   let open = null;
   /** @type {{ grab: Grab, p: Point } | null} where the finger came down for the last grab */
@@ -54,6 +58,9 @@ export function createSession(level, kept = null) {
   /** Keep a change, so that it can be taken back. */
   function change(/** @type {(Path|null)[]} */ next) {
     if (next.every((line, i) => line === lines[i])) return false;
+    // What was taken back and not put forward again stays within reach of Step back: a finger that
+    // draws by accident after going back too far loses nothing.
+    if (ahead.length) history.push(lines, ...ahead.splice(0).reverse());
     history.push(lines);
     lines = next;
     return true;
@@ -103,14 +110,25 @@ export function createSession(level, kept = null) {
       return grab;
     },
     begin,
-    undo() {
+    undo({ forGood = false } = {}) {
       // the line under the finger is the last change: taking it back is all there is to do
       const drawing = open?.draw.moved ?? false;
       close(false);
       if (drawing) return true;
       const before = history.pop();
       if (!before) return false;
+      if (!forGood) ahead.push(lines);
       lines = before;
+      return true;
+    },
+    redo() {
+      // a line under the finger is left alone
+      if (open?.draw.moved) return false;
+      close(false);
+      const next = ahead.pop();
+      if (!next) return false;
+      history.push(lines);
+      lines = next;
       return true;
     },
     clear() {
@@ -145,7 +163,8 @@ export function createSession(level, kept = null) {
     get attempts() { return attempts; },
     get ready() { return paths().every((path, i) => !!path || !isDrawn(level, i)); },
     get canUndo() { return history.length > 0 || (open?.draw.moved ?? false); },
+    get canRedo() { return ahead.length > 0 && !open?.draw.moved; },
     get solved() { return solved; },
-    snapshot: () => ({ start, lines, history: history.slice(), attempts, helped }),
+    snapshot: () => ({ start, lines, history: history.slice(), ahead: ahead.slice(), attempts, helped }),
   };
 }

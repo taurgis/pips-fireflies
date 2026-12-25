@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { buttonsFor } from '../../../src/ui/play/index.js';
 import { level, open } from './harness.js';
 
-const state = (extra = {}) => ({ drawn: 2, total: 2, ready: true, canUndo: true, ...extra });
+const state = (extra = {}) => ({ drawn: 2, total: 2, ready: true, canUndo: true, canRedo: false, ...extra });
 const glows = (node) => node.classList.contains('is-glowing');
 
 test('a button appears when it is first of use; a solved level shows them all', () => {
@@ -87,6 +87,21 @@ test('Step back and Wipe wait for a change to take back', () => {
   at.find('clear').click();
   assert.equal(at.called('undo').length, 1);
   assert.equal(at.called('clear').length, 1);
+});
+
+test('Step forward comes only when there is a step to go forward to, and Step back stays where it was', () => {
+  const at = open();
+  at.ui.start(level(), false, false);
+  at.ui.sync(state());
+  assert.equal(at.find('redo').hidden, true);
+  const undo = at.find('undo');
+  at.ui.sync(state({ canRedo: true }));
+  assert.equal(at.find('redo').hidden, false);
+  assert.equal(at.find('undo'), undo);
+  at.find('redo').click();
+  assert.equal(at.called('redo').length, 1);
+  at.ui.sync(state());
+  assert.equal(at.find('redo').hidden, true);
 });
 
 test('after a miss Go does not pulse until a line has changed', () => {

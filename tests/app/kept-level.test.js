@@ -61,6 +61,25 @@ test('after a reload the lines, the steps back and what the visit saw are there'
   assert.equal(after.play.session.undo(), false);
 });
 
+test('after a reload the steps forward are there too, also when everything was taken back', () => {
+  const store = storage();
+  const before = createKept(store);
+  const { play } = before.open(LEVEL, false);
+  for (const [fly, points] of LEVEL.plan.entries()) if (points.length) draw(play.session, fly, points);
+  const whole = [...play.session.paths];
+  let steps = 0;
+  while (play.session.undo()) steps += 1;
+  before.note(LEVEL, play, true);
+
+  const after = createKept(store).open(LEVEL, false).play;
+  assert.equal(after.session.canUndo, false);
+  assert.equal(after.session.canRedo, true);
+  for (let n = 0; n < steps; n += 1) assert.equal(after.session.redo(), true);
+  assert.equal(after.session.canRedo, false);
+  near(after.session.paths, whole);
+  assert.ok(halfPlayed(store.get(), 999).ahead.length > 0, 'the save keeps them');
+});
+
 test('a given line stays given: wiping a level as it opens changes nothing', () => {
   const given = LEVELS.find((candidate) => candidate.flies.some((fly) => fly.given));
   const session = createSession(given);

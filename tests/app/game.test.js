@@ -125,7 +125,7 @@ test('where Pip has both lines wrong he takes them away again, and the board is 
   game.start(121);
   await until(() => seen.missed.length);
   assert.equal(seen.missed[0].miss.why, 'order');
-  assert.deepEqual(seen.syncs.at(-1), { drawn: 0, total: 2, ready: false, canUndo: false });
+  assert.deepEqual(seen.syncs.at(-1), { drawn: 0, total: 2, ready: false, canUndo: false, canRedo: false });
 });
 
 test('a tap skips to the question, also while he draws', async () => {
