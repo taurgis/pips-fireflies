@@ -43,6 +43,8 @@ export function createMap({ callbacks, back }) {
   let leavePart = null;
   /** The part that is open. */
   let open = null;
+  /** In the open part, the button of the first level whose turn it is. */
+  let turn = null;
   const stops = new Map();
 
   function stop(part) {
@@ -103,11 +105,14 @@ export function createMap({ callbacks, back }) {
   }
 
   function partBody(part) {
+    // Only what can be played: the others come as the child gets there.
+    const shown = part.slots.filter((slot) => slot.state !== 'ahead');
+    const buttons = shown.map(levelButton);
+    turn = buttons[shown.findIndex((slot) => slot.state === 'open')] ?? null;
     return el('div', { class: `home-night home-inside home-at--${part.place}` }, [
       placeSign(part.place, 'home-grows--top'),
       el('p', { class: 'home-range', dir: 'ltr', text: range(part.part) }),
-      // Only what can be played: the others come as the child gets there.
-      el('div', { class: 'home-levels' }, part.slots.filter((slot) => slot.state !== 'ahead').map(levelButton)),
+      el('div', { class: 'home-levels' }, buttons),
     ]);
   }
 
@@ -127,7 +132,11 @@ export function createMap({ callbacks, back }) {
   function showPart(part) {
     open = part.part;
     title.textContent = t(`home.place.${part.place}`);
+    // Shown in place of the one below where the screen is low (map.css).
+    title.append(el('span', { class: 'home-head-range', dir: 'ltr', text: range(part.part) }));
     put(partBody(part));
+    // On a low screen the level whose turn it is may stand under the edge.
+    turn?.scrollIntoView?.({ block: 'center' });
     leavePart = callbacks.onLayer('part', () => {
       leavePart = null;
       closePart();

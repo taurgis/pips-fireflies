@@ -1,7 +1,8 @@
 /**
  * @file The grown-ups corner, in the five parts of Pip's Pocket Forts, one open
  * at a time: play time, the game, saves, accessibility and about. On a wide
- * screen the parts stand at the left, else above the open one. `index.js` shows
+ * screen and on a phone on its side the parts stand at the left, else above the
+ * open one. `index.js` shows
  * the corner only after the sum in words.
  */
 
