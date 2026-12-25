@@ -123,7 +123,9 @@
 .home .home-head h1 { flex: 1 1 auto; min-width: 0; font-size: clamp(22px, 6.4vw, 28px); word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 /* The same width on the other side keeps the name in the middle. */
 .home-head::after { content: ''; flex: none; width: var(--button); }
-.home-back { flex: none; padding: 0; }
+.home-back { position: relative; flex: none; padding: 0; }
+/* As Home in a level, it takes a tap further out: up and beside to the edge. */
+.home-back::after { content: ''; position: absolute; top: calc(-3px - max(var(--space-3), var(--safe-top))); right: -19px; bottom: -13px; left: -19px; }
 
 @media (max-width: 359px) {
   .home h1 { font-size: 32px; }

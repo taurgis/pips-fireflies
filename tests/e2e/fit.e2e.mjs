@@ -288,3 +288,49 @@ test('every language is whole in its tile of the language picker, in every langu
     }
   }
 });
+
+/**
+ * The places just beside and under the shown buttons, out to the edge of the
+ * screen, where a tap would be lost. `ways` says which sides have an edge near.
+ */
+const dead = (page, keys, ways) => page.evaluate(({ names, sides }) => names.flatMap((name) => {
+  const node = document.querySelector(`[data-key="${name}"]`);
+  const box = node.getBoundingClientRect();
+  const middle = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  // Nine px out, or one px short of the edge of the screen.
+  const spots = {
+    top: { x: middle.x, y: Math.max(box.top - 9, 1) },
+    bottom: { x: middle.x, y: Math.min(box.bottom + 9, window.innerHeight - 1) },
+    left: { x: Math.max(box.left - 9, 1), y: middle.y },
+    right: { x: Math.min(box.right + 9, window.innerWidth - 1), y: middle.y },
+  };
+  return (sides[name] ?? []).filter((side) => !node.contains(document.elementFromPoint(spots[side].x, spots[side].y)))
+    .map((side) => `${name} ${side}`);
+}), { names: keys, sides: ways });
+
+test('a tap just beside or under a button still counts', { timeout: 300_000 }, async () => {
+  const solved = [1, 2, 3, 4, 5, 6, 7, 8];
+  // Upright: under every button and beside the outer two. On its side: toward the edge of the screen.
+  const cases = [
+    [375, 667, false, { undo: ['bottom', 'left'], go: ['bottom'], clear: ['bottom', 'right'] }],
+    [320, 568, true, { clear: ['bottom', 'left'], go: ['bottom'], undo: ['bottom', 'right'] }],
+    [667, 375, false, { undo: ['right'], go: ['right'], clear: ['right', 'bottom'] }],
+    [667, 375, true, { undo: ['left'], go: ['left'], clear: ['left', 'bottom'] }],
+    [1024, 768, false, { undo: ['right'], go: ['right'], clear: ['right'] }],
+  ];
+  for (const [width, height, leftHanded, ways] of cases) {
+    const { context, page, problems } = await game.open({ width, height }, { solved, leftHanded });
+    await page.click(key('play'));
+    await arrived(page, 9);
+    await quiet(page);
+    const at = `${width}x${height}${leftHanded ? ', left-handed' : ''}`;
+    assert.deepEqual(await dead(page, ['undo', 'go', 'clear'], ways), [], at);
+    // Home takes its own tap further out; Back on the map does the same.
+    await page.click(key('home'));
+    await page.click(key('map'));
+    await page.waitForTimeout(300);
+    assert.deepEqual(await dead(page, ['back'], { back: ['top', 'bottom', 'left'] }), [], `map, ${at}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});
