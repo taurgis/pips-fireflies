@@ -75,6 +75,7 @@ function boot() {
       leftHanded: () => state.save.leftHanded,
       known: (idea) => state.save.help[idea] ?? 0,
       onKnown: (idea, level) => state.change({ help: { ...state.save.help, [idea]: level } }),
+      halfway: { get: () => state.save.halfway, set: (next) => state.keepHalfway(next) },
       onHome: () => leaveGame(),
       onMap: () => leaveGame('map'),
       releaseFingers: () => input.release(),

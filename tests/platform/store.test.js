@@ -58,6 +58,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     feats: [],
     newest: null,
     help: {},
+    halfway: null,
     muted: true,
     soundChosen: false,
     mix: { master: 1, music: 1, sfx: 0.8 },
@@ -82,6 +83,8 @@ test('every field survives saving and loading', () => {
     feats: ['first', 'again'],
     newest: { feat: 'again' },
     help: { together: 2, order: 0, glow: 9 },
+    halfway: { level: 7, of: '0123abcd', lines: [[0, 0, 120, -5]], now: [0, -1], steps: [[-2, -2]], helped: 1, attempts: 2,
+      seen: { launches: 2, misses: 2, step: 1, oneChange: false, before: [0, 0] } },
     muted: false,
     soundChosen: true,
     mix: { master: 0.5, music: 0, sfx: 1 },
@@ -332,4 +335,30 @@ test('asking whether the progress is kept never hides a backup behind an empty s
   assert.deepEqual(loadStore().solved, [1]);
   saveStore(withSolved([1, 3]));
   assert.deepEqual(JSON.parse(storage.map.get(BACKUP)).data.solved, [1], 'the backup was not replaced by nothing');
+});
+
+test('a half-played level that is broken is left out, and nothing else with it', () => {
+  installStorage();
+  const sound = { level: 7, of: '0123abcd', lines: [[0, 0, 120, -5]], now: [0, -1], steps: [], helped: 0, attempts: 0, seen: {} };
+  const read = (halfway) => {
+    saveStore({ ...loadStore(), solved: [1, 2], halfway });
+    const save = loadStore();
+    assert.deepEqual(save.solved, [1, 2]);
+    return save.halfway;
+  };
+  assert.equal(read(sound).level, 7);
+  for (const broken of [
+    'level 7', { ...sound, level: 0 }, { ...sound, of: 'x' }, { ...sound, lines: [[1]] }, { ...sound, lines: [[0, 0.5]] },
+    { ...sound, now: [1] }, { ...sound, now: [] }, { ...sound, steps: [[9, 9]] },
+  ]) assert.equal(read(broken), null, JSON.stringify(broken));
+});
+
+test('starting again drops the half-played level, and the copy of the progress never holds it', () => {
+  installStorage();
+  const halfway = { level: 3, of: '0123abcd', lines: [], now: [-1], steps: [], helped: 0, attempts: 0, seen: {} };
+  saveStore({ ...loadStore(), solved: [1, 2], halfway });
+  assert.equal(JSON.parse(exportSave()).data.halfway, null);
+  assert.equal(importSave(exportSave()).status, 'ok');
+  saveStore({ ...loadStore(), halfway });
+  assert.equal(resetProgress(loadStore()).halfway, null);
 });

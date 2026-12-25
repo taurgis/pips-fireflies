@@ -16,20 +16,30 @@ import { drawStroke } from './session/stroke.js';
 /** @typedef {import('../contracts.js').Help} Help */
 /** @typedef {import('../contracts.js').Session} Session */
 
-/** @param {Level} level @returns {Session} */
-export function createSession(level) {
+/**
+ * @param {Level} level
+ * @param {{ lines: (Path|null|undefined)[], history: (Path|null|undefined)[][], attempts: number, helped: number } | null} [kept]
+ *   a level that goes on where it was (`session/saved.js`); undefined: the line the level opens with
+ * @returns {Session}
+ */
+export function createSession(level, kept = null) {
   /** The board as the level opens: nothing but the lines that are given. */
   const start = level.flies.map((light, i) => (light.given && isDrawn(level, i) ? lineThrough(level, light.at, light.given) : null));
+  /** A row of a kept level as the board takes it. */
+  const own = (/** @type {(Path|null|undefined)[]} */ row) => start.map((opening, i) => {
+    const line = row[i];
+    return line !== undefined && isDrawn(level, i) ? line : opening;
+  });
   /** @type {(Path|null)[]} */
-  let lines = start;
+  let lines = kept ? own(kept.lines) : start;
   /** @type {(Path|null)[][]} */
-  const history = [];
+  const history = kept ? kept.history.map(own) : [];
   /** @type {{ fly: number, draw: ReturnType<typeof drawStroke> } | null} */
   let open = null;
   /** @type {{ grab: Grab, p: Point } | null} where the finger came down for the last grab */
   let touched = null;
-  let attempts = 0;
-  let helped = 0;
+  let attempts = kept?.attempts ?? 0;
+  let helped = kept?.helped ?? 0;
   let solved = false;
 
   /** The lines as they are, the one under the finger included. */
@@ -136,5 +146,6 @@ export function createSession(level) {
     get ready() { return paths().every((path, i) => !!path || !isDrawn(level, i)); },
     get canUndo() { return history.length > 0 || (open?.draw.moved ?? false); },
     get solved() { return solved; },
+    snapshot: () => ({ start, lines, history: history.slice(), attempts, helped }),
   };
 }

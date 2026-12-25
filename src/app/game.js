@@ -7,7 +7,6 @@
 
 import { length } from '../core/path.js';
 import { explain } from '../core/miss.js';
-import { createSession } from '../core/session.js';
 import { isDrawn } from '../core/session/grab.js';
 import { isOpen, levelAt, LEVELS_PER_PART, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
@@ -15,8 +14,8 @@ import { createPlayUi } from '../ui/play/index.js';
 import { goesByItself } from '../ui/play/coach-lines.js';
 import { guard, waited } from './guard.js';
 import { createPipShows } from './pip-shows.js';
+import { createKept } from './kept-level.js';
 import { createPlaceAhead } from './place-ahead.js';
-import { createRewardVisit } from './visit.js';
 
 /** How far beside a light a finger may land, in CSS pixels (docs/architecture.md section 4). */
 const FINGER = 28;
@@ -50,19 +49,21 @@ function widest(insets, covers) {
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
+ * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
   known, onKnown, onHome, onMap, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
+  halfway = { get: () => null, set() {} },
 }) {
   /** @type {import('../contracts.js').Level|null} */
   let level = null;
   /** @type {import('../contracts.js').Session|null} */
   let session = null;
-  /** @type {ReturnType<typeof createRewardVisit>|null} what counts for a light jar */
+  /** @type {import('./kept-level.js').Play['visit']|null} what counts for a light jar */
   let visit = null;
   /** Levels that were left half way, so that they go on where they were. */
-  const left = new Map();
+  const kept = createKept(halfway);
   /** The child has done something on this level. */
   let worked = false;
   let done = false;
@@ -122,6 +123,7 @@ export function createGame({
 
   function refresh() {
     guard(() => board.lines(session.flight()));
+    note();
     ui.sync({
       drawn: session.paths.filter(Boolean).length,
       total: level.flies.length,
@@ -174,9 +176,12 @@ export function createGame({
 
   /** Keep the level that is being left, when there is something to go on with. */
   function keep() {
-    if (!session || !level) return;
-    if (worked && !done) left.set(level.id, { session, visit });
-    else left.delete(level.id);
+    if (session && level) kept.leave(level, { session, visit }, worked && !done);
+  }
+
+  /** The level as it is now goes into the save. */
+  function note() {
+    if (!done) guard(() => kept.note(level, { session, visit }, worked));
   }
 
   /** The level after this one, and what the solved card can open. */
@@ -194,19 +199,18 @@ export function createGame({
     cancel();
     keep();
     level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
-    const kept = left.get(level.id);
     const isNew = !solved().includes(level.id);
-    session = kept?.session ?? createSession(level);
-    visit = kept?.visit ?? createRewardVisit(level, !isNew);
-    worked = Boolean(kept);
+    const { play, resumed } = kept.open(level, !isNew);
+    ({ session, visit } = play);
+    worked = resumed;
     done = false;
     board.setInsets(insets());
     board.load(level, session.flight(), placeFor(level.place));
     guard(() => audio.scene(level.place));
-    ui.start(level, Boolean(kept), isNew);
+    ui.start(level, resumed, isNew);
     ui.pipAt(board.screenOf('pip'));
     refresh();
-    enter(isNew && !kept ? level.lesson : undefined);
+    enter(isNew && !resumed ? level.lesson : undefined);
   }
 
   /** The figures arrive; then, on a level that is new, Pip shows what there is to show. */
@@ -247,6 +251,7 @@ export function createGame({
     const mine = run;
     // A miss counts when the lights set off, a win when they have arrived.
     if (!flight.ok) visit.launched(flight);
+    note();
     await launch(flight);
     if (mine !== run) return;
     if (flight.ok) {
@@ -257,7 +262,7 @@ export function createGame({
 
   function finish() {
     done = true;
-    left.delete(level.id);
+    guard(() => kept.done(level.id));
     const count = solved().length;
     const { isNew, earned } = onSolved(level.id, visit.moments());
     sound('solved');
@@ -359,7 +364,7 @@ export function createGame({
     },
     /** Progress was reset or restored: no level goes on where it was. */
     forget() {
-      left.clear();
+      kept.clear();
       worked = false;
     },
     /** Where the lights that a finger can draw are on the screen, for the number keys. */

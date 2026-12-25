@@ -49,6 +49,8 @@ flowchart LR
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
 | `platform/` | `store.js`, `install.js`, `play-limits.js`, `crash-reports.js`, `back-navigation.js`, `pwa.js`, as in Wind-Ups |
 | `app/visit.js` | `createRewardVisit(level, replay)`: the visit of `core/feats.js` as the game keeps it. It stays with the lines of a level left half way; on a replay nothing is "the first time" |
+| `app/kept-level.js` | `createKept(store)`: a level left half way goes on where it was, in memory or out of the save (`halfway`), also after the page was dropped or reloaded |
+| `ui/base/slid-taps.js`, `ui/base/ghost-taps.js` | A tap that slides up to 30 px still counts; a second quick tap on the same place does not press what has just come there. As in Burrow |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }` |
 | `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
 
@@ -84,6 +86,7 @@ Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 | `solved: number[]` | Level numbers. The map, the next level and the parts follow from it and are not stored |
 | `feats: string[]` | Clever moments, in the order they were earned |
 | `newest: Earned \| null` | What was earned last |
+| `halfway: Halfway \| null` | The level that was left half played: its lines and steps back as short numbers (`core/session/saved.js`), the help given and what counts for a light jar. The last one only; dropped when it is solved or its level has changed. At most about 4096 points. Left out of the text a grown-up copies |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 5) |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in Wind-Ups |
 
