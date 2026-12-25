@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEATS } from '../../src/core/feats.js';
 import { LEVELS } from '../../src/levels/index.js';
+import { bubbleTexts } from './bubble-texts.mjs';
 import { arrived, draw, key, quiet, serveGame } from './game.mjs';
 
 const game = serveGame();
@@ -78,26 +79,58 @@ test('a finger on a light in the lower corner draws, and does not ask Pip', { ti
   }
 });
 
-test('the light bar never sticks out from under Pip\'s bubble', { timeout: 300_000 }, async () => {
-  for (const [width, height] of [[375, 553], [320, 454], [1024, 768]]) {
-    const solved = Array.from({ length: 58 }, (_, i) => i + 1);
-    const { context, page, problems } = await game.open({ width, height }, { solved });
+/** Put every text in turn in Pip's bubble and lay the screen out again, as for a resize. */
+const tryTexts = (page, texts) => page.evaluate((all) => {
+  const bubble = document.querySelector('[data-key="bubble"]');
+  const line = bubble.querySelector('.play-line-text');
+  const span = (className, text) => Object.assign(document.createElement('span'), { className, textContent: text });
+  return all.map(({ lang, parts }) => {
+    document.documentElement.lang = lang;
+    line.replaceChildren(...parts.map(({ text, light }) => {
+      if (!light) return span('', text);
+      const name = span('play-color', '');
+      name.innerHTML = '<svg class="play-shape" viewBox="0 0 24 24"></svg>';
+      name.append(span('', text));
+      return name;
+    }));
+    window.dispatchEvent(new Event('resize'));
+    const box = bubble.getBoundingClientRect();
+    const lines = Math.round(line.getBoundingClientRect().height / parseFloat(window.getComputedStyle(bubble).lineHeight));
+    const out = box.left < 0 || box.top < 0 || box.right > window.innerWidth + 0.5 || box.bottom > window.innerHeight + 0.5;
+    return { lang, lines, out, text: line.textContent };
+  });
+}, texts);
+
+test('whatever Pip says, in any language, takes at most four lines', { timeout: 600_000 }, async () => {
+  const texts = bubbleTexts();
+  for (const [width, height, leftHanded] of [[568, 320], [568, 320, true], [667, 375], [1024, 768], [1180, 820, true], [375, 553]]) {
+    const { context, page, problems } = await game.open({ width, height }, { solved: [1, 2, 3, 4], leftHanded });
     await page.click(key('play'));
-    await arrived(page, 59);
-    await quiet(page);
-    await page.click(key('help'));
+    await arrived(page, 5);
     await page.waitForSelector(`${key('bubble')}:not([hidden])`);
-    await page.waitForTimeout(500);
-    const shown = await page.evaluate(() => {
-      const bubble = document.querySelector('[data-key="bubble"]').getBoundingClientRect();
-      const bar = document.querySelector('[data-key="light"]');
-      const box = bar.getBoundingClientRect();
-      const under = box.left < bubble.right && bubble.left < box.right && box.top < bubble.bottom && bubble.top < box.bottom;
-      return { under, seen: window.getComputedStyle(bar).visibility !== 'hidden' };
+    const found = await tryTexts(page, texts);
+    const bad = found.filter(({ lines, out }) => lines > 4 || out);
+    assert.deepEqual(bad.slice(0, 3), [], `${bad.length} of ${found.length} at ${width}x${height}${leftHanded ? ', left-handed' : ''}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});
+
+test('the question mark by Pip is never behind a button', { timeout: 300_000 }, async () => {
+  for (const [width, height] of [[375, 553], [320, 568], [320, 454], [375, 667], [1024, 768]]) {
+    const { context, page, problems } = await game.open({ width, height }, { solved: [1, 2, 3, 4, 5, 6, 7, 8] });
+    await page.click(key('play'));
+    await arrived(page, 9);
+    await quiet(page);
+    assert.ok(await inView(page, '.play-sign'), `${width}x${height}`);
+    const covered = await page.evaluate(() => {
+      const sign = document.querySelector('.play-sign').getBoundingClientRect();
+      return [...document.querySelectorAll('.play-bottom .btn')].filter((button) => {
+        const box = button.getBoundingClientRect();
+        return box.left < sign.right && sign.left < box.right && box.top < sign.bottom && sign.top < box.bottom;
+      }).map((button) => button.dataset.key);
     });
-    assert.ok(!(shown.under && shown.seen), `${width}x${height}`);
-    // Where the two do not meet, the bar stays in view.
-    assert.equal(shown.seen, !shown.under, `${width}x${height}`);
+    assert.deepEqual(covered, [], `${width}x${height}`);
     assert.deepEqual(problems, []);
     await context.close();
   }
@@ -125,21 +158,26 @@ test('the three buttons of a card stand in one row on a small phone, in the long
   }
 });
 
-test('the question mark by Pip is never behind a button', { timeout: 300_000 }, async () => {
-  for (const [width, height] of [[375, 553], [320, 568], [320, 454], [375, 667], [1024, 768]]) {
-    const { context, page, problems } = await game.open({ width, height }, { solved: [1, 2, 3, 4, 5, 6, 7, 8] });
+test('the light bar never sticks out from under Pip\'s bubble', { timeout: 300_000 }, async () => {
+  for (const [width, height] of [[375, 553], [320, 454], [1024, 768]]) {
+    const solved = Array.from({ length: 58 }, (_, i) => i + 1);
+    const { context, page, problems } = await game.open({ width, height }, { solved });
     await page.click(key('play'));
-    await arrived(page, 9);
+    await arrived(page, 59);
     await quiet(page);
-    assert.ok(await inView(page, '.play-sign'), `${width}x${height}`);
-    const covered = await page.evaluate(() => {
-      const sign = document.querySelector('.play-sign').getBoundingClientRect();
-      return [...document.querySelectorAll('.play-bottom .btn')].filter((button) => {
-        const box = button.getBoundingClientRect();
-        return box.left < sign.right && sign.left < box.right && box.top < sign.bottom && sign.top < box.bottom;
-      }).map((button) => button.dataset.key);
+    await page.click(key('help'));
+    await page.waitForSelector(`${key('bubble')}:not([hidden])`);
+    await page.waitForTimeout(500);
+    const shown = await page.evaluate(() => {
+      const bubble = document.querySelector('[data-key="bubble"]').getBoundingClientRect();
+      const bar = document.querySelector('[data-key="light"]');
+      const box = bar.getBoundingClientRect();
+      const under = box.left < bubble.right && bubble.left < box.right && box.top < bubble.bottom && bubble.top < box.bottom;
+      return { under, seen: window.getComputedStyle(bar).visibility !== 'hidden' };
     });
-    assert.deepEqual(covered, [], `${width}x${height}`);
+    assert.ok(!(shown.under && shown.seen), `${width}x${height}`);
+    // Where the two do not meet, the bar stays in view.
+    assert.equal(shown.seen, !shown.under, `${width}x${height}`);
     assert.deepEqual(problems, []);
     await context.close();
   }

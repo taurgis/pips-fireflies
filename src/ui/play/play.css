@@ -114,6 +114,9 @@
   touch-action: manipulation;
 }
 .play-line-text { min-width: 0; word-break: break-word; }
+/* In a narrow column the words take the whole width, the speaker above them. */
+.play-bubble--stacked { flex-direction: column; gap: 2px; font-size: 15px; }
+.play-bubble--stacked .play-speaker { width: 18px; height: 18px; }
 .play-speaker { width: 22px; height: 22px; }
 .play-color { white-space: nowrap; }
 .play-color .play-shape { display: inline-block; width: 1.15em; height: 1.15em; margin-inline-end: 2px; vertical-align: -0.22em; }

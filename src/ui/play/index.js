@@ -112,8 +112,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       const at = size();
       setSpot(bubble, bubbleSpot({
         ...at, pip, floor: floor(at), rtl: localeDir(getLocale()) === 'rtl',
-        measure(maxWidth) {
-          setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
+        measure(maxWidth, stacked) {
+          setSpot(bubble, { left: 0, right: null, top: 0, maxWidth, stacked });
           return bubble.offsetHeight;
         },
       }));

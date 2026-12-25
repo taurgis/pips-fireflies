@@ -1,6 +1,7 @@
 /**
- * @file Where Pip's bubble and the solved card go, so that they leave the board,
- * the lanterns and Pip in view. No DOM: the screen passes in what it measured.
+ * @file Where Pip's bubble, the button over him and the solved card go, so that
+ * they leave the board, the lanterns and Pip in view. No DOM: the screen passes
+ * in what it measured.
  *
  * The board draws Pip just below its lower edge (or at its lower corner), so
  * what starts at his height covers nothing a line or a lantern needs.
@@ -9,10 +10,16 @@
 const EDGE = 8;
 /** From the point that stands for Pip down to where the bubble starts. */
 const BELOW = -12;
-/** The narrowest bubble that still reads as one. */
+/** The narrowest bubble that still reads as one, beside Pip on an upright screen. */
 const NARROWEST = 150;
+/** In the column at the side: narrower than this, a line stands as one word after another. */
+const COLUMN_NARROWEST = 170;
+/** From the point that stands for Pip up to his ears: a bubble above him ends there. */
+const HEAD = 32;
 /** How far the bubble may come up beside Pip when the buttons leave it too little room. */
 const RISE = 28;
+/** A tablet has more room between the board and its lower edge: two lines of Arabic fit in it. */
+const RISE_TABLET = 52;
 /** A tablet's column of buttons at the side (`--hud-side` in ui/base/variables.css), with room. */
 const COLUMN = 196;
 /** Narrower than this, a tablet's words stack up too high under the board. */
@@ -37,9 +44,13 @@ const edges = (/** @type {Safe} */ safe) => ({
   bottom: Math.max(EDGE, safe.bottom), left: Math.max(EDGE, safe.left),
 });
 
+const clamp = (v, low, high) => Math.min(Math.max(v, low), high);
+
 /**
- * @typedef {{ left: number|null, right: number|null, top: number|null, maxWidth: number }} Spot
- *   `top` null: it stands on the lower edge of the screen
+ * @typedef {{ left: number|null, right: number|null, top: number|null, maxWidth: number,
+ *   stacked?: boolean }} Spot
+ *   `top` null: it stands on the lower edge of the screen. `stacked`: so narrow that the
+ *   speaker stands above the words.
  */
 
 /**
@@ -52,7 +63,7 @@ const edges = (/** @type {Safe} */ safe) => ({
  * @param {boolean} at.rtl Home is then at the right
  * @param {number} at.floor the top of the buttons under the bubble
  * @param {Safe} [at.safe]
- * @param {(maxWidth: number) => number} at.measure how high the bubble is at that width
+ * @param {(maxWidth: number, stacked: boolean) => number} at.measure how high the bubble is so
  * @returns {Spot}
  */
 export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, rtl, floor, safe = NONE, measure }) {
@@ -67,23 +78,28 @@ export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, rtl,
   if (sides && tablet) {
     // A tablet has room under the board: beside Pip, short of the column with the buttons.
     const left = pip.x + half;
-    const maxWidth = Math.min(width - left - (leftHanded ? e.right : COLUMN + safe.right), 460);
+    const maxWidth = Math.min(width - left - (leftHanded ? e.right : COLUMN + safe.right), 500);
     if (maxWidth >= WIDE_ENOUGH) {
-      const start = Math.min(pip.y + BELOW, height - e.bottom - measure(maxWidth));
-      if (start >= pip.y - RISE) return { left, right: null, top: start, maxWidth };
+      const start = Math.min(pip.y + BELOW, height - e.bottom - measure(maxWidth, false));
+      if (start >= pip.y - RISE_TABLET) return { left, right: null, top: start, maxWidth };
     }
   }
   if (sides) {
-    // The column without buttons: under Home, at the lower edge.
-    const widest = tablet ? 280 : 220;
-    const maxWidth = leftHanded ? widest - 40 : Math.min(widest, Math.max(NARROWEST - 20, pip.x - half - e.left));
-    const spot = { left: leftHanded ? null : e.left, right: leftHanded ? e.right : null, maxWidth };
-    return { ...spot, top: Math.max(e.top, height - e.bottom - measure(maxWidth)) };
+    // The column without buttons: under Home, at the lower edge. Left-handed, that is
+    // the side where Pip is not.
+    const widest = (tablet ? 280 : 220) - (leftHanded ? 40 : 0);
+    const beside = pip.x - half - (leftHanded ? e.right : e.left);
+    const maxWidth = clamp(beside, COLUMN_NARROWEST, widest);
+    // Too little room beside Pip: above him, so that the bubble does not cover him.
+    const bottom = !leftHanded && beside < COLUMN_NARROWEST ? pip.y - HEAD : height - e.bottom;
+    const stacked = !tablet && maxWidth < 200;
+    const spot = { left: leftHanded ? null : e.left, right: leftHanded ? e.right : null, maxWidth, stacked };
+    return { ...spot, top: Math.max(e.top, bottom - measure(maxWidth, stacked)) };
   }
   const left = pip.x + half;
   const maxWidth = Math.min(width - left - e.right, tablet ? 460 : 320);
   if (maxWidth < NARROWEST) return top();
-  const start = Math.min(pip.y + BELOW, floor - 4 - measure(maxWidth));
+  const start = Math.min(pip.y + BELOW, floor - 4 - measure(maxWidth, false));
   if (start < pip.y - RISE) return top();
   return { left, right: null, top: start, maxWidth };
 }
@@ -117,7 +133,7 @@ export const pipButton = (tablet) => (tablet ? { half: 52, above: 30, below: 66,
 export function pipSpot({ pip, width, height, tablet, lights = [], floor = height, safe = NONE }) {
   const { half, above, below, sign } = pipButton(tablet);
   // A screen too small for the button (or not laid out yet) leaves him as he is.
-  const keep = (v, low, high) => (high < low ? v : Math.min(Math.max(v, low), high));
+  const keep = (v, low, high) => (high < low ? v : clamp(v, low, high));
   const x = keep(pip.x, half + safe.left, width - half - safe.right);
   const y = keep(pip.y, above, height - below);
   let top = y - above;

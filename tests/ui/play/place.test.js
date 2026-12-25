@@ -38,12 +38,15 @@ test('on a phone on its side the bubble stands in the column without buttons', (
   assert.equal(right.top, 375 - 8 - 80);
   const left = bubbleSpot({ ...onItsSide, leftHanded: true, measure: () => 80 });
   assert.deepEqual([left.left, left.right], [null, 8]);
+  assert.ok(left.maxWidth >= 170);
 });
 
-test('a card whose buttons would drop to a second row takes the whole width', () => {
-  const at = { pip: { x: 40, y: 508 }, width: 375, height: 667, leftHanded: false, tablet: false };
-  assert.equal(cardSpot({ ...at, wraps: () => false }).left, 80);
-  assert.equal(cardSpot({ ...at, wraps: (spot) => spot.maxWidth < 300 }).left, 8);
+test('too narrow beside Pip, the column bubble is wider and stands above him', () => {
+  const small = { ...onItsSide, pip: { x: 186, y: 296 }, width: 568, height: 320, floor: 320 };
+  const spot = bubbleSpot({ ...small, measure: () => 90 });
+  assert.equal(spot.maxWidth, 170);
+  assert.equal(spot.stacked, true);
+  assert.ok(spot.top + 90 <= 296 - 32, 'it ends above his ears');
 });
 
 test('nothing stands under the notch', () => {
@@ -60,6 +63,12 @@ test('the sign stands beside Pip where the buttons would hide it', () => {
   const at = { pip: { x: 62, y: 431 }, width: 375, height: 553, tablet: false };
   assert.equal(pipSpot({ ...at, floor: 463 }).beside, true);
   assert.equal(pipSpot({ ...at, floor: 480 }).beside, false);
+});
+
+test('a card whose buttons would drop to a second row takes the whole width', () => {
+  const at = { pip: { x: 40, y: 508 }, width: 375, height: 667, leftHanded: false, tablet: false };
+  assert.equal(cardSpot({ ...at, wraps: () => false }).left, 80);
+  assert.equal(cardSpot({ ...at, wraps: (spot) => spot.maxWidth < 300 }).left, 8);
 });
 
 test('upright the card stands at the lower edge, beside Pip where there is room', () => {
@@ -105,6 +114,8 @@ test('on a tablet on its side the bubble stands under the board beside Pip, clea
   assert.equal(spot.left, 300 + pipHalf(true));
   assert.equal(spot.top, 700 - 12);
   assert.ok(spot.left + spot.maxWidth <= 1024 - 188);
+  // It may come up further than on a phone, where the room under the board is.
+  assert.equal(bubbleSpot({ ...tablet, measure: () => 100 }).left, 300 + pipHalf(true));
   // Too high for that: it stands in the free column, at the lower edge.
   const high = bubbleSpot({ ...tablet, measure: () => 120 });
   assert.equal(high.left, 8);
