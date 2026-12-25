@@ -110,17 +110,22 @@ export const LIGHT_ROOM = 12;
 const LOWEST = 44;
 
 /**
- * The size of the see-through button over Pip, as in play.css: half its width, what
- * it reaches above and below the point that stands for him, and where the sign at
- * its lower left ends, from its lower edge.
+ * The size of the see-through button over Pip, as in play.css: half its width, and
+ * what it reaches above and below the point that stands for him. `sign` is the
+ * question mark at its lower left: how large, how far it ends above the lower
+ * edge, and where it stands when it goes beside him, from the upper left corner.
  */
-export const pipButton = (tablet) => (tablet ? { half: 52, above: 30, below: 66, sign: 8 } : { half: 36, above: 20, below: 44, sign: 2 });
+export const pipButton = (tablet) => (tablet
+  ? { half: 52, above: 30, below: 66, sign: { size: 44, bottom: 8, left: -30, top: 6 } }
+  : { half: 36, above: 20, below: 44, sign: { size: 30, bottom: 2, left: -18, top: 2 } });
 
 /**
  * Where that button stands: on him, and wholly on the screen. It never lies over a
  * light: `cut` is what it loses at the top for that. On a phone on its side the
  * screen ends just under Pip, and the board would be under the button otherwise.
- * `beside`: the buttons would hide the sign, so it stands beside him instead.
+ * `sign`: null where the sign stands as the style sheet puts it. Where the buttons
+ * would hide it there, it stands beside him; with no room beside him, just above
+ * the buttons.
  *
  * @param {Object} at
  * @param {{ x: number, y: number }} at.pip
@@ -141,7 +146,14 @@ export function pipSpot({ pip, width, height, tablet, lights = [], floor = heigh
     const clear = Math.abs(light.x - x) >= half + LIGHT_ROOM;
     if (!clear && light.y < y) top = Math.max(top, light.y + LIGHT_ROOM);
   }
-  return { x, y, cut: Math.min(top - (y - above), above + below - LOWEST), beside: y + below - sign > floor };
+  const cut = Math.min(top - (y - above), above + below - LOWEST);
+  if (y + below - sign.bottom <= floor) return { x, y, cut, sign: null };
+  // How far the screen goes on at the left of the button.
+  const room = x - half - safe.left;
+  const beside = room + sign.left >= 0
+    ? { left: sign.left, top: sign.top }
+    : { left: 2 - room, top: floor - sign.size - 2 - (y - above + cut) };
+  return { x, y, cut, sign: beside };
 }
 
 /**

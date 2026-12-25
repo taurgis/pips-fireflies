@@ -61,8 +61,11 @@ test('nothing stands under the notch', () => {
 
 test('the sign stands beside Pip where the buttons would hide it', () => {
   const at = { pip: { x: 62, y: 431 }, width: 375, height: 553, tablet: false };
-  assert.equal(pipSpot({ ...at, floor: 463 }).beside, true);
-  assert.equal(pipSpot({ ...at, floor: 480 }).beside, false);
+  assert.deepEqual(pipSpot({ ...at, floor: 463 }).sign, { left: -18, top: 2 });
+  assert.equal(pipSpot({ ...at, floor: 480 }).sign, null);
+  // At the edge of the screen there is no room beside him: just above the buttons.
+  const edge = pipSpot({ ...at, width: 320, pip: { x: 36, y: 437 }, floor: 475 });
+  assert.deepEqual(edge.sign, { left: 2, top: 475 - 30 - 2 - (437 - 20) });
 });
 
 test('a card whose buttons would drop to a second row takes the whole width', () => {
@@ -88,10 +91,10 @@ test('on a wide screen it stands at the side of the board, at the hand’s side'
 test('the button over Pip stays wholly on the screen', () => {
   const at = { width: 320, height: 568, tablet: false };
   const spot = (more) => pipSpot({ ...at, ...more });
-  assert.deepEqual(spot({ pip: { x: 150, y: 400 } }), { x: 150, y: 400, cut: 0, beside: false });
-  assert.deepEqual(spot({ pip: { x: 20, y: 540 } }), { x: 36, y: 524, cut: 0, beside: false });
-  assert.deepEqual(spot({ pip: { x: 310, y: 8 } }), { x: 284, y: 20, cut: 0, beside: false });
-  assert.deepEqual(spot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702, cut: 0, beside: false });
+  assert.deepEqual(spot({ pip: { x: 150, y: 400 } }), { x: 150, y: 400, cut: 0, sign: null });
+  assert.deepEqual(spot({ pip: { x: 20, y: 540 } }), { x: 36, y: 524, cut: 0, sign: null });
+  assert.deepEqual(spot({ pip: { x: 310, y: 8 } }), { x: 284, y: 20, cut: 0, sign: null });
+  assert.deepEqual(spot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702, cut: 0, sign: null });
 });
 
 test('the button over Pip gives way to a light, and stays large enough to tap', () => {

@@ -103,7 +103,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     // Cut off at the top where a light lies (place.js).
     hud.help.style.marginTop = spot.cut ? `${spot.cut - above}px` : '';
     hud.help.style.height = spot.cut ? `${above + below - spot.cut}px` : '';
-    hud.sign.classList.toggle('is-beside', spot.beside);
+    Object.assign(hud.sign.style, spot.sign
+      ? { left: `${spot.sign.left}px`, top: `${spot.sign.top}px`, bottom: 'auto' }
+      : { left: '', top: '', bottom: '' });
   }
 
   function placeBubble() {
