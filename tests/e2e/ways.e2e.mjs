@@ -36,15 +36,13 @@ for (const [name, viewport] of Object.entries({ portrait: PORTRAIT, landscape: L
     assert.ok(await can(page, 'go'), 'the lines are back');
     assert.equal(await page.evaluate(() => window.__pip.busy()), false, 'Pip does not try again');
 
-    // After a reload the game goes on at the same level.
+    // After a reload the game goes on where it was, too (tests/e2e/reload.e2e.mjs).
     await page.reload();
     await page.waitForFunction(() => window.__pip);
     await page.click(key('play'));
     await arrived(page, 3);
-    await busy(page);
-    // A tap skips his try.
-    await page.mouse.click(viewport.width / 2, viewport.height / 2);
-    await quiet(page);
+    assert.ok(await can(page, 'go'), 'the lines are still there');
+    assert.equal(await page.evaluate(() => window.__pip.busy()), false, 'Pip does not try again');
     await draw(page, 0, LEVELS[2].plan[0]);
     await page.click(key('go'));
     await page.waitForSelector(key('next'), { timeout: 60_000 });
