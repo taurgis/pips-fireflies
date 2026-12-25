@@ -132,7 +132,7 @@
   .home .home-head h1 { font-size: 22px; }
   .home .btn--primary { min-width: 200px; min-height: 80px; }
   .home { padding-left: max(var(--space-2), var(--safe-left)); padding-right: max(var(--space-2), var(--safe-right)); }
-  .home-top, .home-tools { gap: var(--space-1); }
+  .home-top, .home-tools { gap: 8px; }
   .home-top .btn { gap: 4px; padding-left: var(--space-1); padding-right: var(--space-1); }
 }
 

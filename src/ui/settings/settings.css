@@ -46,7 +46,8 @@
 .settings-grownups small { font-size: 14px; font-weight: 600; line-height: 1.25; }
 
 .settings-group { display: flex; flex-direction: column; }
-.settings-group { gap: var(--space-1); }
+/* Two buttons stand at least 8 px apart, so that a finger takes one. */
+.settings-group { gap: 8px; }
 .settings-group h3 { color: var(--ink-soft); font-size: 15px; line-height: 1.2; word-break: break-word; }
 
 .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-2); }
@@ -112,7 +113,7 @@
   word-break: break-word;
 }
 
-.settings-choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.settings-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .settings-choices--pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .settings-choice { flex: 1 1 auto; min-width: var(--button-small); padding: var(--space-1) 1px; font-size: 15px; word-break: break-word; }
 .settings-choice[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -156,7 +157,9 @@
 
 /* A phone on its side: wider, so that less has to scroll. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .modal-card.settings-card { max-width: 620px; }
+  /* Little air around the dialog: every line of it counts. */
+  .modal.settings-modal { padding-top: max(var(--space-1), var(--safe-top)); padding-bottom: max(var(--space-1), var(--safe-bottom)); }
+  .modal-card.settings-card { max-width: 620px; padding-bottom: var(--space-1); }
   /* Three, so that no name of a language is broken in two. */
   .settings-languages { grid-template-columns: repeat(3, 1fr); }
   /* The first page in two columns, so that it fits without scrolling. Not a grid:
@@ -168,4 +171,12 @@
   .settings--main .settings-row { min-height: 52px; font-size: 17px; }
   .settings--main .settings-row-label small { font-size: 13px; line-height: 1.2; }
   .settings--main .settings-toggle .settings-icon { width: 22px; height: 22px; }
+}
+
+/* A narrow phone: little air beside the dialog, so that five choices stay in a row, 8 px apart. */
+@media (max-width: 400px) {
+  .modal.settings-modal { padding-left: var(--space-2); padding-right: var(--space-2); }
+}
+@media (max-width: 359px) {
+  .modal.settings-modal { padding-left: var(--space-1); padding-right: var(--space-1); }
 }

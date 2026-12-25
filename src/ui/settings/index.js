@@ -173,6 +173,7 @@ export function createSettings(_root, callbacks) {
     dialog = openDialog({
       label: t('settings.title'),
       closeLabel: t('base.close'),
+      overlayClass: 'settings-modal',
       cardClass: 'settings-card',
       onClose: () => {
         if (stepping) return;
