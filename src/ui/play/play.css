@@ -49,8 +49,11 @@
 .play-bottom .btn { flex-direction: column; gap: 2px; min-width: 0; padding: var(--space-1); font-family: var(--display); }
 .play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .play-bottom .play-go { flex: 1 1 0; max-width: 180px; min-height: 68px; }
-.play-bottom .play-side { flex: 0 1 108px; font-size: 15px; line-height: 1.1; }
+.play-bottom .play-side { flex: 0 1 96px; font-size: 16px; line-height: 1.1; }
 .play--left .play-bottom { flex-direction: row-reverse; }
+/* A tap just beside or under a button counts, to the edge of the screen. */
+.play-bottom .btn { position: relative; }
+.play-bottom .btn::after { content: ''; position: absolute; top: -3px; bottom: calc(-3px - max(var(--space-2), var(--safe-bottom))); left: -13px; right: -13px; }
 /* Go pulses with a ring around it: the button itself stays put under a finger. */
 .play-bottom .play-go.is-glowing { animation: play-ring 0.8s ease-in-out infinite alternate; }
 @keyframes play-ring { to { box-shadow: 0 4px 0 var(--ink), 0 0 0 10px rgba(255, 197, 61, 0.6); } }
@@ -112,6 +115,9 @@
   touch-action: manipulation;
 }
 .play-line-text { min-width: 0; word-break: break-word; }
+/* In a narrow column the words take the whole width, the speaker above them. */
+.play-bubble--stacked { flex-direction: column; gap: 2px; font-size: 15px; }
+.play-bubble--stacked .play-speaker { width: 18px; height: 18px; }
 .play-speaker { width: 22px; height: 22px; }
 .play-color { white-space: nowrap; }
 .play-color .play-shape { display: inline-block; width: 1.15em; height: 1.15em; margin-inline-end: 2px; vertical-align: -0.22em; }
@@ -122,7 +128,7 @@
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
   .play-bottom { gap: var(--space-2); }
   .play-bottom .play-go { font-size: 21px; }
-  .play-bottom .play-side { flex-basis: 80px; padding-inline: 1px; font-size: 13px; }
+  .play-bottom .play-side { flex-basis: 90px; padding-inline: 1px; }
   .play-bubble { font-size: 15px; }
 }
 
@@ -164,5 +170,9 @@
   :root[dir="rtl"] .play-top { align-items: flex-end; }
   .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .play--left .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
+  /* Toward the edge of the screen, not toward the board. */
+  .play-bottom .btn::after { top: -11px; bottom: -11px; left: -3px; right: calc(-3px - max(var(--space-2), var(--safe-right))); }
+  .play-bottom .btn:last-child::after { bottom: calc(-3px - max(var(--space-2), var(--safe-bottom))); }
+  .play--left .play-bottom .btn::after { right: -3px; left: calc(-3px - max(var(--space-2), var(--safe-left))); }
   :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
 }

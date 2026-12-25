@@ -9,13 +9,16 @@
 import './play.css';
 import './card.css';
 import { localeDir, getLocale, registerMessages, t } from '../../i18n/index.js';
+import { readSafe } from '../base/layout.js';
 import { createCard } from './card.js';
 import { jarWords } from './card-jar.js';
 import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import { readLine } from './line.js';
 import messages from './messages.js';
-import { bubbleSpot, cardSpot, pipSpot, sideways } from './place.js';
+import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
+import { createSettle } from './settle.js';
+import { overlap, setSpot, wrapped } from './spots.js';
 // Last, so that its rules win.
 import './words.css';
 
@@ -23,14 +26,6 @@ registerMessages('play', messages);
 
 /** The last level of the first part, whose heading says the game's secret. */
 const FIRST_PART = 10;
-
-/** @param {HTMLElement} node @param {import('./place.js').Spot} spot */
-function setSpot(node, { left, right, top, maxWidth }) {
-  node.style.left = left === null ? 'auto' : `${left}px`;
-  node.style.right = right === null ? 'auto' : `${right}px`;
-  node.style.top = top === null ? '' : `${top}px`;
-  node.style.maxWidth = `${maxWidth}px`;
-}
 
 /**
  * @param {import('../../contracts.js').Level} level
@@ -55,6 +50,7 @@ export function buttonsFor(level, isNew, resumed) {
  */
 export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach } = {}) {
   const coach = makeCoach(callbacks);
+  const settle = createSettle(document);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
   /** @type {{ node: HTMLElement, primary: HTMLElement } | null} */
@@ -76,6 +72,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   /** The line Pip last said aloud, so that he says it once. */
   let said = '';
   let text = '';
+  /** What a camera or a rounded corner take, read when the screen is laid out. */
+  let safe = { top: 0, right: 0, bottom: 0, left: 0 };
 
   const size = () => {
     const { clientWidth: width, clientHeight: height } = hud.node;
@@ -85,36 +83,58 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       sides: sideways(width, height),
       tablet: width >= 700 && height >= 600,
       leftHanded: callbacks.leftHanded(),
+      safe,
     };
+  };
+
+  /** The top of the row of buttons under the board; the screen's edge where they stand aside. */
+  const floor = ({ sides, height }) => {
+    const { bar, node } = hud;
+    return sides || bar.hidden || bar.offsetHeight === 0 ? height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
   };
 
   function placePip() {
     hud.help.hidden = !pip || Boolean(card);
     if (!pip) return;
-    const spot = pipSpot({ ...size(), pip });
+    const at = size();
+    const lights = level.flies.map((_, fly) => callbacks.locate({ fly }));
+    const spot = pipSpot({ ...at, pip, lights, floor: floor(at) });
+    const { above, below } = pipButton(at.tablet);
     hud.help.style.left = `${spot.x}px`;
     hud.help.style.top = `${spot.y}px`;
+    // Cut off at the top where a light lies (place.js).
+    hud.help.style.marginTop = spot.cut ? `${spot.cut - above}px` : '';
+    hud.help.style.height = spot.cut ? `${above + below - spot.cut}px` : '';
+    Object.assign(hud.sign.style, spot.sign
+      ? { left: `${spot.sign.left}px`, top: `${spot.sign.top}px`, bottom: 'auto' }
+      : { left: '', top: '', bottom: '' });
   }
 
   function placeBubble() {
-    const { bubble, bar, node } = hud;
-    if (bubble.hidden) return;
-    const at = size();
-    const floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
-    setSpot(bubble, bubbleSpot({
-      ...at, pip, floor, rtl: localeDir(getLocale()) === 'rtl',
-      measure(maxWidth) {
-        setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
-        return bubble.offsetHeight;
-      },
-    }));
+    const { bubble, light } = hud;
+    if (!bubble.hidden) {
+      const at = size();
+      setSpot(bubble, bubbleSpot({
+        ...at, pip, floor: floor(at), rtl: localeDir(getLocale()) === 'rtl',
+        measure(maxWidth, stacked) {
+          setSpot(bubble, { left: 0, right: null, top: 0, maxWidth, stacked });
+          return bubble.offsetHeight;
+        },
+      }));
+    }
+    // The light bar would stick out from under the bubble: it makes way, as the line is read.
+    if (light) light.node.style.visibility = !bubble.hidden && overlap(bubble, light.node) ? 'hidden' : '';
   }
 
   function placeCard() {
     if (!card) return;
     // The end of a part stands where the style sheet puts it.
     if (card.node.classList.contains('play-end')) return;
-    setSpot(card.node, cardSpot({ ...size(), pip }));
+    const spot = cardSpot({ ...size(), pip, wraps: (tried) => {
+      setSpot(card.node, tried);
+      return wrapped(card.node);
+    } });
+    setSpot(card.node, spot);
   }
 
   /** The buttons and the bubble as things are now. */
@@ -158,6 +178,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     speaker.style.display = readable ? '' : 'none';
     // Sound off: the speaker stays, struck through, to say why nothing is read.
     speakerOff.style.display = !readable && callbacks.readingSilenced() ? '' : 'none';
+    placePip();
     placeBubble();
   }
 
@@ -234,8 +255,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       });
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       root.append(hud.node);
+      safe = readSafe();
       coach.start(next, { resumed, isNew, canHelp: shows.help });
-      placePip();
       render();
     },
     sync(state) {
@@ -246,7 +267,6 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       goToCome &&= !ready;
       canUndo = state.canUndo;
       coach.sync(state);
-      placePip();
       render();
     },
     drawing(state) {
@@ -289,10 +309,10 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         if (card !== made) return;
         placeCard();
         primary.focus();
-      });
+      }, settle.takes);
+      settle.come();
       card = made;
       render();
-      placePip();
       hud.node.append(made.node);
       placeCard();
       made.primary.focus();
@@ -313,6 +333,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       pip = point;
       if (!hud) return;
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
+      safe = readSafe();
       placePip();
       placeBubble();
       placeCard();
