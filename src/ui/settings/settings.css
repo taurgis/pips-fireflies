@@ -6,18 +6,25 @@
 .settings > * { flex: none; }
 .settings--main { gap: var(--space-2); }
 
-/* The title stands on the line of the close button, between it and Back. */
+/* The title stands on the line of the close button, between it and Back. The line
+ * stays at the top: a child who has scrolled down still sees the way out. */
+.modal-card.settings-card { padding-top: 0; scroll-padding-top: 60px; }
+.settings-card .modal-close { position: -webkit-sticky; position: sticky; top: var(--space-2); display: flex; margin-block: var(--space-2) calc(-1 * (var(--button-small) + var(--space-2))); margin-inline: auto -6px; z-index: 3; }
 .settings-head {
-  position: relative;
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--button-small);
-  margin-top: -14px;
-  padding: 0 46px;
+  min-height: calc(var(--button-small) + var(--space-2) + 4px);
+  margin: 0 calc(-1 * var(--space-3)) -4px;
+  padding: var(--space-2) calc(46px + var(--space-3)) 4px;
+  background: var(--paper);
 }
 .settings-head h2 { min-width: 0; font-size: 22px; font-weight: 900; word-break: break-word; }
-.settings-back { position: absolute; top: 0; inset-inline-start: -6px; }
+.settings-back { position: absolute; top: var(--space-2); inset-inline-start: calc(var(--space-3) - 6px); }
 :root[dir="rtl"] .settings-back .settings-icon,
 :root[dir="rtl"] .settings-arrow { transform: scaleX(-1); }
 
@@ -151,9 +158,11 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .modal-card.settings-card { max-width: 620px; }
   .settings-languages { grid-template-columns: repeat(4, 1fr); }
-  /* The first page in two columns, so that it fits without scrolling. */
-  .settings--main { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--space-2); }
-  .settings--main .settings-head { grid-column: 1 / -1; }
+  /* The first page in two columns, so that it fits without scrolling. Not a grid:
+   * in one, the title line could not stay at the top. */
+  .settings--main { flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: var(--space-2); }
+  .settings--main > * { width: calc(50% - var(--space-2) / 2); }
+  .settings--main .settings-head { width: auto; flex-basis: calc(100% + 2 * var(--space-3)); }
   .settings--main .settings-toggle { min-height: 72px; gap: 0; padding-top: 2px; padding-bottom: 2px; font-size: 14px; }
   .settings--main .settings-row { min-height: 52px; font-size: 17px; }
   .settings--main .settings-row-label small { font-size: 13px; line-height: 1.2; }

@@ -53,7 +53,7 @@
 
 @media (min-width: 900px) and (min-height: 501px) {
   .settings-corner { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
-  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; position: sticky; top: 0; gap: var(--space-2); }
+  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; position: sticky; top: 60px; gap: var(--space-2); }
   .settings-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-2); min-height: var(--button); font-size: 17px; text-align: start; }
   .settings-part { flex: 1; text-align: start; }
 }

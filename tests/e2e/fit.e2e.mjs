@@ -206,3 +206,28 @@ test('on a low screen a part of the map opens with the level whose turn it is in
     await context.close();
   }
 });
+
+/** Scroll the dialog to its end and say whether it had anything to scroll. */
+const toEnd = (page) => page.evaluate(() => {
+  const card = document.querySelector('.modal-card');
+  card.scrollTop = card.scrollHeight;
+  return card.scrollTop > 0;
+});
+
+test('the way out of the settings and the language picker stays in view while scrolling', { timeout: 300_000 }, async () => {
+  for (const [width, height, locale] of [[320, 568, 'nl-NL'], [568, 320, 'nl-NL'], [320, 454, 'ar'], [568, 232, 'nl-NL']]) {
+    const { context, page, problems } = await game.open({ width, height }, { solved: [1] }, { locale });
+    const at = `${locale} at ${width}x${height}`;
+    await page.click(key('settings'));
+    await toEnd(page);
+    assert.equal(await reachable(page, '.modal-close'), 9, `close in the settings, ${at}`);
+    await page.click(`.modal ${key('language')}`);
+    assert.ok(await toEnd(page), `the picker scrolls, ${at}`);
+    assert.equal(await reachable(page, '.modal-close'), 9, `close in the picker, ${at}`);
+    assert.equal(await reachable(page, '.settings-back'), 9, `Back in the picker, ${at}`);
+    await page.click('.modal-close');
+    assert.equal(await page.locator('.modal').count(), 0, at);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});
