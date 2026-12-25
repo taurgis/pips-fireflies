@@ -11,7 +11,7 @@ import { anchors } from '../places/anchors.js';
 /** @typedef {{ x: number, z: number }} Spot on the ground of the board */
 
 /** Seconds after which a mood is over; 0: Pip.js knows how long it takes, or it stays. */
-const ENDS = /** @type {const} */ ({ talk: 0, cheer: 2.4, point: 3, oops: 3, tired: 0, wave: 0 });
+const ENDS = /** @type {const} */ ({ talk: 0, cheer: 3.4, point: 3, oops: 3, tired: 0, wave: 0 });
 /** Seconds he looks at what a hint names before he looks at the child again. */
 const HINT_S = 6;
 /**

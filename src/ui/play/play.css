@@ -77,8 +77,9 @@
 /* The sign that says: ask me. */
 .play-sign {
   position: absolute;
-  /* Low at his left, away from his face and from the paw he lifts towards what he points at. */
-  bottom: 2px;
+  /* Low at his left, away from his face, from the paw he lifts towards what he points at,
+   * and from his head where he lies down tired. */
+  bottom: -8px;
   left: 0;
   display: flex;
   align-items: center;
@@ -142,7 +143,7 @@
   .play-bottom .play-side { flex-basis: 160px; min-height: 80px; font-size: 19px; }
   .play-bottom .play-icon { width: 36px; height: 36px; }
   .play-pip { width: 104px; height: 96px; margin: -30px 0 0 -52px; }
-  .play-sign { width: 44px; height: 44px; bottom: 8px; left: -8px; }
+  .play-sign { width: 44px; height: 44px; bottom: 4px; left: -26px; }
   .play-sign .play-icon { width: 30px; height: 30px; }
   .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
   .play-speaker { width: 30px; height: 30px; }
