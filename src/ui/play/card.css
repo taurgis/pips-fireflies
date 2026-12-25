@@ -43,7 +43,7 @@
 
 /* One large Next, with a small Again and, when there is one, the other open level.
  * On a narrow card the last wraps under them. */
-.play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: var(--space-1); }
+.play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: 8px; }
 .play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: min-content; padding: 4px; font-family: var(--display); }
 /* A button with one long word is as wide as the word: "Encore" and "Nochmal" stay whole. */
 .play-card .play-choices .btn span { word-break: normal; -webkit-hyphens: manual; hyphens: manual; }
@@ -70,7 +70,6 @@
  * so that the three stay in one row and the card stays low. */
 @media (orientation: portrait) and (max-width: 400px) {
   .play-card { padding-left: 4px; padding-right: 4px; }
-  .play-card .play-choices { gap: 4px; }
 }
 
 /* A small phone: Again, Next and the other level still fit in one row. */

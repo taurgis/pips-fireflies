@@ -154,6 +154,12 @@ test('the three buttons of a card stand in one row on a small phone, in the long
     await solveEight(page);
     const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.play-choices .btn')].map((button) => button.offsetTop)).size);
     assert.equal(rows, 1, `${locale} at ${width}x${height}`);
+    // And far enough apart for a finger.
+    const gaps = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.play-choices .btn')].map((button) => button.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+      return boxes.slice(1).map((box, i) => box.left - boxes[i].right);
+    });
+    assert.ok(gaps.every((gap) => gap >= 7.9), `${gaps.join(', ')} px apart, ${locale} at ${width}x${height}`);
     assert.deepEqual(problems, []);
     await context.close();
   }
