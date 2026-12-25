@@ -20,6 +20,7 @@ On 2026-12-23 every text of the game was read in all sixteen languages beside th
 - Compounds follow the language: Dutch and German join them into one word, French puts the thing first
   ("Porte de la Rivière"), and an adjective agrees with its noun.
 - Japanese writes a space where a long title or button label may break. Titles and the buttons of the grown-ups corner do not split a word.
+- On the card after a level, in Pip's bubble and on the cards about a break, a word is not to be cut in two (`src/ui/play/words.css`, `src/ui/prompts/prompts.css`). Chinese breaks between any two characters, which reads well in a sentence; a button, a title and a line about resting break only at a mark, and a long title carries an unseen space (`\u200b`) where it may break.
 - "Free software" in the licence line means open source, never free of charge.
 
 ## Words the games share

@@ -19,6 +19,8 @@ import messages from './messages.js';
 import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
 import { createSettle } from './settle.js';
 import { overlap, setSpot, wrapped } from './spots.js';
+// Last, so that its rules win.
+import './words.css';
 
 registerMessages('play', messages);
 
