@@ -141,21 +141,33 @@ test('a child who keeps tapping where Go was still sees the card', { timeout: 18
   await arrived(page, 7);
   await quiet(page);
   for (const [fly, points] of LEVELS[6].plan.entries()) await draw(page, fly, points);
+  // How long a test machine takes between two taps of its own differs too much to
+  // go by. So the page taps Next itself the moment the card stands, and its clock
+  // says a tenth of a second after the last tap: a finger that was still tapping.
+  await page.evaluate((selector) => {
+    let last = 0;
+    document.addEventListener('pointerdown', () => { last = window.performance.now(); }, true);
+    new MutationObserver((_, watch) => {
+      const next = document.querySelector(selector);
+      if (!next) return;
+      watch.disconnect();
+      const real = window.performance.now;
+      window.performance.now = () => last + 100;
+      next.dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true }));
+      next.dispatchEvent(new window.MouseEvent('click', { bubbles: true, detail: 1 }));
+      window.performance.now = real;
+      window.__tapped = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  }, key('next'));
   const go = await middle(page, key('go'));
   await page.touchscreen.tap(go.x, go.y);
-  // On until well after the card has come.
-  let seen = 0;
-  for (let n = 0; n < 200 && seen < 4; n++) {
-    await page.waitForTimeout(230);
-    await page.touchscreen.tap(go.x, go.y);
-    if (await page.locator(key('next')).count()) seen += 1;
-    // Should a tap get through, the next level is there and the card is gone.
-    assert.equal(await page.evaluate(() => window.__pip.level()), 7, 'still level 7');
-  }
-  assert.equal(seen, 4, 'the card came');
-  // Once the finger rests, a tap counts at once.
+  await page.waitForFunction(() => window.__tapped, null, { timeout: 90_000 });
+  // Had a tap counted, the next level would be there and the card gone.
   await page.waitForTimeout(600);
-  await page.click(key('next'));
+  assert.equal(await page.evaluate(() => window.__pip.level()), 7, 'still level 7');
+  assert.equal(await page.locator(key('next')).count(), 1, 'the card is still there');
+  // Once the finger rests, a tap counts at once.
+  await page.touchscreen.tap(...Object.values(await middle(page, key('next'))));
   await arrived(page, 8);
   assert.deepEqual(problems, []);
   await context.close();
