@@ -16,7 +16,7 @@
   font-size: 17px;
   font-weight: 700;
   color: var(--ink);
-  /* The buttons work from the first frame of the pop. */
+  /* The buttons are there from the first frame of the pop (settle.js says which tap counts). */
   animation: play-pop 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
 @keyframes play-pop { from { transform: scale(0.8); opacity: 0.3; } }

@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { answerGate } from './gate.mjs';
 import { pinch, swipeUp } from './fingers.mjs';
-import { arrived, key, serveGame } from './game.mjs';
+import { LEVELS } from '../../src/levels/index.js';
+import { arrived, draw, key, quiet, serveGame } from './game.mjs';
 
 const game = serveGame();
 
@@ -130,6 +131,32 @@ test('the night map, settings and grown-ups still scroll; the corner and privacy
   await page.waitForTimeout(300);
   assert.ok(await scale(page) > 1.2, 'the privacy page zooms');
 
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+test('a child who keeps tapping where Go was still sees the card', { timeout: 180_000 }, async () => {
+  const { context, page, problems } = await game.open(PHONE, { solved: [1, 2, 3, 4, 5, 6] });
+  await page.click(key('play'));
+  await arrived(page, 7);
+  await quiet(page);
+  for (const [fly, points] of LEVELS[6].plan.entries()) await draw(page, fly, points);
+  const go = await middle(page, key('go'));
+  await page.touchscreen.tap(go.x, go.y);
+  // On until well after the card has come.
+  let seen = 0;
+  for (let n = 0; n < 200 && seen < 4; n++) {
+    await page.waitForTimeout(230);
+    await page.touchscreen.tap(go.x, go.y);
+    if (await page.locator(key('next')).count()) seen += 1;
+    // Should a tap get through, the next level is there and the card is gone.
+    assert.equal(await page.evaluate(() => window.__pip.level()), 7, 'still level 7');
+  }
+  assert.equal(seen, 4, 'the card came');
+  // Once the finger rests, a tap counts at once.
+  await page.waitForTimeout(600);
+  await page.click(key('next'));
+  await arrived(page, 8);
   assert.deepEqual(problems, []);
   await context.close();
 });

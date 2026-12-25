@@ -133,7 +133,7 @@ Pip is a little fox on four legs in a turquoise scarf. He sits, hops for joy and
 
 He moves like something alive. While he waits he breathes, blinks, looks round and now and then does a small thing by himself. His eyes follow the line being drawn and the hand on the board, he looks at and points towards what a hint names, his mouth moves when he speaks, and he leaps when all lanterns burn. In calm motion he only fades from one still pose into the next.
 
-- **Ordinary level.** The lanterns burn, Pip jumps, a low card with one large Next and a small Again. No prize, no counter.
+- **Ordinary level.** The lanterns burn, Pip jumps, a low card with one large Next and a small Again. No prize, no counter. A card comes by itself, so its buttons wait for a finger that is still tapping: they count after half a second without taps, or after two seconds.
 - **The night map.** When all ten levels of a part are solved, that part of the map lights up and stays lit. The part ends calmly: Pip waves, the lights settle on the lanterns, and two buttons of the same size and colour offer "Done for now" and "On through the night". On that card the part's lantern goes on, as it then stands on the map.
 - **Light jars.** About eight clever moments give a jar with a special firefly, the first time only. Examples: a thinking level right at the first flight without help; going on after three misses and solving it. The jar says what the child did, on the card after the level (in place of its heading) and on the shelf. A level that was solved before never counts as right the first time.
 - At most one of these after a level. Nothing shows what is still missing: no empty places, no outlines, no counts. Praise says what the child did, never what the child is.

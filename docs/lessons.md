@@ -54,7 +54,7 @@ The last column says which package of [plan.md](plan.md) has to meet it. A packa
 | The bubble never covers the board or a figure | U1 |
 | Figures arrive in a short wave, within half a second, and never hold up the finger | B1 |
 | Big targets, solid disabled buttons, one button that stands out | A0, U1 |
-| The solved card comes low and quickly, leaves Pip and the lanterns in view, and Next works from the first frame | U1 |
+| The solved card comes low and quickly and leaves Pip and the lanterns in view. Next works from the first frame for a child who has stopped tapping. It comes by itself, where Go was, so a tap on it counts only after half a second without taps, or after two seconds (`ui/play/settle.js`): a child who hammered Go skipped the card and what was earned | U1 |
 | A finished part has a calm end with two equal buttons, not a push to go on | R1 |
 | Rewards only for a real achievement. A toy after every level was built first and taken out again | R1 |
 | A finger on the screen shows what will happen before it happens. Here that is the core of the game | B1 |

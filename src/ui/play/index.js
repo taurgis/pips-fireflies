@@ -16,6 +16,7 @@ import { createHud } from './hud.js';
 import { readLine } from './line.js';
 import messages from './messages.js';
 import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
+import { createSettle } from './settle.js';
 
 registerMessages('play', messages);
 
@@ -53,6 +54,7 @@ export function buttonsFor(level, isNew, resumed) {
  */
 export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach } = {}) {
   const coach = makeCoach(callbacks);
+  const settle = createSettle(document);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
   /** @type {{ node: HTMLElement, primary: HTMLElement } | null} */
@@ -293,7 +295,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         if (card !== made) return;
         placeCard();
         primary.focus();
-      });
+      }, settle.takes);
+      settle.come();
       card = made;
       render();
       placePip();
