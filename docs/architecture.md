@@ -176,6 +176,7 @@ The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, c
 - **Shared origin.** All Pip games run on `taurgis.github.io` and share `localStorage`. Never call `clear()`. Clearing the site's data erases all of them; the privacy text has to say so.
 - **Manifest.** `id: '/pips-fireflies/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
 - **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **The first visit.** The first worker takes the page that brought it (`clientsClaim`). Without it, what that page had not loaded yet failed without a network until the game was opened again.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner. An installed app on iOS starts with empty storage.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used; others send the text to a server.
 - **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` from Wind-Ups as it is.
