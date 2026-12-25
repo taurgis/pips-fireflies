@@ -33,9 +33,10 @@ export function serveGame() {
   /**
    * A fresh device, with a record of anything that went wrong.
    * @param {{ width: number, height: number }} viewport @param {object} [save] what it kept from before
+   * @param {import('playwright').BrowserContextOptions} [options]
    */
-  game.open = async (viewport, save) => {
-    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL' });
+  game.open = async (viewport, save, options) => {
+    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL', ...options });
     await context.addInitScript((text) => {
       window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
       // Only the first time: a reload has to find what the game stored itself.

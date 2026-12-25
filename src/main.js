@@ -19,6 +19,7 @@ import { createBoard } from './render/scene/BoardScene.js';
 import { createStage } from './render/stage/StageView.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { guardZoom } from './ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
@@ -185,6 +186,7 @@ function boot() {
     engine?.resize();
     stage?.game.relayout();
   });
+  guardZoom();
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
   onSystemCalm(() => state.apply());
