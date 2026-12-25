@@ -26,6 +26,17 @@ export const sideways = (width, height) => (width > height && height <= 500) || 
 /** From Pip's middle to past his side. */
 export const pipHalf = (tablet) => (tablet ? 60 : 40);
 
+/** The parts of the screen that a camera or a rounded corner take: `env(safe-area-inset-*)`. */
+/** @typedef {{ top: number, right: number, bottom: number, left: number }} Safe */
+
+const NONE = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
+
+/** How far from each edge of the screen things stay. */
+const edges = (/** @type {Safe} */ safe) => ({
+  top: Math.max(EDGE, safe.top), right: Math.max(EDGE, safe.right),
+  bottom: Math.max(EDGE, safe.bottom), left: Math.max(EDGE, safe.left),
+});
+
 /**
  * @typedef {{ left: number|null, right: number|null, top: number|null, maxWidth: number }} Spot
  *   `top` null: it stands on the lower edge of the screen
@@ -40,35 +51,37 @@ export const pipHalf = (tablet) => (tablet ? 60 : 40);
  * @param {boolean} at.tablet
  * @param {boolean} at.rtl Home is then at the right
  * @param {number} at.floor the top of the buttons under the bubble
+ * @param {Safe} [at.safe]
  * @param {(maxWidth: number) => number} at.measure how high the bubble is at that width
  * @returns {Spot}
  */
-export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, rtl, floor, measure }) {
+export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, rtl, floor, safe = NONE, measure }) {
+  const e = edges(safe);
   const top = () => {
-    const near = rtl ? EDGE : HOME;
-    const far = rtl ? HOME : EDGE;
-    return { left: near, right: far, top: EDGE, maxWidth: width - near - far };
+    const near = rtl ? e.left : e.left + HOME - EDGE;
+    const far = rtl ? e.right + HOME - EDGE : e.right;
+    return { left: near, right: far, top: e.top, maxWidth: width - near - far };
   };
   if (!pip) return top();
   const half = pipHalf(tablet);
   if (sides && tablet) {
     // A tablet has room under the board: beside Pip, short of the column with the buttons.
     const left = pip.x + half;
-    const maxWidth = Math.min(width - left - (leftHanded ? EDGE : COLUMN), 460);
+    const maxWidth = Math.min(width - left - (leftHanded ? e.right : COLUMN + safe.right), 460);
     if (maxWidth >= WIDE_ENOUGH) {
-      const start = Math.min(pip.y + BELOW, height - EDGE - measure(maxWidth));
+      const start = Math.min(pip.y + BELOW, height - e.bottom - measure(maxWidth));
       if (start >= pip.y - RISE) return { left, right: null, top: start, maxWidth };
     }
   }
   if (sides) {
     // The column without buttons: under Home, at the lower edge.
     const widest = tablet ? 280 : 220;
-    const maxWidth = leftHanded ? widest - 40 : Math.min(widest, Math.max(NARROWEST - 20, pip.x - half - EDGE));
-    const spot = { left: leftHanded ? null : EDGE, right: leftHanded ? EDGE : null, maxWidth };
-    return { ...spot, top: Math.max(EDGE, height - EDGE - measure(maxWidth)) };
+    const maxWidth = leftHanded ? widest - 40 : Math.min(widest, Math.max(NARROWEST - 20, pip.x - half - e.left));
+    const spot = { left: leftHanded ? null : e.left, right: leftHanded ? e.right : null, maxWidth };
+    return { ...spot, top: Math.max(e.top, height - e.bottom - measure(maxWidth)) };
   }
   const left = pip.x + half;
-  const maxWidth = Math.min(width - left - EDGE, tablet ? 460 : 320);
+  const maxWidth = Math.min(width - left - e.right, tablet ? 460 : 320);
   if (maxWidth < NARROWEST) return top();
   const start = Math.min(pip.y + BELOW, floor - 4 - measure(maxWidth));
   if (start < pip.y - RISE) return top();
@@ -99,12 +112,13 @@ export const pipButton = (tablet) => (tablet ? { half: 52, above: 30, below: 66,
  * @param {boolean} at.tablet
  * @param {{ x: number, y: number }[]} [at.lights] where the lights of the level are
  * @param {number} [at.floor] the top of the buttons under him
+ * @param {Safe} [at.safe]
  */
-export function pipSpot({ pip, width, height, tablet, lights = [], floor = height }) {
+export function pipSpot({ pip, width, height, tablet, lights = [], floor = height, safe = NONE }) {
   const { half, above, below, sign } = pipButton(tablet);
   // A screen too small for the button (or not laid out yet) leaves him as he is.
   const keep = (v, low, high) => (high < low ? v : Math.min(Math.max(v, low), high));
-  const x = keep(pip.x, half, width - half);
+  const x = keep(pip.x, half + safe.left, width - half - safe.right);
   const y = keep(pip.y, above, height - below);
   let top = y - above;
   for (const light of lights) {
@@ -122,18 +136,20 @@ export function pipSpot({ pip, width, height, tablet, lights = [], floor = heigh
  * @param {{ x: number, y: number } | null} at.pip
  * @param {number} at.width @param {number} at.height
  * @param {boolean} at.leftHanded @param {boolean} at.tablet
+ * @param {Safe} [at.safe]
  * @param {(spot: Spot) => boolean} [at.wraps] whether its buttons then need two rows
  * @returns {Spot}
  */
-export function cardSpot({ pip, width, height, leftHanded, tablet, wraps = () => false }) {
+export function cardSpot({ pip, width, height, leftHanded, tablet, safe = NONE, wraps = () => false }) {
+  const e = edges(safe);
   if (width > height) {
     const maxWidth = tablet ? 280 : 196;
-    return { left: leftHanded ? EDGE : null, right: leftHanded ? null : EDGE, top: null, maxWidth };
+    return { left: leftHanded ? e.left : null, right: leftHanded ? null : e.right, top: null, maxWidth };
   }
-  const from = (left) => ({ left, right: EDGE, top: null, maxWidth: Math.min(width - left - EDGE, 440) });
-  const beside = pip ? pip.x + pipHalf(tablet) : EDGE;
+  const from = (left) => ({ left, right: e.right, top: null, maxWidth: Math.min(width - left - e.right, 440) });
+  const beside = pip ? pip.x + pipHalf(tablet) : e.left;
   // Too narrow beside him, or a button would drop to a second row and the card
   // would cover more of the board: the whole width.
-  if (width - beside - EDGE < 220 || wraps(from(beside))) return from(EDGE);
+  if (width - beside - e.right < 220 || wraps(from(beside))) return from(e.left);
   return from(beside);
 }

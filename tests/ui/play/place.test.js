@@ -46,6 +46,16 @@ test('a card whose buttons would drop to a second row takes the whole width', ()
   assert.equal(cardSpot({ ...at, wraps: (spot) => spot.maxWidth < 300 }).left, 8);
 });
 
+test('nothing stands under the notch', () => {
+  const safe = { top: 0, right: 59, bottom: 21, left: 59 };
+  const wide = { ...onItsSide, pip: { x: 311, y: 373 }, width: 874, height: 402, floor: 402, safe };
+  assert.equal(bubbleSpot({ ...wide, measure: () => 80 }).left, 59);
+  assert.equal(bubbleSpot({ ...wide, leftHanded: true, measure: () => 80 }).right, 59);
+  assert.equal(cardSpot({ pip: wide.pip, width: 874, height: 402, leftHanded: false, tablet: false, safe }).right, 59);
+  assert.equal(cardSpot({ pip: wide.pip, width: 874, height: 402, leftHanded: true, tablet: false, safe }).left, 59);
+  assert.equal(pipSpot({ pip: { x: 40, y: 300 }, width: 874, height: 402, tablet: false, safe }).x, 59 + 36);
+});
+
 test('the sign stands beside Pip where the buttons would hide it', () => {
   const at = { pip: { x: 62, y: 431 }, width: 375, height: 553, tablet: false };
   assert.equal(pipSpot({ ...at, floor: 463 }).beside, true);

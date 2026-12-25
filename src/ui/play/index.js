@@ -9,6 +9,7 @@
 import './play.css';
 import './card.css';
 import { localeDir, getLocale, registerMessages, t } from '../../i18n/index.js';
+import { readSafe } from '../base/layout.js';
 import { createCard } from './card.js';
 import { jarWords } from './card-jar.js';
 import { createCoach } from './coach.js';
@@ -69,6 +70,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   /** The line Pip last said aloud, so that he says it once. */
   let said = '';
   let text = '';
+  /** What a camera or a rounded corner take, read when the screen is laid out. */
+  let safe = { top: 0, right: 0, bottom: 0, left: 0 };
 
   const size = () => {
     const { clientWidth: width, clientHeight: height } = hud.node;
@@ -78,6 +81,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       sides: sideways(width, height),
       tablet: width >= 700 && height >= 600,
       leftHanded: callbacks.leftHanded(),
+      safe,
     };
   };
 
@@ -247,6 +251,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       });
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       root.append(hud.node);
+      safe = readSafe();
       coach.start(next, { resumed, isNew, canHelp: shows.help });
       render();
     },
@@ -324,6 +329,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       pip = point;
       if (!hud) return;
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
+      safe = readSafe();
       placePip();
       placeBubble();
       placeCard();
