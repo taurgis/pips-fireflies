@@ -276,3 +276,15 @@ test('the words on the buttons of the game are large and whole, in every languag
     await context.close();
   }
 });
+
+test('every language is whole in its tile of the language picker, in every language', { timeout: 900_000 }, async () => {
+  for (const [width, height] of [[568, 320], [667, 331], [320, 568], [375, 667], [1024, 768]]) {
+    for (const locale of ['nl-NL', 'de-DE', 'ru-RU', 'hi-IN', 'tr-TR']) {
+      const { context, page, problems } = await game.open({ width, height }, { solved: [1] }, { locale });
+      await page.click(key('language'));
+      assert.deepEqual(await broken(page, '.settings-tile span, .settings-tile small'), [], `${locale} at ${width}x${height}`);
+      assert.deepEqual(problems, []);
+      await context.close();
+    }
+  }
+});
