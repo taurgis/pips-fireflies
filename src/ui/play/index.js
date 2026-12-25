@@ -81,27 +81,33 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     };
   };
 
+  /** The top of the row of buttons under the board; the screen's edge where they stand aside. */
+  const floor = ({ sides, height }) => {
+    const { bar, node } = hud;
+    return sides || bar.hidden || bar.offsetHeight === 0 ? height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
+  };
+
   function placePip() {
     hud.help.hidden = !pip || Boolean(card);
     if (!pip) return;
     const at = size();
     const lights = level.flies.map((_, fly) => callbacks.locate({ fly }));
-    const spot = pipSpot({ ...at, pip, lights });
+    const spot = pipSpot({ ...at, pip, lights, floor: floor(at) });
     const { above, below } = pipButton(at.tablet);
     hud.help.style.left = `${spot.x}px`;
     hud.help.style.top = `${spot.y}px`;
     // Cut off at the top where a light lies (place.js).
     hud.help.style.marginTop = spot.cut ? `${spot.cut - above}px` : '';
     hud.help.style.height = spot.cut ? `${above + below - spot.cut}px` : '';
+    hud.sign.classList.toggle('is-beside', spot.beside);
   }
 
   function placeBubble() {
-    const { bubble, bar, node, light } = hud;
+    const { bubble, light } = hud;
     if (!bubble.hidden) {
       const at = size();
-      const floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
       setSpot(bubble, bubbleSpot({
-        ...at, pip, floor, rtl: localeDir(getLocale()) === 'rtl',
+        ...at, pip, floor: floor(at), rtl: localeDir(getLocale()) === 'rtl',
         measure(maxWidth) {
           setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
           return bubble.offsetHeight;
@@ -164,6 +170,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     speaker.style.display = readable ? '' : 'none';
     // Sound off: the speaker stays, struck through, to say why nothing is read.
     speakerOff.style.display = !readable && callbacks.readingSilenced() ? '' : 'none';
+    placePip();
     placeBubble();
   }
 
@@ -241,7 +248,6 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       root.append(hud.node);
       coach.start(next, { resumed, isNew, canHelp: shows.help });
-      placePip();
       render();
     },
     sync(state) {
@@ -252,7 +258,6 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       goToCome &&= !ready;
       canUndo = state.canUndo;
       coach.sync(state);
-      placePip();
       render();
     },
     drawing(state) {
@@ -299,7 +304,6 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       settle.come();
       card = made;
       render();
-      placePip();
       hud.node.append(made.node);
       placeCard();
       made.primary.focus();

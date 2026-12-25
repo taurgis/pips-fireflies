@@ -124,3 +124,23 @@ test('the three buttons of a card stand in one row on a small phone, in the long
     await context.close();
   }
 });
+
+test('the question mark by Pip is never behind a button', { timeout: 300_000 }, async () => {
+  for (const [width, height] of [[375, 553], [320, 568], [320, 454], [375, 667], [1024, 768]]) {
+    const { context, page, problems } = await game.open({ width, height }, { solved: [1, 2, 3, 4, 5, 6, 7, 8] });
+    await page.click(key('play'));
+    await arrived(page, 9);
+    await quiet(page);
+    assert.ok(await inView(page, '.play-sign'), `${width}x${height}`);
+    const covered = await page.evaluate(() => {
+      const sign = document.querySelector('.play-sign').getBoundingClientRect();
+      return [...document.querySelectorAll('.play-bottom .btn')].filter((button) => {
+        const box = button.getBoundingClientRect();
+        return box.left < sign.right && sign.left < box.right && box.top < sign.bottom && sign.top < box.bottom;
+      }).map((button) => button.dataset.key);
+    });
+    assert.deepEqual(covered, [], `${width}x${height}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});

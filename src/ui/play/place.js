@@ -81,34 +81,37 @@ export const LIGHT_ROOM = 12;
 const LOWEST = 44;
 
 /**
- * The size of the see-through button over Pip, as in play.css: half its width, and
- * what it reaches above and below the point that stands for him.
+ * The size of the see-through button over Pip, as in play.css: half its width, what
+ * it reaches above and below the point that stands for him, and where the sign at
+ * its lower left ends, from its lower edge.
  */
-export const pipButton = (tablet) => (tablet ? { half: 52, above: 30, below: 66 } : { half: 36, above: 20, below: 44 });
+export const pipButton = (tablet) => (tablet ? { half: 52, above: 30, below: 66, sign: 8 } : { half: 36, above: 20, below: 44, sign: 2 });
 
 /**
  * Where that button stands: on him, and wholly on the screen. It never lies over a
  * light: `cut` is what it loses at the top for that. On a phone on its side the
  * screen ends just under Pip, and the board would be under the button otherwise.
+ * `beside`: the buttons would hide the sign, so it stands beside him instead.
  *
  * @param {Object} at
  * @param {{ x: number, y: number }} at.pip
  * @param {number} at.width @param {number} at.height
  * @param {boolean} at.tablet
  * @param {{ x: number, y: number }[]} [at.lights] where the lights of the level are
+ * @param {number} [at.floor] the top of the buttons under him
  */
-export function pipSpot({ pip, width, height, tablet, lights = [] }) {
-  const { half, above, below } = pipButton(tablet);
+export function pipSpot({ pip, width, height, tablet, lights = [], floor = height }) {
+  const { half, above, below, sign } = pipButton(tablet);
   // A screen too small for the button (or not laid out yet) leaves him as he is.
   const keep = (v, low, high) => (high < low ? v : Math.min(Math.max(v, low), high));
   const x = keep(pip.x, half, width - half);
   const y = keep(pip.y, above, height - below);
   let top = y - above;
   for (const light of lights) {
-    const beside = Math.abs(light.x - x) >= half + LIGHT_ROOM;
-    if (!beside && light.y < y) top = Math.max(top, light.y + LIGHT_ROOM);
+    const clear = Math.abs(light.x - x) >= half + LIGHT_ROOM;
+    if (!clear && light.y < y) top = Math.max(top, light.y + LIGHT_ROOM);
   }
-  return { x, y, cut: Math.min(top - (y - above), above + below - LOWEST) };
+  return { x, y, cut: Math.min(top - (y - above), above + below - LOWEST), beside: y + below - sign > floor };
 }
 
 /**

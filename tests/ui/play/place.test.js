@@ -46,6 +46,12 @@ test('a card whose buttons would drop to a second row takes the whole width', ()
   assert.equal(cardSpot({ ...at, wraps: (spot) => spot.maxWidth < 300 }).left, 8);
 });
 
+test('the sign stands beside Pip where the buttons would hide it', () => {
+  const at = { pip: { x: 62, y: 431 }, width: 375, height: 553, tablet: false };
+  assert.equal(pipSpot({ ...at, floor: 463 }).beside, true);
+  assert.equal(pipSpot({ ...at, floor: 480 }).beside, false);
+});
+
 test('upright the card stands at the lower edge, beside Pip where there is room', () => {
   const at = { pip: { x: 40, y: 508 }, width: 375, height: 667, leftHanded: false, tablet: false };
   assert.deepEqual(cardSpot(at), { left: 80, right: 8, top: null, maxWidth: 287 });
@@ -63,10 +69,10 @@ test('on a wide screen it stands at the side of the board, at the hand’s side'
 test('the button over Pip stays wholly on the screen', () => {
   const at = { width: 320, height: 568, tablet: false };
   const spot = (more) => pipSpot({ ...at, ...more });
-  assert.deepEqual(spot({ pip: { x: 150, y: 400 } }), { x: 150, y: 400, cut: 0 });
-  assert.deepEqual(spot({ pip: { x: 20, y: 540 } }), { x: 36, y: 524, cut: 0 });
-  assert.deepEqual(spot({ pip: { x: 310, y: 8 } }), { x: 284, y: 20, cut: 0 });
-  assert.deepEqual(spot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702, cut: 0 });
+  assert.deepEqual(spot({ pip: { x: 150, y: 400 } }), { x: 150, y: 400, cut: 0, beside: false });
+  assert.deepEqual(spot({ pip: { x: 20, y: 540 } }), { x: 36, y: 524, cut: 0, beside: false });
+  assert.deepEqual(spot({ pip: { x: 310, y: 8 } }), { x: 284, y: 20, cut: 0, beside: false });
+  assert.deepEqual(spot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702, cut: 0, beside: false });
 });
 
 test('the button over Pip gives way to a light, and stays large enough to tap', () => {
