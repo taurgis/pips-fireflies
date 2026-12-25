@@ -5,7 +5,7 @@
 
 .settings-corner { display: flex; flex-direction: column; gap: var(--space-3); }
 
-.settings-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.settings-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 /* As wide as its word, so that no word is broken; a row is filled up. */
 .settings-tab { flex: 1 0 auto; max-width: 100%; flex-direction: column; gap: 2px; padding: var(--space-1) var(--space-2); font-size: 14px; }
 .settings-tab span { max-width: 100%; }
@@ -53,7 +53,16 @@
 
 @media (min-width: 900px) and (min-height: 501px) {
   .settings-corner { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
-  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; position: sticky; top: 0; gap: var(--space-2); }
+  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; position: sticky; top: 60px; gap: var(--space-2); }
   .settings-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-2); min-height: var(--button); font-size: 17px; text-align: start; }
+  .settings-part { flex: 1; text-align: start; }
+}
+
+/* A phone on its side: the list of parts at the left, so that the open one begins
+ * at the top. It scrolls along: it is higher than what is in view. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .settings-corner { flex-direction: row; align-items: flex-start; gap: var(--space-2); }
+  .settings-tabs { flex: 0 0 168px; flex-direction: column; flex-wrap: nowrap; }
+  .settings-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-2); text-align: start; }
   .settings-part { flex: 1; text-align: start; }
 }

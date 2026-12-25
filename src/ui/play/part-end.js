@@ -17,16 +17,20 @@ import { drawing } from './shapes.js';
  * @param {import('./card.js').Words} words
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @param {(card: HTMLElement) => void} [onChange] the card has changed: a grown-up added time
+ * @param {(event?: MouseEvent) => boolean} [takes] whether this tap counts
  * @returns {{ node: HTMLElement, primary: HTMLElement }} `primary` takes the focus: the card itself
  */
-export function createPartEnd(result, words, callbacks, onChange = () => {}) {
+export function createPartEnd(result, words, callbacks, onChange = () => {}, takes = () => true) {
   const line = words.line ?? plain(t('play.partDone'));
   const node = el('div', { class: 'card play-card play-end', role: 'dialog', 'aria-label': line.text, tabindex: '-1' }, []);
   // Once: a grown-up adding time does not light it again.
   node.append(createLitPart());
   let shown = [];
 
-  const choice = (key, art, text, onClick) => el('button', { class: 'btn', 'data-key': key, onClick }, [
+  const tap = (run) => (event) => {
+    if (takes(event)) run();
+  };
+  const choice = (key, art, text, onClick) => el('button', { class: 'btn', 'data-key': key, onClick: tap(onClick) }, [
     art, el('span', { text: t(text) }),
   ]);
 
@@ -46,7 +50,7 @@ export function createPartEnd(result, words, callbacks, onChange = () => {}) {
     nodes.push(el('div', { class: 'play-choices play-choices--equal' }, [
       choice('enough', icon('moon', 'play'), 'play.enough', () => callbacks.onHome()), ...onward(rest),
     ]));
-    if (rest === 'limit') nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
+    if (rest === 'limit') nodes.push(createMoreTime(tap(() => callbacks.onMoreTime(goOn))));
     for (const old of shown) old.remove();
     shown = nodes;
     node.append(...nodes);

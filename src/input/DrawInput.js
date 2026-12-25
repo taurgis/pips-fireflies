@@ -5,6 +5,7 @@
  * takes away puts the old line back. The keyboard does the same (`keyboard.js`).
  */
 
+import { isZoomed } from '../shared/zoom.js';
 import { createKeyboard } from './keyboard.js';
 
 /** @typedef {import('../contracts.js').DrawHandlers} DrawHandlers */
@@ -77,7 +78,11 @@ export function createDrawInput(canvas, handlers) {
   const away = () => release();
   // A quick swipe must not fling: `touch-action: none` does not stop a browser from
   // using the next tap, on a button too, to end the fling.
-  const still = (event) => event.preventDefault();
+  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
+  const still = (event) => {
+    // A gesture that the browser is busy with cannot be cancelled any more.
+    if (event.cancelable !== false && !isZoomed(window)) event.preventDefault();
+  };
 
   function release() {
     if (finger !== null) letGo(false);

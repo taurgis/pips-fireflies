@@ -44,6 +44,7 @@ flowchart LR
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen the canvas is the whole screen: Pip has his part of it (`resize(room, name)`), `garden.js` puts the place around him, and `print.js` draws what stands still once and lays it under him from then on. His fireflies dart aside while he leaps, so that none flies through him (`layout.js`) |
 | `render/land/index.js` | `landSteps(name, half)`: the painted land behind a place, one drawing without a lamp. `recipes.js` says what lies there; `paint.js` is the same file as in Pip's Starfish |
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
+| `ui/base/zoom.js`, `shared/zoom.js` | `guardZoom()` keeps Safari from zooming under a pinch; `isZoomed(window)` is what the finger handlers and `base.css` go by. As in Wind-Ups |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
 | `platform/` | `store.js`, `install.js`, `play-limits.js`, `crash-reports.js`, `back-navigation.js`, `pwa.js`, as in Wind-Ups |
@@ -183,6 +184,7 @@ The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, c
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
 - **Depth.** Lines, signs and glow all lie on the ground. Give each its own height or `renderOrder`, or they flicker on old devices. Lines write no depth: what lies on top follows from the order of their triangles in the index.
 - **Added light** (`AdditiveBlending`) disappears on snow and sand. Places with `glow` under 0.7 paint it instead.
+- **Zoom.** Two fingers on two buttons zoom a page, and the board, which takes every touch, then cannot pinch it back. So everything in the game and in a dialog is `touch-action: none`, or `pan-y` where it scrolls (`ui/base/base.css`), and Safari's `gesturestart` is stopped. A page that is zoomed all the same gets `data-zoomed` and gives way again. The grown-ups corner and the privacy page may zoom. A new thing that scrolls has to be added to the `pan-y` rule.
 - **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. `touchmove` is stopped too: `touch-action` does not stop a fling, and the tap after a quick swipe, on a button also, only ends it. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
 - **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
