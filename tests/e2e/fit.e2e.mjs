@@ -77,3 +77,28 @@ test('a finger on a light in the lower corner draws, and does not ask Pip', { ti
     }
   }
 });
+
+test('the light bar never sticks out from under Pip\'s bubble', { timeout: 300_000 }, async () => {
+  for (const [width, height] of [[375, 553], [320, 454], [1024, 768]]) {
+    const solved = Array.from({ length: 58 }, (_, i) => i + 1);
+    const { context, page, problems } = await game.open({ width, height }, { solved });
+    await page.click(key('play'));
+    await arrived(page, 59);
+    await quiet(page);
+    await page.click(key('help'));
+    await page.waitForSelector(`${key('bubble')}:not([hidden])`);
+    await page.waitForTimeout(500);
+    const shown = await page.evaluate(() => {
+      const bubble = document.querySelector('[data-key="bubble"]').getBoundingClientRect();
+      const bar = document.querySelector('[data-key="light"]');
+      const box = bar.getBoundingClientRect();
+      const under = box.left < bubble.right && bubble.left < box.right && box.top < bubble.bottom && bubble.top < box.bottom;
+      return { under, seen: window.getComputedStyle(bar).visibility !== 'hidden' };
+    });
+    assert.ok(!(shown.under && shown.seen), `${width}x${height}`);
+    // Where the two do not meet, the bar stays in view.
+    assert.equal(shown.seen, !shown.under, `${width}x${height}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});

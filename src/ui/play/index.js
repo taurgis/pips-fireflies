@@ -17,19 +17,12 @@ import { readLine } from './line.js';
 import messages from './messages.js';
 import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
 import { createSettle } from './settle.js';
+import { overlap, setSpot } from './spots.js';
 
 registerMessages('play', messages);
 
 /** The last level of the first part, whose heading says the game's secret. */
 const FIRST_PART = 10;
-
-/** @param {HTMLElement} node @param {import('./place.js').Spot} spot */
-function setSpot(node, { left, right, top, maxWidth }) {
-  node.style.left = left === null ? 'auto' : `${left}px`;
-  node.style.right = right === null ? 'auto' : `${right}px`;
-  node.style.top = top === null ? '' : `${top}px`;
-  node.style.maxWidth = `${maxWidth}px`;
-}
 
 /**
  * @param {import('../../contracts.js').Level} level
@@ -103,17 +96,20 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   }
 
   function placeBubble() {
-    const { bubble, bar, node } = hud;
-    if (bubble.hidden) return;
-    const at = size();
-    const floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
-    setSpot(bubble, bubbleSpot({
-      ...at, pip, floor, rtl: localeDir(getLocale()) === 'rtl',
-      measure(maxWidth) {
-        setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
-        return bubble.offsetHeight;
-      },
-    }));
+    const { bubble, bar, node, light } = hud;
+    if (!bubble.hidden) {
+      const at = size();
+      const floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - node.getBoundingClientRect().top;
+      setSpot(bubble, bubbleSpot({
+        ...at, pip, floor, rtl: localeDir(getLocale()) === 'rtl',
+        measure(maxWidth) {
+          setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
+          return bubble.offsetHeight;
+        },
+      }));
+    }
+    // The light bar would stick out from under the bubble: it makes way, as the line is read.
+    if (light) light.node.style.visibility = !bubble.hidden && overlap(bubble, light.node) ? 'hidden' : '';
   }
 
   function placeCard() {
