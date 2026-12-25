@@ -1,7 +1,7 @@
 /** Where the bubble and the card go, so that the board stays in view. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bubbleSpot, cardSpot, pipHalf, pipSpot, sideways } from '../../../src/ui/play/place.js';
+import { bubbleSpot, cardSpot, LIGHT_ROOM, pipHalf, pipSpot, sideways } from '../../../src/ui/play/place.js';
 
 const phone = { pip: { x: 40, y: 508 }, width: 375, height: 667, sides: false, leftHanded: false, tablet: false, rtl: false, floor: 593 };
 const onItsSide = { ...phone, pip: { x: 224, y: 340 }, width: 667, height: 375, sides: true, floor: 375 };
@@ -56,10 +56,20 @@ test('on a wide screen it stands at the side of the board, at the hand’s side'
 
 test('the button over Pip stays wholly on the screen', () => {
   const at = { width: 320, height: 568, tablet: false };
-  assert.deepEqual(pipSpot({ ...at, pip: { x: 150, y: 400 } }), { x: 150, y: 400 });
-  assert.deepEqual(pipSpot({ ...at, pip: { x: 20, y: 540 } }), { x: 36, y: 524 });
-  assert.deepEqual(pipSpot({ ...at, pip: { x: 310, y: 8 } }), { x: 284, y: 20 });
-  assert.deepEqual(pipSpot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702 });
+  const spot = (more) => pipSpot({ ...at, ...more });
+  assert.deepEqual(spot({ pip: { x: 150, y: 400 } }), { x: 150, y: 400, cut: 0 });
+  assert.deepEqual(spot({ pip: { x: 20, y: 540 } }), { x: 36, y: 524, cut: 0 });
+  assert.deepEqual(spot({ pip: { x: 310, y: 8 } }), { x: 284, y: 20, cut: 0 });
+  assert.deepEqual(spot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702, cut: 0 });
+});
+
+test('the button over Pip gives way to a light, and stays large enough to tap', () => {
+  const at = { width: 568, height: 320, tablet: false, pip: { x: 186, y: 296 } };
+  // The button stands from 256 down to the lower edge.
+  assert.equal(pipSpot({ ...at, lights: [{ x: 200, y: 262 }] }).cut, 262 + LIGHT_ROOM - 256);
+  assert.equal(pipSpot({ ...at, lights: [{ x: 200, y: 200 }] }).cut, 0, 'high enough above it');
+  assert.equal(pipSpot({ ...at, lights: [{ x: 186 + 36 + LIGHT_ROOM, y: 262 }] }).cut, 0, 'far enough beside it');
+  assert.equal(pipSpot({ ...at, lights: [{ x: 200, y: 275 }] }).cut, 64 - 44);
 });
 
 test('the buttons go to the sides on a phone and a tablet on their side, not on an upright or squarish screen', () => {

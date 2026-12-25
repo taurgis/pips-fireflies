@@ -5,7 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEATS } from '../../src/core/feats.js';
-import { key, serveGame } from './game.mjs';
+import { LEVELS } from '../../src/levels/index.js';
+import { arrived, key, quiet, serveGame } from './game.mjs';
 
 const game = serveGame();
 
@@ -45,6 +46,32 @@ test('the light jars fit on every small screen, and Back stays free', { timeout:
       // The jar is drawn in its stand, so that has to keep a size.
       const stand = await page.locator('.home-stand').first().boundingBox();
       assert.ok(stand.height >= 24, `the stand is ${stand.height} px high, ${at}`);
+      assert.deepEqual(problems, []);
+      await context.close();
+    }
+  }
+});
+
+/** Levels in which a light lies at the lower corner of the board, under where the button over Pip was. */
+const CORNER = [34, 107, 143];
+
+test('a finger on a light in the lower corner draws, and does not ask Pip', { timeout: 300_000 }, async () => {
+  for (const [width, height] of [[568, 320], [667, 331]]) {
+    for (const id of CORNER) {
+      const solved = Array.from({ length: id - 1 }, (_, i) => i + 1);
+      const { context, page, problems } = await game.open({ width, height }, { solved });
+      await page.click(key('play'));
+      await arrived(page, id);
+      await quiet(page);
+      const lights = await page.evaluate((count) => Array.from({ length: count }, (_, fly) => window.__pip.screenOf({ fly })), LEVELS[id - 1].flies.length);
+      for (const [fly, at] of lights.entries()) {
+        // Below the middle too: a small finger does not hit it exactly.
+        for (const down of [0, 10]) {
+          const under = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, { x: at.x, y: at.y + down });
+          assert.equal(under, 'scene', `light ${fly} of level ${id}, ${down} px down, at ${width}x${height}`);
+        }
+      }
+      assert.equal(await reachable(page, key('help')), 9, `Pip can still be asked in level ${id} at ${width}x${height}`);
       assert.deepEqual(problems, []);
       await context.close();
     }

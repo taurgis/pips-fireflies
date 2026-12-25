@@ -15,7 +15,7 @@ import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import { readLine } from './line.js';
 import messages from './messages.js';
-import { bubbleSpot, cardSpot, pipSpot, sideways } from './place.js';
+import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
 
 registerMessages('play', messages);
 
@@ -89,9 +89,15 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   function placePip() {
     hud.help.hidden = !pip || Boolean(card);
     if (!pip) return;
-    const spot = pipSpot({ ...size(), pip });
+    const at = size();
+    const lights = level.flies.map((_, fly) => callbacks.locate({ fly }));
+    const spot = pipSpot({ ...at, pip, lights });
+    const { above, below } = pipButton(at.tablet);
     hud.help.style.left = `${spot.x}px`;
     hud.help.style.top = `${spot.y}px`;
+    // Cut off at the top where a light lies (place.js).
+    hud.help.style.marginTop = spot.cut ? `${spot.cut - above}px` : '';
+    hud.help.style.height = spot.cut ? `${above + below - spot.cut}px` : '';
   }
 
   function placeBubble() {
