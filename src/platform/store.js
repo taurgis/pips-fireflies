@@ -10,6 +10,7 @@
 import { FEATS } from '../core/feats.js';
 import { LOCALE_IDS } from '../i18n/index.js';
 import { LEVELS_PER_PART } from '../shared/campaign.js';
+import { halfPlayed } from './halfway.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
 import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
 
@@ -33,6 +34,7 @@ const HIGHEST_HELP = 9;
  * @property {number[]} solved solved level numbers; the next level, the night map and its parts follow from it
  * @property {string[]} feats the clever moments the child has had (`FEATS` in `core/feats.js`), in the order of the first time
  * @property {Earned | null} newest what was earned last
+ * @property {import('../contracts.js').Halfway | null} halfway the level that was left half played
  * @property {Record<string, number>} help how often an idea went well without help, 0 to 9
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
@@ -115,6 +117,7 @@ function sanitize(input) {
     feats: [...new Set(feats.filter((name) => FEATS.includes(name)))],
     newest: achievement(raw.newest),
     help: helpByIdea(raw.help),
+    halfway: halfPlayed(raw.halfway, HIGHEST_LEVEL),
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
     mix: mix(raw.mix),
@@ -237,9 +240,10 @@ export function storageWorks() {
   }
 }
 
-/** Text that an adult can keep, and give to `importSave()` later. */
+/** Text that an adult can keep, and give to `importSave()` later. Without the half-played level:
+ *  its drawn lines would make the text far too long to copy. */
 export function exportSave(save = unwritten ?? loadStore()) {
-  return envelope(save);
+  return envelope({ ...save, halfway: null });
 }
 
 /**
@@ -262,7 +266,7 @@ export function importSave(text) {
 
 /** Progress is gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [], feats: [], newest: null, help: {} };
+  const next = { ...save, solved: [], feats: [], newest: null, help: {}, halfway: null };
   saveStore(next);
   return next;
 }

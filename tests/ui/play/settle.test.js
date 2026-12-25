@@ -60,3 +60,17 @@ test('Next on a card that has just come under a tapping finger does nothing yet'
   at.find('next').click();
   assert.equal(at.called('next').length, 1);
 });
+
+test('a slow device hears late of a tap from before the card: it counts for when the finger landed', () => {
+  let now = 0;
+  let down = () => {};
+  const settle = createSettle({ addEventListener: (_, listener) => { down = listener; } }, () => now);
+  now = 5000;
+  settle.come();
+  now = 5200;
+  down(/** @type {any} */ ({ timeStamp: 4900 }));
+  assert.equal(settle.takes(/** @type {MouseEvent} */ ({ detail: 1 })), false);
+  now = 6000;
+  down(/** @type {any} */ ({ timeStamp: 5990 }));
+  assert.equal(settle.takes(/** @type {MouseEvent} */ ({ detail: 1 })), true);
+});

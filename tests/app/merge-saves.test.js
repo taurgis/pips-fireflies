@@ -40,3 +40,10 @@ test('each idea keeps the number that was counted last: here what changed here, 
   assert.deepEqual(mergeSaves(base, ours, theirs).help, { together: 2, order: 1, hedgehog: 3, glow: 1 });
   assert.deepEqual(mergeSaves(base, base, save({ help: {} })).help, {}, 'starting again there is not undone');
 });
+
+test('the half-played level is the one this tab kept last, else the other tab’s', () => {
+  const at = (level) => save({ halfway: level && { level } });
+  assert.deepEqual(mergeSaves(at(null), at(4), at(9)).halfway, { level: 4 });
+  assert.deepEqual(mergeSaves(at(4), at(4), at(9)).halfway, { level: 9 });
+  assert.equal(mergeSaves(at(4), at(4), at(null)).halfway, null);
+});

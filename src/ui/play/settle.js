@@ -2,7 +2,8 @@
  * @file A card comes by itself, at the end of a flight, and may come right under
  * a finger that is still tapping on Go. So its buttons take a tap only once
  * there was no tap for a moment, or else after a while: a child who keeps on
- * tapping sees what was earned, and is not held up for long.
+ * tapping sees what was earned, and is not held up for long. A tap counts by when
+ * the finger landed: a slow device hears of it late, after the card has come.
  */
 
 /** A pause this long between two taps: the finger is not hammering. */
@@ -16,9 +17,10 @@ export function createSettle(page, now = () => performance.now()) {
   let shown = 0;
   let open = true;
   // On the way down, so that the answer is there before the click.
-  page.addEventListener('pointerdown', () => {
-    const at = now();
-    open ||= at - last >= QUIET_MS || at - shown >= LATEST_MS;
+  page.addEventListener('pointerdown', (event) => {
+    const at = Math.min(event?.timeStamp || Infinity, now());
+    // A finger that landed before the card came cannot have meant it.
+    open ||= at >= shown && (at - last >= QUIET_MS || at - shown >= LATEST_MS);
     last = at;
   }, true);
   return {

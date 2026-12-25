@@ -40,18 +40,21 @@ const drawnLines = (/** @type {Level} */ level, /** @type {Flight} */ flight) =>
 const sameLine = (/** @type {Flight['tracks'][number]['path']} */ a, /** @type {Flight['tracks'][number]['path']} */ b) =>
   a.length === b.length && a.every((p, i) => p[0] === b[i][0] && p[1] === b[i][1]);
 
-/** @param {Level} level */
-export function createVisit(level) {
-  let launches = 0;
-  let misses = 0;
-  let step = 0;
+/** @param {Level} level @param {import('../contracts.js').Seen | null} [from] what an earlier visit saw */
+export function createVisit(level, from = null) {
+  let launches = from?.launches ?? 0;
+  let misses = from?.misses ?? 0;
+  let step = from?.step ?? 0;
   /** @type {Flight | null} */
   let won = null;
   /** @type {Flight['tracks'][number]['path'][] | null} the lines of the last miss */
-  let before = null;
-  let oneChange = false;
+  let before = from?.before ?? null;
+  let oneChange = from?.oneChange ?? false;
 
   return {
+    /** What a level that is left half way has to remember. @returns {import('../contracts.js').Seen} */
+    state: () => ({ launches, misses, step, oneChange, before }),
+
     /** Every time the lights set off. @param {Flight} flight */
     launched(flight) {
       if (won) return;

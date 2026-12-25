@@ -89,6 +89,8 @@ If the child test says that nine ideas are too many, the old firefly or the thre
 - One finger draws. A resting palm or a second finger changes nothing. When the system takes the finger away, the line stays as it was.
 - A line that is too short to mean anything disappears.
 - Step back takes back the last change of a line, without limit. Wipe takes all lines away, and Step back brings them back.
+- A level left half way goes on where it was, lines and Step back and all: also after the device dropped the page, from the start screen with Play (a level that is not the next one waits on the night map). The save keeps the last one; after a reload Step back goes a good many steps, not without limit.
+- A tap on a button also counts when the finger slides a little (up to 30 px). A second quick tap on the same place does not press what has just come there.
 
 **Flying along.** While a line is being drawn, the other lights stand on their own lines at the same number of steps. Lanterns glow and light up in this preview exactly as they will in the real flight. When the finger lifts, all glide home in 0.45 s.
 If that proves too busy in the child test: show only the lights that share a lantern with the one being drawn.

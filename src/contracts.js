@@ -133,12 +133,22 @@
  * light's own line makes way for the pale one, which is not a line: `ready` stays false until the
  * child draws. At step 3 all lines are put down. `demo` puts down Pip's lines of the lesson and
  * returns their flight; it is not an attempt. Each of these is one change that `undo` takes back. `launch` counts the attempt and returns the same.
+ * `snapshot` is what a level that is left half way needs to go on: `start` are the lines the level opened with.
  */
+/** @typedef {{ start: (Path|null)[], lines: (Path|null)[], history: (Path|null)[][], attempts: number,
+ *              helped: number }} Snapshot */
+/** What the visit of `core/feats.js` has seen. `before`: the drawn lines of the last miss. */
+/** @typedef {{ launches: number, misses: number, step: number, oneChange: boolean, before: Path[]|null }} Seen */
+/** A half-played level as saved (`core/session/saved.js`): every different line once, and rows that
+ *  say which light has which. -1: no line, -2: as the level opens. `of`: which level it was. */
+/** @typedef {{ level: number, of: string, lines: number[][], now: number[], steps: number[][],
+ *              helped: number, attempts: number,
+ *              seen: { launches: number, misses: number, step: number, oneChange: boolean, before: number[]|null } }} Halfway */
 /** @typedef {{ level: Level, readonly paths: (Path|null)[],
  *              grab(p: Point, room: number): Grab | null, begin(grab: Grab): Stroke,
  *              undo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
  *              help(): Help, demo(): Flight | null, readonly helped: number, readonly attempts: number,
- *              readonly ready: boolean, readonly canUndo: boolean, readonly solved: boolean }} Session */
+ *              readonly ready: boolean, readonly canUndo: boolean, readonly solved: boolean, snapshot(): Snapshot }} Session */
 
 /* ---------------------------------------------------------------- the picture */
 
