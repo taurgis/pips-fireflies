@@ -182,3 +182,27 @@ test('the light bar never sticks out from under Pip\'s bubble', { timeout: 300_0
     await context.close();
   }
 });
+
+test('on a low screen a part of the map opens with the level whose turn it is in view', { timeout: 300_000 }, async () => {
+  const solved = Array.from({ length: 95 }, (_, i) => i + 1);
+  for (const [width, height] of [[568, 320], [667, 331], [667, 375], [375, 553], [360, 560], [320, 568], [320, 454], [568, 232]]) {
+    const { context, page, problems } = await game.open({ width, height }, { solved });
+    await page.click(key('map'));
+    await page.click(key('part-10'));
+    const seen = await page.evaluate(() => {
+      const night = document.querySelector('.home-night').getBoundingClientRect();
+      const whole = (node) => {
+        const box = node.getBoundingClientRect();
+        return box.top >= night.top - 0.5 && box.bottom <= Math.min(night.bottom, window.innerHeight) + 0.5;
+      };
+      const levels = [...document.querySelectorAll('.home-level')];
+      return { open: levels.filter((level) => level.matches('.is-open')).slice(0, 1).map(whole), all: levels.every(whole) };
+    });
+    const at = `${width}x${height}`;
+    assert.deepEqual(seen.open, [true], at);
+    // Where there is room for all ten, all ten are there at once.
+    if (height >= 320 && !(width === 320 && height === 454)) assert.ok(seen.all, `all levels, ${at}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});

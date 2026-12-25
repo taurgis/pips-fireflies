@@ -81,6 +81,19 @@
 .home-level.is-done .home-glass { fill: #ffd23e; }
 .home-levels .btn.is-open { background: var(--sun); font-size: 36px; }
 
+/* A low screen: without the picture, the levels of a part stand higher. On a phone
+ * on its side the range stands beside the name too. */
+.home-head-range { display: none; }
+@media (orientation: portrait) and (max-height: 600px) {
+  .home-inside .home-grows--top { display: none; }
+  .home-inside .home-range { margin-top: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .home-inside .home-grows--top, .home-inside .home-range { display: none; }
+  .home-levels { margin-top: auto; }
+  .home-head-range { display: inline; margin-inline-start: var(--space-1); white-space: nowrap; }
+}
+
 @media (min-width: 700px) and (min-height: 600px) {
   .home > .home-night { max-width: 760px; }
   .home-row { height: 140px; }
