@@ -40,6 +40,12 @@ test('on a phone on its side the bubble stands in the column without buttons', (
   assert.deepEqual([left.left, left.right], [null, 8]);
 });
 
+test('a card whose buttons would drop to a second row takes the whole width', () => {
+  const at = { pip: { x: 40, y: 508 }, width: 375, height: 667, leftHanded: false, tablet: false };
+  assert.equal(cardSpot({ ...at, wraps: () => false }).left, 80);
+  assert.equal(cardSpot({ ...at, wraps: (spot) => spot.maxWidth < 300 }).left, 8);
+});
+
 test('upright the card stands at the lower edge, beside Pip where there is room', () => {
   const at = { pip: { x: 40, y: 508 }, width: 375, height: 667, leftHanded: false, tablet: false };
   assert.deepEqual(cardSpot(at), { left: 80, right: 8, top: null, maxWidth: 287 });

@@ -119,15 +119,18 @@ export function pipSpot({ pip, width, height, tablet, lights = [] }) {
  * @param {{ x: number, y: number } | null} at.pip
  * @param {number} at.width @param {number} at.height
  * @param {boolean} at.leftHanded @param {boolean} at.tablet
+ * @param {(spot: Spot) => boolean} [at.wraps] whether its buttons then need two rows
  * @returns {Spot}
  */
-export function cardSpot({ pip, width, height, leftHanded, tablet }) {
+export function cardSpot({ pip, width, height, leftHanded, tablet, wraps = () => false }) {
   if (width > height) {
     const maxWidth = tablet ? 280 : 196;
     return { left: leftHanded ? EDGE : null, right: leftHanded ? null : EDGE, top: null, maxWidth };
   }
-  let left = pip ? pip.x + pipHalf(tablet) : EDGE;
-  // Too narrow beside him: the whole width.
-  if (width - left - EDGE < 220) left = EDGE;
-  return { left, right: EDGE, top: null, maxWidth: Math.min(width - left - EDGE, 440) };
+  const from = (left) => ({ left, right: EDGE, top: null, maxWidth: Math.min(width - left - EDGE, 440) });
+  const beside = pip ? pip.x + pipHalf(tablet) : EDGE;
+  // Too narrow beside him, or a button would drop to a second row and the card
+  // would cover more of the board: the whole width.
+  if (width - beside - EDGE < 220 || wraps(from(beside))) return from(EDGE);
+  return from(beside);
 }

@@ -14,3 +14,10 @@ export function overlap(a, b) {
   const other = b.getBoundingClientRect();
   return one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
 }
+
+/** Whether the buttons of a card stand in more than one row. */
+export const wrapped = (node) => {
+  const choices = node.querySelector?.('.play-choices');
+  const rows = new Set([...(choices?.children ?? [])].map((child) => child.offsetTop));
+  return rows.size > 1;
+};

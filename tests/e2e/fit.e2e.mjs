@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEATS } from '../../src/core/feats.js';
 import { LEVELS } from '../../src/levels/index.js';
-import { arrived, key, quiet, serveGame } from './game.mjs';
+import { arrived, draw, key, quiet, serveGame } from './game.mjs';
 
 const game = serveGame();
 
@@ -98,6 +98,28 @@ test('the light bar never sticks out from under Pip\'s bubble', { timeout: 300_0
     assert.ok(!(shown.under && shown.seen), `${width}x${height}`);
     // Where the two do not meet, the bar stays in view.
     assert.equal(shown.seen, !shown.under, `${width}x${height}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});
+
+/** Solve level 8 and wait for its card, which offers three ways on. */
+async function solveEight(page) {
+  await page.click(key('play'));
+  await arrived(page, 8);
+  await quiet(page);
+  for (const [fly, points] of LEVELS[7].plan.entries()) await draw(page, fly, points);
+  await page.click(key('go'));
+  await page.waitForSelector(key('next'), { timeout: 90_000 });
+  await page.waitForTimeout(500);
+}
+
+test('the three buttons of a card stand in one row on a small phone, in the longest languages too', { timeout: 600_000 }, async () => {
+  for (const [width, height, locale] of [[375, 553, 'nl-NL'], [360, 560, 'nl-NL'], [320, 568, 'de-DE'], [320, 568, 'ru-RU']]) {
+    const { context, page, problems } = await game.open({ width, height }, { solved: [1, 2, 3, 4, 5, 6, 7] }, { locale });
+    await solveEight(page);
+    const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.play-choices .btn')].map((button) => button.offsetTop)).size);
+    assert.equal(rows, 1, `${locale} at ${width}x${height}`);
     assert.deepEqual(problems, []);
     await context.close();
   }

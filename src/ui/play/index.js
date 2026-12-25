@@ -17,7 +17,7 @@ import { readLine } from './line.js';
 import messages from './messages.js';
 import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
 import { createSettle } from './settle.js';
-import { overlap, setSpot } from './spots.js';
+import { overlap, setSpot, wrapped } from './spots.js';
 
 registerMessages('play', messages);
 
@@ -116,7 +116,11 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (!card) return;
     // The end of a part stands where the style sheet puts it.
     if (card.node.classList.contains('play-end')) return;
-    setSpot(card.node, cardSpot({ ...size(), pip }));
+    const spot = cardSpot({ ...size(), pip, wraps: (tried) => {
+      setSpot(card.node, tried);
+      return wrapped(card.node);
+    } });
+    setSpot(card.node, spot);
   }
 
   /** The buttons and the bubble as things are now. */
