@@ -62,7 +62,9 @@ test('nothing stands under the notch', () => {
 test('the sign stands beside Pip where the buttons would hide it', () => {
   const at = { pip: { x: 62, y: 431 }, width: 375, height: 553, tablet: false };
   assert.deepEqual(pipSpot({ ...at, floor: 463 }).sign, { left: -18, top: 2 });
-  assert.equal(pipSpot({ ...at, floor: 480 }).sign, null);
+  assert.equal(pipSpot({ ...at, floor: 490 }).sign, null);
+  // Not room enough for it below the button: level with the button's lower edge.
+  assert.deepEqual(pipSpot({ ...at, floor: 480 }).sign, { left: 0, top: 64 - 2 - 30 });
   // At the edge of the screen there is no room beside him: just above the buttons.
   const edge = pipSpot({ ...at, width: 320, pip: { x: 36, y: 437 }, floor: 475 });
   assert.deepEqual(edge.sign, { left: 2, top: 475 - 30 - 2 - (437 - 20) });
@@ -92,7 +94,8 @@ test('the button over Pip stays wholly on the screen', () => {
   const at = { width: 320, height: 568, tablet: false };
   const spot = (more) => pipSpot({ ...at, ...more });
   assert.deepEqual(spot({ pip: { x: 150, y: 400 } }), { x: 150, y: 400, cut: 0, sign: null });
-  assert.deepEqual(spot({ pip: { x: 20, y: 540 } }), { x: 36, y: 524, cut: 0, sign: null });
+  // At the lower edge there is no room below the button: the sign stands higher.
+  assert.deepEqual(spot({ pip: { x: 20, y: 540 } }), { x: 36, y: 524, cut: 0, sign: { left: 0, top: 32 } });
   assert.deepEqual(spot({ pip: { x: 310, y: 8 } }), { x: 284, y: 20, cut: 0, sign: null });
   assert.deepEqual(spot({ width: 1024, height: 768, tablet: true, pip: { x: 20, y: 760 } }), { x: 52, y: 702, cut: 0, sign: null });
 });
