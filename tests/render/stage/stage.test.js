@@ -102,7 +102,7 @@ test('a jump and a dance are lively and end', () => {
   for (const key of [undefined, 'first']) {
     content.dance(key);
     assert.equal(content.lively, true);
-    for (let n = 0; n < 60; n++) content.update(DT);
+    for (let n = 0; n < 150; n++) content.update(DT);
     assert.equal(content.lively, false);
   }
   content.dispose();

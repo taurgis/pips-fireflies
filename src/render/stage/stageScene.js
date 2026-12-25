@@ -25,8 +25,8 @@ import { createMound, disposeMound, figureSteps, MOUNDS } from './make.js';
 
 installToonShading();
 
-/** One leap: he is down again before it is over. */
-const JUMP_S = 1;
+/** Both leaps and the bow after each: so long the fireflies stay out of his way. */
+const JUMP_S = 3.4;
 const DANCE_S = 1.4;
 const ARRIVE_S = 1.3;
 /** Steps with nothing to do, so that the screen is up before the first figure is made. */
@@ -366,7 +366,7 @@ export function createStageScene() {
         }
         if (jumping > 0) {
           jumping -= dt;
-          if (jumping <= 0) made.pip?.pip?.setPose('idle');
+          if (jumping <= 0) made.pip?.pip?.setPose(null);
         }
         way = standAside(way, jumping > 0, dt);
         if (!calm) {
