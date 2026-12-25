@@ -10,8 +10,8 @@
     <circle cx="46.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="76.5" cy="50.5" r="1.4" fill="#fff"/>
     <path d="m54 68 6-4 6 4-6 5z" fill="#173f45"/>
     <path d="M60 73v4m0 0c-4 5-9 4-11 1m11-1c4 5 9 4 11 1" fill="none" stroke="#173f45" stroke-width="3" stroke-linecap="round"/>
+    <path d="M72 95 97 97 90 103 96 110 77 109z" fill="#19b8d0" stroke="#173f45" stroke-width="4" stroke-linejoin="round"/>
     <path d="M39 91c12 7 30 7 42 0l4 10c-15 9-35 9-50 0z" fill="#19b8d0" stroke="#173f45" stroke-width="4" stroke-linejoin="round"/>
-    <path d="m77 99 12 12-16-2z" fill="#ff6f61" stroke="#173f45" stroke-width="3"/>
     <path d="M138 76C150 50 124 44 131.3 22S127.3 3.3 120 .7" fill="none" stroke="#ffd23e" stroke-width="5.4" stroke-linecap="round" stroke-dasharray=".35 11.3"/>
     <g transform="translate(108.7 0) rotate(-6) scale(0.9)">
       <ellipse cx="4" cy="-14" rx="9" ry="15" transform="rotate(38 4 -14)" fill="#dff3ff" stroke="#173f45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
