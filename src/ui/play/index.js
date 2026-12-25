@@ -16,6 +16,8 @@ import { createHud } from './hud.js';
 import { readLine } from './line.js';
 import messages from './messages.js';
 import { bubbleSpot, cardSpot, pipSpot, sideways } from './place.js';
+// Last, so that its rules win.
+import './words.css';
 
 registerMessages('play', messages);
 
