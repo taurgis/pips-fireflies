@@ -170,7 +170,7 @@ The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, c
 
 **No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, its bushes and stones too. Then every mesh is drawn once, alone, into a single pixel, also the figures and lines that are not there yet: much of a shader program is only made at its first draw, and on an old tablet the first level would hitch. The echo of the sound is made after the first tap, a few milliseconds at a time while nothing moves. The engine and the board are made after the start screen is drawn, and Pip in small steps of his own (`render/pip/ahead.js`, which runs `pipSteps` of the fox). The start screen makes its own figures the same way and says when they are all in (`onSettled`). The scenery of the next place is made in such steps while the last level before it is still on the screen, and behind the start screen for every place the night map can open; so are the bushes and stones of the levels that can come next (`app/place-ahead.js`). A change of place then builds nothing at the tap.
 
-**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme. How the notes sound (bodies, three tones for each seat, the playing rules of `express.js`, the room and the mix) is in `research/sound.md`.
 
 **Fingers.** A light is taken within 28 CSS pixels of the figure at any size, and within 1.15 units, whichever is larger. Go is at least 64 px high, Home 52, nothing under 44.
 
