@@ -8,6 +8,7 @@ import { FEATS } from '../../src/core/feats.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { bubbleTexts } from './bubble-texts.mjs';
 import { arrived, draw, key, quiet, serveGame } from './game.mjs';
+import { broken, labels, LANGS } from './words.mjs';
 
 const game = serveGame();
 
@@ -227,6 +228,50 @@ test('the way out of the settings and the language picker stays in view while sc
     assert.equal(await reachable(page, '.settings-back'), 9, `Back in the picker, ${at}`);
     await page.click('.modal-close');
     assert.equal(await page.locator('.modal').count(), 0, at);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});
+
+/** Put one language on these buttons and lay the screen out again, as for a resize. */
+const speak = (page, lang, texts) => page.evaluate(({ id, on }) => {
+  document.documentElement.lang = id;
+  for (const [name, text] of Object.entries(on)) {
+    const span = document.querySelector(`[data-key="${name}"] span`);
+    if (span) span.textContent = text;
+  }
+  window.dispatchEvent(new Event('resize'));
+}, { id: lang, on: texts });
+
+/** The sizes of the letters on the buttons that are shown. */
+const letters = (page, css) => page.evaluate((selector) => [...document.querySelectorAll(selector)]
+  .filter((node) => node.getClientRects().length > 0).map((node) => parseFloat(window.getComputedStyle(node).fontSize)), css);
+
+test('the words on the buttons of the game are large and whole, in every language', { timeout: 900_000 }, async () => {
+  for (const [width, height] of [[320, 568], [375, 553], [360, 560], [375, 667], [568, 320], [667, 375], [1024, 768]]) {
+    const { context, page, problems } = await game.open({ width, height }, { solved: [1, 2, 3, 4, 5, 6, 7] });
+    await solveEight(page);
+    const at = `${width}x${height}`;
+    for (const lang of LANGS) {
+      await speak(page, lang, labels(lang, ['again', 'next', 'other']));
+      assert.ok((await letters(page, '.play-choices .btn span')).every((size) => size >= 16), `card letters, ${lang} at ${at}`);
+      assert.deepEqual(await broken(page, '.play-choices .btn span'), [], `card, ${lang} at ${at}`);
+      assert.ok(await inView(page, '.play-card .btn'), `card in view, ${lang} at ${at}`);
+      // Upright the card stays low: its three ways on in one row.
+      if (width < height) {
+        const rows = await page.evaluate(() => new Set([...document.querySelectorAll('.play-choices .btn')].map((button) => button.offsetTop)).size);
+        assert.equal(rows, 1, `rows, ${lang} at ${at}`);
+      }
+    }
+    await page.click(key('next'));
+    await arrived(page, 9);
+    await quiet(page);
+    for (const lang of LANGS) {
+      await speak(page, lang, labels(lang, ['undo', 'go', 'clear']));
+      assert.ok((await letters(page, '.play-bottom .btn span')).every((size) => size >= 16), `bar letters, ${lang} at ${at}`);
+      assert.deepEqual(await broken(page, '.play-bottom .btn span'), [], `bar, ${lang} at ${at}`);
+      assert.ok(await inView(page, '.play-bottom .btn'), `bar in view, ${lang} at ${at}`);
+    }
     assert.deepEqual(problems, []);
     await context.close();
   }

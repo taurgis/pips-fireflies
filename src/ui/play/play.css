@@ -49,7 +49,7 @@
 .play-bottom .btn { flex-direction: column; gap: 2px; min-width: 0; padding: var(--space-1); font-family: var(--display); }
 .play-bottom .btn span, .play-card .btn span { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .play-bottom .play-go { flex: 1 1 0; max-width: 180px; min-height: 68px; }
-.play-bottom .play-side { flex: 0 1 108px; font-size: 15px; line-height: 1.1; }
+.play-bottom .play-side { flex: 0 1 96px; font-size: 16px; line-height: 1.1; }
 .play--left .play-bottom { flex-direction: row-reverse; }
 /* Go pulses with a ring around it: the button itself stays put under a finger. */
 .play-bottom .play-go.is-glowing { animation: play-ring 0.8s ease-in-out infinite alternate; }
@@ -127,7 +127,7 @@
   .play-label { padding: var(--space-2) var(--space-1); font-size: 17px; }
   .play-bottom { gap: var(--space-2); }
   .play-bottom .play-go { font-size: 21px; }
-  .play-bottom .play-side { flex-basis: 80px; padding-inline: 1px; font-size: 13px; }
+  .play-bottom .play-side { flex-basis: 90px; padding-inline: 1px; }
   .play-bubble { font-size: 15px; }
 }
 
