@@ -36,7 +36,7 @@ export const FLIGHTS = Object.freeze([
   { color: 'yellow', rx: 1.3, rz: 0.4, y: 1.9, lift: 0.32, spread: 0.2, phase: 2.9, speed: 0.42 },
   { color: 'blue', rx: 1.3, rz: 0.85, y: 0.45, lift: 0.5, spread: 0.6, phase: 0.9, speed: -0.5 },
   // The round of the yellow one, half a turn further and higher up: they never meet.
-  { color: 'red', rx: 0.95, rz: -0.4, y: 2.35, lift: 0.01, spread: 0.2, phase: 2.9 + Math.PI, speed: 0.42 },
+  { color: 'red', rx: 0.95, rz: -0.4, y: 2.29, lift: 0.01, spread: 0.2, phase: 2.9 + Math.PI, speed: 0.42 },
 ]);
 
 /**
