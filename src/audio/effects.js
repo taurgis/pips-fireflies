@@ -19,7 +19,7 @@ import { playVoice, playWhoosh, playPop, playGlide, playNoise, soundingLength } 
 /** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
   'pick', 'ready', 'empty', 'leave', 'glow', 'lit', 'out', 'paint', 'up', 'wake', 'late', 'solved', 'map', 'jar',
-  'undo', 'button',
+  'undo', 'redo', 'button',
 ]);
 
 /** Each colour of light has a note of its own, so it can be told by ear too. */
@@ -150,6 +150,11 @@ const RECIPES = {
     ...[4, 2, 0].map((s, n) => note('kalimba', k(s, -1), n * 0.06, 0.1, 0.45, rng)),
     whoosh(0, 0.22, 1900, 500, 0.1),
   ],
+  // Forward again: the same notes going up, and the sweep with them.
+  redo: (k, rng) => [
+    ...[0, 2, 4].map((s, n) => note('kalimba', k(s, -1), n * 0.06, 0.1, 0.45, rng)),
+    whoosh(0, 0.22, 500, 1900, 0.1),
+  ],
   // Any other button: one soft wooden note, on either of two bars.
   button: (k, rng) => [
     note(rng() < 0.5 ? 'marimba' : 'kalimba', k([0, 1, 2][Math.floor(rng() * 3)]), 0, 0.1, 0.34, rng),
@@ -162,7 +167,7 @@ const RECIPES = {
  */
 const TRIM = Object.freeze({
   pick: 0.62, ready: 0.86, empty: 1.9, leave: 0.94, glow: 0.68, lit: 0.97, out: 1, paint: 1.26, up: 0.75,
-  wake: 1.55, late: 0.73, solved: 1.13, map: 1.24, jar: 1.15, undo: 0.72, button: 1,
+  wake: 1.55, late: 0.73, solved: 1.13, map: 1.24, jar: 1.15, undo: 0.72, redo: 0.72, button: 1,
 });
 
 const atLevel = (step, factor) => (step.type === 'note'

@@ -16,7 +16,7 @@ import { isDrawn } from './grab.js';
 
 const SCALE = 1000;
 /** So many points at the most, to keep the save small: the lines on the board always, and the
- *  steps back that still fit, the newest first. */
+ *  steps back and forward that still fit, the nearest first. */
 export const MOST_POINTS = 4096;
 export const MOST_STEPS = 32;
 
@@ -58,7 +58,7 @@ export function markOf(level) {
 }
 
 /** @param {Level} level @param {Snapshot} now @param {Seen} seen @returns {Halfway} */
-export function keepLevel(level, { start, lines, history, attempts, helped }, seen) {
+export function keepLevel(level, { start, lines, history, ahead = [], attempts, helped }, seen) {
   /** @type {number[][]} */
   const all = [];
   /** @type {Map<Path, number>} */
@@ -79,14 +79,23 @@ export function keepLevel(level, { start, lines, history, attempts, helped }, se
   });
   const board = row(lines);
   const before = seen.before && seen.before.map(known);
-  /** @type {number[][]} */
-  const steps = [];
-  for (let i = history.length - 1; i >= 0 && steps.length < MOST_STEPS; i -= 1) {
-    const fresh = history[i].reduce((sum, line, j) => (line && line !== start[j] && !index.has(line) ? sum + line.length : sum), 0);
-    if (points + fresh > MOST_POINTS) break;
-    steps.unshift(row(history[i]));
-  }
-  return { level: level.id, of: markOf(level), lines: all, now: board, steps, helped, attempts, seen: { ...seen, before } };
+  /** The rows of a stack that still fit, its end (the nearest step) first. */
+  const nearest = (/** @type {(Path|null)[][]} */ stack) => {
+    /** @type {number[][]} */
+    const rows = [];
+    for (let i = stack.length - 1; i >= 0 && rows.length < MOST_STEPS; i -= 1) {
+      const fresh = stack[i].reduce((sum, line, j) => (line && line !== start[j] && !index.has(line) ? sum + line.length : sum), 0);
+      if (points + fresh > MOST_POINTS) break;
+      rows.unshift(row(stack[i]));
+    }
+    return rows;
+  };
+  const steps = nearest(history);
+  const forward = nearest(ahead);
+  return {
+    level: level.id, of: markOf(level), lines: all, now: board, steps, ...(forward.length && { ahead: forward }), helped, attempts,
+    seen: { ...seen, before },
+  };
 }
 
 /**
@@ -94,7 +103,7 @@ export function keepLevel(level, { start, lines, history, attempts, helped }, se
  *
  * @param {Level} level @param {Halfway|null|undefined} kept
  * @returns {{ snapshot: { lines: (Path|null|undefined)[], history: (Path|null|undefined)[][],
- *             attempts: number, helped: number }, seen: Seen } | null}
+ *             ahead: (Path|null|undefined)[][], attempts: number, helped: number }, seen: Seen } | null}
  */
 export function openKept(level, kept) {
   if (!kept || kept.level !== level.id || kept.of !== markOf(level)) return null;
@@ -122,7 +131,10 @@ export function openKept(level, kept) {
   const drawn = level.flies.flatMap((_, i) => (isDrawn(level, i) ? [i] : []));
   const { before } = kept.seen;
   if (before && before.length !== drawn.length) return null;
-  const snapshot = { lines: row(kept.now), history: kept.steps.map(row), attempts: kept.attempts, helped: kept.helped };
+  const snapshot = {
+    lines: row(kept.now), history: kept.steps.map(row), ahead: (kept.ahead ?? []).map(row),
+    attempts: kept.attempts, helped: kept.helped,
+  };
   const seen = { ...kept.seen, before: before && before.map((k, n) => line(k, drawn[n])) };
   return fits ? { snapshot, seen } : null;
 }

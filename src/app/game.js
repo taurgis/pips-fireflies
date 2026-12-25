@@ -86,6 +86,7 @@ export function createGame({
   const ui = createUi(root, {
     onGo: go,
     onUndo: () => edit(() => session.undo(), 'undo'),
+    onRedo: () => edit(() => session.redo(), 'redo'),
     onClear: () => edit(() => session.clear(), 'button'),
     onHelp() {
       const help = session.help();
@@ -129,6 +130,7 @@ export function createGame({
       total: level.flies.length,
       ready: session.ready,
       canUndo: session.canUndo,
+      canRedo: session.canRedo,
     });
   }
 

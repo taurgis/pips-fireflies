@@ -34,7 +34,7 @@ export function open({ read = false, silenced = false, leftHanded = false, coach
   const record = (name) => (...args) => { calls.push([name, ...args]); };
   let step = 0;
   const callbacks = {
-    onGo: record('go'), onUndo: record('undo'), onClear: record('clear'),
+    onGo: record('go'), onUndo: record('undo'), onRedo: record('redo'), onClear: record('clear'),
     onHelp() { calls.push(['help']); step = Math.min(3, step + 1); return step; },
     onNext: record('next'), onOther: record('other'), onAgain: record('again'),
     onHome: record('home'), onMap: record('map'), onMoreTime: record('moreTime'),

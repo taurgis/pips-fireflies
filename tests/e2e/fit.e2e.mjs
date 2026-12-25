@@ -272,8 +272,10 @@ test('the words on the buttons of the game are large and whole, in every languag
     await page.click(key('next'));
     await arrived(page, 9);
     await quiet(page);
+    // Step forward too, which is otherwise only there after a step back.
+    await page.evaluate(() => { document.querySelector('[data-key="redo"]').hidden = false; });
     for (const lang of LANGS) {
-      await speak(page, lang, labels(lang, ['undo', 'go', 'clear']));
+      await speak(page, lang, labels(lang, ['undo', 'redo', 'go', 'clear']));
       assert.ok((await letters(page, '.play-bottom .btn span')).every((size) => size >= 16), `bar letters, ${lang} at ${at}`);
       assert.deepEqual(await broken(page, '.play-bottom .btn span'), [], `bar, ${lang} at ${at}`);
       assert.ok(await inView(page, '.play-bottom .btn'), `bar in view, ${lang} at ${at}`);

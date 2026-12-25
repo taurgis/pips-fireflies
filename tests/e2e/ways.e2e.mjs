@@ -60,8 +60,16 @@ test('a lantern that stays alone, a step back and a wipe', { timeout: 240_000 },
 
   await draw(page, 0, yellow);
   assert.ok(await can(page, 'undo'));
+  assert.equal(await page.locator(key('redo')).isVisible(), false, 'nothing to go forward to');
+  const back = await page.locator(key('undo')).boundingBox();
   await page.click(key('undo'));
   assert.equal(await can(page, 'undo'), false, 'nothing left to take back');
+  // Step forward brings the line back, and Step back has not moved for it.
+  assert.deepEqual(await page.locator(key('undo')).boundingBox(), back);
+  await page.click(key('redo'));
+  assert.ok(await can(page, 'undo'), 'the line is there again');
+  assert.equal(await page.locator(key('redo')).isVisible(), false);
+  await page.click(key('undo'));
   await draw(page, 0, yellow);
   await draw(page, 1, red);
   await page.click(key('clear'));

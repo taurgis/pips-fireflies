@@ -30,7 +30,8 @@ function lightBar() {
 
 /**
  * @param {import('../../contracts.js').Level} level
- * @param {{ onHome(): void, onGo(): void, onUndo(): void, onClear(): void, onPip(): void, onBubble(): void }} on
+ * @param {{ onHome(): void, onGo(): void, onUndo(): void, onRedo(): void, onClear(): void,
+ *   onPip(): void, onBubble(): void }} on
  */
 export function createHud(level, on) {
   const button = (key, onClick, extra, children) => /** @type {HTMLButtonElement} */ (
@@ -42,6 +43,10 @@ export function createHud(level, on) {
   }, [icon('home', 'play')]);
   const go = button('go', on.onGo, 'btn--primary play-go', labelled('go', icon('play', 'play')));
   const undo = button('undo', on.onUndo, 'play-side', labelled('undo', icon('undo', 'play')));
+  const redo = button('redo', on.onRedo, 'play-side play-redo', labelled('redo', icon('redo', 'play')));
+  // Named for a screen reader also where only its drawing is seen.
+  redo.setAttribute('aria-label', t('play.redo'));
+  redo.hidden = true;
   const clear = button('clear', on.onClear, 'play-side', labelled('clear', drawing('wipe')));
 
   const line = el('span', { class: 'play-line-text', 'aria-live': 'polite' });
@@ -64,7 +69,9 @@ export function createHud(level, on) {
     el('h1', { class: 'card play-label', text: t('play.level', { n: level.id }) }),
     ...(light ? [light.node] : []),
   ]);
-  const bar = el('div', { class: 'play-bottom' }, [undo, go, clear]);
+  // Step forward stands over Step back, out of the row, so that nothing moves when it comes.
+  const back = el('div', { class: 'play-back' }, [redo, undo]);
+  const bar = el('div', { class: 'play-bottom' }, [back, go, clear]);
   const node = el('div', { class: 'play' }, [top, help, bubble, bar]);
-  return { node, bar, go, undo, clear, help, sign, bubble, line, speaker, speakerOff, light };
+  return { node, bar, go, undo, redo, clear, help, sign, bubble, line, speaker, speakerOff, light };
 }

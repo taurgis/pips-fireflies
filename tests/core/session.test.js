@@ -191,23 +191,39 @@ test('a finger that lands beside a light and only trembles changes nothing', () 
   assert.ok(dragged.end());
 });
 
-test('Step back returns to the exact earlier lines, in 1,000 random games', () => {
+test('Step back and Step forward return to the exact same lines, in 1,000 random games', () => {
   const R = chance(41);
   const same = (session, lines, game) => session.paths.forEach((path, i) => assert.equal(path, lines[i], `game ${game}, light ${i}`));
   for (let game = 0; game < 1000; game++) {
     const level = DRAFTS[game % DRAFTS.length];
     const session = createSession(level);
     const history = [];
+    const ahead = [];
+    /** A new change keeps what was taken back within reach of Step back. */
+    const changedFrom = (before) => {
+      if (ahead.length) history.push(before, ...ahead.splice(0).reverse());
+      history.push(before);
+    };
     let now = [...session.paths];
-    for (let move = 0; move < 12; move++) {
+    for (let move = 0; move < 16; move++) {
       const dice = R();
       if (dice < 0.2) {
         const before = history.pop();
         assert.equal(session.undo(), !!before);
-        if (before) now = before;
-      } else if (dice < 0.3) {
+        if (before) {
+          ahead.push(now);
+          now = before;
+        }
+      } else if (dice < 0.32) {
+        const next = ahead.pop();
+        assert.equal(session.redo(), !!next);
+        if (next) {
+          history.push(now);
+          now = next;
+        }
+      } else if (dice < 0.4) {
         const changed = session.clear();
-        if (changed) history.push(now);
+        if (changed) changedFrom(now);
         now = [...session.paths];
       } else {
         const fly = level.flies.findIndex((f) => !f.route && f.mirrors === undefined);
@@ -219,11 +235,45 @@ test('Step back returns to the exact earlier lines, in 1,000 random games', () =
         if (R() > 0.15) stroke.to([spot[0] + (R() - 0.5) * 4, spot[1] + (R() - 0.5) * 4]);
         if (R() < 0.15) stroke.cancel();
         else stroke.end();
-        if (session.paths.some((path, i) => path !== now[i])) history.push(now);
+        if (session.paths.some((path, i) => path !== now[i])) changedFrom(now);
         now = [...session.paths];
       }
       same(session, now, game);
       assert.equal(session.canUndo, history.length > 0);
+      assert.equal(session.canRedo, ahead.length > 0);
     }
   }
+});
+
+test('a line under the finger is left alone by Step forward, and an unfinished one does not end the way forward', () => {
+  const level = DRAFTS.find((candidate) => candidate.flies.every((fly) => !fly.route && fly.mirrors === undefined && !fly.given));
+  const session = createSession(level);
+  const [x, z] = level.flies[0].at;
+  const drawTo = (to) => {
+    const stroke = session.begin({ fly: 0, from: 0 });
+    stroke.to([x, z]);
+    stroke.to(to);
+    return stroke;
+  };
+  drawTo([x + 1.5, z + 1.5]).end();
+  const [first] = session.paths;
+  session.undo();
+  const stroke = drawTo([x - 1.5, z - 1.5]);
+  assert.equal(session.canRedo, false);
+  assert.equal(session.redo(), false);
+  stroke.cancel();
+  assert.equal(session.redo(), true);
+  assert.equal(session.paths[0], first);
+});
+
+test('what is taken back for good cannot be put forward', () => {
+  const level = DRAFTS[0];
+  const session = createSession(level);
+  const [x, z] = level.flies[0].at;
+  const stroke = session.begin({ fly: 0, from: 0 });
+  stroke.to([x, z]);
+  stroke.to([x + 1.5, z + 1.5]);
+  stroke.end();
+  assert.equal(session.undo({ forGood: true }), true);
+  assert.equal(session.canRedo, false);
 });

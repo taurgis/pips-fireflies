@@ -13,6 +13,7 @@ const PATHS = {
   home: 'M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5',
   // What a button does.
   undo: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3',
+  redo: 'M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h3',
   restart: 'M19 12a7 7 0 1 1-2.5-5.4M17 2.5V7h-4.5',
   soundOn: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   soundOff: 'M4 9.5h4l5-4.5v14l-5-4.5H4zM16 9.5l5 5M21 9.5l-5 5',
