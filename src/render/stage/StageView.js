@@ -6,7 +6,7 @@
  */
 
 import { WebGLRenderer } from 'three';
-import { describeDevice } from '../engine/Engine.js';
+import { describeDevice, rest } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
 import { createPrint } from './print.js';
@@ -77,6 +77,11 @@ export function createStage(canvas) {
     leave() {
       content.leave();
       print.free();
+    },
+    rest() {
+      print.free();
+      // Off the page until the child comes back, and resize() asks for the buffers again.
+      if (!lost) rest(renderer);
     },
     dispose() {
       content.dispose();
