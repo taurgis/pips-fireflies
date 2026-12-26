@@ -5,6 +5,7 @@
  */
 
 import { dist, length, lineThrough, lengths } from './path.js';
+import { crossing } from './apart.js';
 import { REACH, STRICT, fly, passes } from './flight.js';
 import { isDrawn } from './session/grab.js';
 import { pointOf, study, waysOf } from './solver.js';
@@ -89,6 +90,7 @@ function apart(/** @type {Path|null} */ a, /** @type {Path} */ b) {
 /** Whether these lines really win, and are short enough for the light there is. */
 function wins(/** @type {Level} */ level, /** @type {(Path|null)[]} */ lines) {
   const light = level.light;
+  if (level.apart && crossing(level, lines)) return false;
   return fly(level, lines, STRICT).ok && (!light || lines.every((path) => !path || length(path) <= light));
 }
 

@@ -19,6 +19,8 @@ export const LINE = Object.freeze({
   glow: Object.freeze({ reach: 0.46, dark: 0.62, light: 0.55 }),
   /** Light that runs through the ribbon to its end: one wave in `length` steps, `speed` steps a second. */
   wave: Object.freeze({ length: 3, speed: 0.9 }),
+  /** Where lines may not cross: a pale fence along both sides, `gap` from the edge, with a post every `post` steps. */
+  fence: Object.freeze({ gap: 0.05, width: 0.055, post: 0.5, wide: 0.1, tall: 0.055, color: '#fff4d6' }),
   /** A line that is not yet the child's own: thin dashes, paler by this much, without shapes or knob. */
   pale: Object.freeze({ on: 0.3, off: 0.22, half: 0.06, edge: 0.035, toWhite: 0.45 }),
 });

@@ -312,6 +312,8 @@ export function createLines(maxLights) {
     setGround(value) {
       ribbon.setGround(value >= LIGHT_GROUND);
     },
+    /** Lines that may not cross each have a little fence, open at the lanterns. @param {[number, number][] | null} gates */
+    setFenced: ribbon.setFenced,
     /** Battery saver leaves out the light around the lines. @param {QualityPreset} preset */
     setPreset(preset) {
       glowing = preset !== 'saver';

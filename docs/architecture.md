@@ -20,12 +20,14 @@ flowchart LR
 
 ## 2. Contracts
 
-[`src/contracts.js`](../src/contracts.js) holds the types and what each call means. It was there before any code. `npm run typecheck` checks it and every file in `src/` that names it. Changing it is a small commit of its own by the package that owns it at that moment ([plan.md](plan.md), "Shared files"), and the message names the packages it affects.
+[`src/contracts.js`](../src/contracts.js) holds the types and what each call means; those of the sound are in `src/contracts-sound.js`. It was there before any code. `npm run typecheck` checks it and every file in `src/` that names it. Changing it is a small commit of its own by the package that owns it at that moment ([plan.md](plan.md), "Shared files"), and the message names the packages it affects.
 
 | Module | Interface |
 | --- | --- |
 | `core/path.js` | `STEP`, `dist`, `lengths`, `length`, `at`, `free`, `extend`, `smooth` (as in `reference/rules/path.mjs`), and `position`, `smoothOn` (smooths only what grew), `lineThrough`, `MAX_POINTS` |
 | `core/flight.js` | `REACH`, `WARM`, `NEST`, `STRICT`, `fly(level, paths, window?)` → `Flight` |
+| `core/flight/bumps.js` | `TOUCH`, `STILL`, `bumpsOf(level, tracks, end, how?)`: where ticklish lights touch (`level.ticklish`) |
+| `core/apart.js` | Lines that may not cross (`level.apart`): `groundFor(level, paths, fly)` is what a new line slides along, `crossing(level, paths)` the first two that cross, `touching` and `blockedBy` whose fence stops the finger |
 | `core/miss.js` | `explain(level, flight)` → `Miss \| null` |
 | `core/session.js` | `createSession(level)` → `Session` |
 | `core/solver.js` | `study(level, options?)`: every plan (who serves which lantern, in which order), which ones work, how long they need, whether every light is needed, and nearest-first. `null` when there are too many plans |
@@ -73,7 +75,7 @@ The picture is built once a frame, in `update`; `lines` and the other calls only
 
 **An idea on the board** is one file in `render/scene/ideas/` and one line in its `index.js`. It is an object with a `name` and `uses(level)`, and as far as it needs them: `dress(cast, moment)` to add or change figures at one step, `stopsAt(flight)` to end the flight early, `pops(event, moment)` to let a figure jump, and `props(level, preset)` for things of its own on the board. `moment` holds the level, the Flight, the step `s`, the time and whether motion is calm. `hedgehog.js` and `flower.js` are the two to copy; `sleepyhead.js` also has a figure of its own on the board, as `props`, and shows its own miss from the Flight. What an idea adds to a common figure goes with that figure: the die faces of `turn` are placed by `figures/lantern.js`, and the glasses of `round` take over where the firefly's body is, just before each picture (`figures/round.js`).
 
-**An idea in Pip's words** is one file in `ui/play/ideas/` and one line in its `index.js`, where the form is typed (`CoachIdea`). It has a `name` (the `lesson.idea` of the level that introduces it), `uses(level)`, `messages` with its own texts in Dutch and English (the other languages of all ideas stand in `messages-{west,middle,asia}.js` in the same folder, by language and then by idea), and as far as it needs them five hooks that each give `{ key, colors }` or null: `say`, `ask` and `win` for that level, `miss(miss, level)` and `help(help, level, miss)` for every level with the piece. What a hook leaves out comes from the common words in `coach-messages.js`. `glow.js` and `hedgehog.js` are the two to copy. A test counts the words of every idea.
+**An idea in Pip's words** is one file in `ui/play/ideas/` and one line in its `index.js`, where the form is typed (`CoachIdea`). It has a `name` (the `lesson.idea` of the level that introduces it), `uses(level)`, `messages` with its own texts in Dutch and English (the other languages of all ideas stand in `messages-{west,middle,asia}.js` in the same folder, by language and then by idea; those of fences and ticklish lights, the last two, in `messages-later.js`), and as far as it needs them five hooks that each give `{ key, colors }` or null: `say`, `ask` and `win` for that level, `miss(miss, level)` and `help(help, level, miss)` for every level with the piece. What a hook leaves out comes from the common words in `coach-messages.js`. `glow.js` and `hedgehog.js` are the two to copy. A test counts the words of every idea.
 
 **The coach** (`ui/play/coach.js`) decides when Pip speaks and helps ([onboarding.md](onboarding.md) section 5). It reads the lines through `paths`, asks for help through `onHelp`, and for a hand at a light through `onNudge`.
 
@@ -113,6 +115,7 @@ Which package owns which file is in [plan.md](plan.md), one line per package. Te
 
 ```text
 src/contracts.js        the types
+src/contracts-sound.js  the types of the sound
 src/main.js             under 200 lines: makes the parts and connects them
 src/app/                game, visit, pip-shows, place-ahead, guard, state, menus, loop, warm-up
 src/core/               rules, session, solver, help, feats
@@ -129,7 +132,7 @@ Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
 - `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
-- **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all nine are together in `core/flight.js` and `core/flight/`, because they act on each other.
+- **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all of them are together in `core/flight.js`, `core/flight/` and `core/apart.js`, because they act on each other.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.

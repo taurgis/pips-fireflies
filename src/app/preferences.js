@@ -6,7 +6,7 @@ import { applyCalm, isCalm } from '../ui/base/calm.js';
 /**
  * @param {Object} save
  * @param {Object|null} previous the save these parts got last, null at the start
- * @param {{ audio: import('../contracts.js').Audio, board: import('../contracts.js').Board | null }} parts
+ * @param {{ audio: import('../contracts-sound.js').Audio, board: import('../contracts.js').Board | null }} parts
  *   `board` is null until it is made, after the start screen is drawn
  */
 export function applyPreferences(save, previous, { audio, board }) {

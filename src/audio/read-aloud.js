@@ -268,7 +268,7 @@ class LineReader {
  * @param {{ getLocale(): string, isEnabled(): boolean, isMuted?(): boolean }} options `isEnabled` is the
  *   switch for reading aloud, `isMuted` the one for all sound
  * @param {ConstructorParameters<typeof LineReader>[0]} [env] injectable for tests
- * @returns {import('../contracts.js').Reader}
+ * @returns {import('../contracts-sound.js').Reader}
  */
 export function createReader({ getLocale, isEnabled, isMuted = () => false }, env = {}) {
   const lines = new LineReader(env);

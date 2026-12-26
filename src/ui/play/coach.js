@@ -38,6 +38,7 @@ const PLACES = 10;
  *
  * - `start`: a level opens. `canHelp`: Pip's help sign is shown; without it a tap on him repeats.
  * - `sync`, `drawing`, `flying`, `hold`: as the play screen got them.
+ * - `blocked`: the finger lifted while the fence of `other` kept the line of light `fly` away.
  * - `notReady`: Go was tapped while a light has no line.
  * - `missed`: a flight failed and the board has shown it. 0 attempts: it was Pip's own try.
  * - `askPip`: a tap on Pip.
@@ -49,6 +50,7 @@ const PLACES = 10;
  *   start(level: Level, info: { resumed: boolean, isNew: boolean, canHelp: boolean }): void,
  *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean, canRedo: boolean }): void,
  *   drawing(state: { fly: number, color: import('../../contracts.js').Color, spent: number|null, empty: boolean } | null): void,
+ *   blocked(fly: number, other: number): void,
  *   flying(on: boolean): void,
  *   hold(held: boolean): void,
  *   notReady(): void,
@@ -218,6 +220,10 @@ export function createCoach(callbacks) {
       visit.demo = false;
       pulse = null;
       touched();
+    },
+    blocked(fly, other) {
+      if (!level || reaches(level, lines()[fly] ?? [])) return;
+      show({ key: 'pip-apart.fence', colors: { other: level.flies[other].color } }, 'point', STAYING);
     },
     flying(on) {
       if (on === visit.flying) return;

@@ -11,7 +11,7 @@ import { guard, waited } from './guard.js';
  * @param {Object} deps
  * @param {import('../contracts.js').Board} deps.board
  * @param {() => import('../contracts.js').PlayUi} deps.ui
- * @param {(name: import('../contracts.js').SoundName, detail?: object) => void} deps.sound
+ * @param {(name: import('../contracts-sound.js').SoundName, detail?: object) => void} deps.sound
  */
 export function createPipShows({ board, ui, sound }) {
   /** Pip is trying, and whether a tap has skipped that. */
@@ -51,7 +51,7 @@ export function createPipShows({ board, ui, sound }) {
     async miss(miss, attempts, alive) {
       pending = { miss, attempts };
       // The hedgehog has a sound of its own, which the flight has played.
-      if (miss.why !== 'wake') sound('late');
+      if (miss.why !== 'wake' && miss.why !== 'bump') sound('late');
       await waited(() => board.miss(miss));
       if (alive()) tell();
     },
@@ -73,7 +73,7 @@ export function createPipShows({ board, ui, sound }) {
         if (!alive()) return;
       }
       if (!skipped && miss) {
-        sound('late');
+        if (miss.why !== 'bump') sound('late');
         await waited(() => board.miss(miss));
       }
       if (!alive()) return;

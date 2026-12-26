@@ -6,7 +6,8 @@
 import { lineThrough } from './path.js';
 import { fly } from './flight.js';
 import { nextHelp } from './help.js';
-import { grabAt, isDrawn } from './session/grab.js';
+import { crosses, groundFor } from './apart.js';
+import { changeable, grabAt, isDrawn } from './session/grab.js';
 import { drawStroke } from './session/stroke.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
@@ -45,6 +46,8 @@ export function createSession(level, kept = null) {
   let attempts = kept?.attempts ?? 0;
   let helped = kept?.helped ?? 0;
   let solved = false;
+  /** @type {{ lines: (Path|null)[], flies: readonly number[] } | null} the lines with which two lights bumped */
+  let bumped = null;
 
   /** The lines as they are, the one under the finger included. */
   const paths = () => {
@@ -66,6 +69,9 @@ export function createSession(level, kept = null) {
     return true;
   }
 
+  /** The lights that have to be drawn again: as long as nothing changed since they bumped. */
+  const again = () => (bumped && bumped.lines === lines && !open?.draw.moved ? bumped.flies : []);
+
   /** End the line under the finger, with or without keeping it. */
   function close(/** @type {boolean} */ keep) {
     const now = open;
@@ -80,13 +86,13 @@ export function createSession(level, kept = null) {
     close(true); // a stroke that was never ended keeps its line
     const down = touched && touched.grab.fly === i && touched.grab.from === from ? touched.p : null;
     touched = null;
-    const draw = drawStroke(level, lines[i], i, from, down);
+    const draw = drawStroke(level, lines[i], i, from, down, groundFor(level, lines, i), lines);
     const mine = { fly: i, draw };
     open = mine;
     return {
       fly: i,
       to(p) {
-        if (open !== mine) return { path: lines[i] ?? [level.flies[i].at], spent: null, empty: false };
+        if (open !== mine) return { path: lines[i] ?? [level.flies[i].at], spent: null, empty: false, blocked: null };
         return draw.to(p);
       },
       end() {
@@ -141,6 +147,9 @@ export function createSession(level, kept = null) {
       attempts += 1;
       const result = flight();
       solved = solved || result.ok;
+      if (result.why === 'bump') {
+        bumped = { lines, flies: changeable(level, result.bumps[0].flies) };
+      }
       return result;
     },
     help() {
@@ -148,7 +157,11 @@ export function createSession(level, kept = null) {
       helped = Math.min(3, helped + 1);
       const help = nextHelp(level, lines, /** @type {1|2|3} */ (helped));
       // step 2 is only shown, pale: the old line of that light makes way, and the child draws
-      if (help.step === 2) change(lines.map((line, i) => (i === help.fly ? null : line)));
+      // Where lines may not cross, every line in the way of the pale one goes too.
+      if (help.step === 2) {
+        change(lines.map((line, i) => (i === help.fly || (line && isDrawn(level, i) && !level.flies[i].given
+          && crosses(level, line, help.path)) ? null : line)));
+      }
       if (help.step === 3) change(put(help.paths));
       return help;
     },
@@ -161,7 +174,8 @@ export function createSession(level, kept = null) {
     },
     get helped() { return helped; },
     get attempts() { return attempts; },
-    get ready() { return paths().every((path, i) => !!path || !isDrawn(level, i)); },
+    get again() { return again(); },
+    get ready() { return !again().length && paths().every((path, i) => !!path || !isDrawn(level, i)); },
     get canUndo() { return history.length > 0 || (open?.draw.moved ?? false); },
     get canRedo() { return ahead.length > 0 && !open?.draw.moved; },
     get solved() { return solved; },
