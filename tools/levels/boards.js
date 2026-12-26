@@ -166,6 +166,15 @@ const IDEAS = {
     light.route = lineThrough(level, light.at, via).map(([x, z]) => [round(x), round(z)]);
     return light.route.length > 1;
   },
+  // fences and tickling change nothing on the board itself
+  apart(level) {
+    level.apart = true;
+    return true;
+  },
+  ticklish(level) {
+    level.ticklish = true;
+    return true;
+  },
   turn(level, R) {
     const order = level.lamps.map((_, k) => k + 1).sort(() => R() - 0.5);
     level.lamps.forEach((lamp, k) => { lamp.n = order[k]; });

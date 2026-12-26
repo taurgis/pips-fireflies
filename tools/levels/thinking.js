@@ -5,6 +5,7 @@ import { study } from '../../src/core/solver.js';
 import { partOf } from '../../src/shared/campaign.js';
 import { stopsOf } from './calm.js';
 import { apartPlans, tries } from './child.js';
+import { atWork, blocked, fenced } from './fenced.js';
 import { ideasOf } from './ideas.js';
 import { demoLines, directLines, planLines } from './lines.js';
 import { THINKS, dotsOf, rangeOf, roleOf } from './roles.js';
@@ -41,11 +42,11 @@ export function think(/** @type {Level} */ level) {
   const warm = level.warm ?? WARM;
   const studied = study(level, { warm });
   if (!studied) return null;
-  const known = childPlans(studied);
+  const known = fenced(level, childPlans(studied), warm);
   const sim = tries(level, known, warm, level.id + 91);
   const first = known.nearest?.plan;
   const tempting = known.all.map((p, i) => ({ ...p, i })).filter((p) => !first || apartPlans(first, p.plan) <= TEMPTING);
-  return { level, warm, known, ...sim, tempting };
+  return { level, warm, known, ...sim, tempting, blocked: !!first && blocked(level, known.geo, first) };
 }
 /** @typedef {NonNullable<ReturnType<typeof think>>} Thought */
 
@@ -53,8 +54,9 @@ const planKey = (/** @type {import('../../src/core/solver/plans.js').Plan} */ pl
 
 /** Whether some tempting plan works on the board without the idea, and fails with it. */
 function bites(/** @type {Thought} */ thought, /** @type {Level} */ without, among = thought.tempting) {
-  const other = study(without, { warm: thought.warm });
-  if (!other) return false;
+  const studied = study(without, { warm: thought.warm });
+  if (!studied) return false;
+  const other = fenced(without, studied, thought.warm);
   const free = new Set(other.all.filter((p) => p.works).map((p) => planKey(p.plan)));
   const straight = new Set(other.all.filter((p) => other.time(p.plan, { taut: true }).works).map((p) => planKey(p.plan)));
   return among.some((p) => {
@@ -95,6 +97,8 @@ export function ideaFaults4(/** @type {Thought} */ thought) {
     && !bites(thought, { ...level, lamps: level.lamps.map((lamp) => ({ ...lamp, n: undefined })) })) faults.push('the turns of the lanterns stop no tempting plan');
   if (level.flowers?.length && shown !== 'flower' && known.good.some((p) => p.plan.stops.every((stops) => stops.every((s) => s.type !== 'flower')))
     && !flownBites(thought, { ...level, flowers: undefined })) faults.push('the flower is not needed and stops no tempting plan');
+  if (level.apart && shown !== 'apart' && !atWork(thought.tempting)) faults.push('the fences stop no tempting plan');
+  if (level.ticklish && shown !== 'ticklish' && !atWork(thought.tempting)) faults.push('the tickling stops no tempting plan');
   return faults;
 }
 
@@ -163,7 +167,7 @@ export function cardOf(/** @type {Thought} */ thought) {
   const visits = level.flies.map((light, i) => (isDrawn(level, i) ? stopsOf(level, flight, i).filter((s) => s.type !== 'bed').length
     : light.route ? flight.lamps.filter((lamp) => lamp.best?.pair.some((a) => a.fly === i)).length : 0)).sort().join('');
   const first = known.nearest?.plan;
-  const straight = !!first && known.time(first, { warm: CARD_WARM, taut: true }).works;
+  const straight = !!first && !thought.blocked && known.time(first, { warm: CARD_WARM, taut: true }).works;
   const bushes = level.rocks.filter((r) => r.length === 3 || (r[0] === r[2] && r[1] === r[3])).length;
   const side = ([x, z]) => (z >= 2.8 ? 'B' : z <= -2.8 ? 'T' : x < 0 ? 'L' : 'R');
   const from = [...new Set(level.flies.map((f) => side(f.at)))].sort().join('');

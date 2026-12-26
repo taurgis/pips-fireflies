@@ -10,7 +10,10 @@ import { REACH } from '../../src/core/flight.js';
 import { rng } from './random.js';
 
 /** @typedef {import('../../src/contracts.js').Level} Level */
-/** @typedef {NonNullable<ReturnType<typeof import('../../src/core/solver.js').study>>} Study */
+/** A plan as `fenced.js` judges it: `who` cannot be drawn together, `again` needs a second go.
+ *  @typedef {NonNullable<ReturnType<typeof import('../../src/core/solver.js').study>>} Solved
+ *  @typedef {Omit<Solved, 'all'|'good'> & { all: Judged[], good: Judged[] }} Study
+ *  @typedef {Solved['all'][number] & { who?: number[], again?: boolean }} Judged */
 /** @typedef {import('../../src/core/solver/plans.js').Plan} Plan */
 
 const RUNS = 40;
@@ -86,7 +89,8 @@ export function tries(level, study, warm, seed) {
     const tried = new Set([cur]);
     while (!all[cur].works && count < MOST) {
       let who = eyes.get(cur);
-      if (who === undefined) eyes.set(cur, (who = seen(level, study, routes, all[cur].plan, warm)));
+      // two lines that cross or two lights that giggle are seen before any lantern
+      if (who === undefined) eyes.set(cur, (who = all[cur].who ?? seen(level, study, routes, all[cur].plan, warm)));
       let next = -1;
       for (let d = 0; d < DRAWS; d++) {
         const j = Math.floor(R() * all.length);
@@ -103,7 +107,8 @@ export function tries(level, study, warm, seed) {
       tried.add(cur);
       count += 1;
     }
-    results.push(all[cur].works ? count : MOST);
+    // after a bump the line is drawn again: one more flight
+    results.push(all[cur].works ? count + (all[cur].again ? 1 : 0) : MOST);
   }
   results.sort((a, b) => a - b);
   const mean = results.reduce((a, b) => a + b, 0) / RUNS;

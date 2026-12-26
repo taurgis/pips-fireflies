@@ -68,6 +68,8 @@ function lights(/** @type {Level} */ level) {
   return level.flies.map((light) => {
     const [x, z] = light.at;
     const out = [];
+    // a ticklish light wears a woolly collar
+    if (level.ticklish) out.push(circle(x, z, 0.52, 'fill="none" stroke="#fff" stroke-width="0.14" stroke-dasharray="0.02 0.2" stroke-linecap="round"'));
     if (light.asleep) out.push(`<ellipse cx="${x}" cy="${z + 0.22}" rx="0.62" ry="0.34" fill="#4f9a4a" stroke="${INK}" stroke-width="0.07"/>`);
     out.push(circle(x, z, 0.46, `fill="${LIGHT_COLOURS[light.color]}" fill-opacity="${light.asleep ? 0.12 : 0.35}"`));
     out.push(shape(light.color, x, z, 0.3, light.mirrors !== undefined ? 'stroke-dasharray="0.3 0.2"' : ''));
@@ -115,7 +117,8 @@ function lines(/** @type {Level} */ level, /** @type {boolean} */ bare) {
 function frame(/** @type {Level} */ level, /** @type {{ bare?: boolean, caption?: string[] }} */ { bare = false, caption = [] }) {
   const { pip } = anchors(level.w, level.h);
   const { flight, svg } = lines(level, bare);
-  const head = caption.length ? caption : [`${level.id} · part ${partOf(level.id)} · ${level.place} · ${level.role} ${'●'.repeat(level.dots)}`];
+  const rule = level.apart ? ' · fences' : level.ticklish ? ' · ticklish' : '';
+  const head = caption.length ? caption : [`${level.id} · part ${partOf(level.id)} · ${level.place} · ${level.role} ${'●'.repeat(level.dots)}${rule}`];
   return [
     `<rect x="${FRAME.x}" y="${FRAME.z}" width="${FRAME.w}" height="${FRAME.h}" fill="${NIGHT}"/>`,
     `<rect x="${-level.w / 2}" y="${-level.h / 2}" width="${level.w}" height="${level.h}" rx="0.4" fill="${GROUND[level.place]}"/>`,
