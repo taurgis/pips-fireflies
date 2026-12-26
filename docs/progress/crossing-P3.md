@@ -34,13 +34,14 @@ Tries are those of the simulated child. "1 in 10" is what one child in ten needs
 
 `npm run verify` and `npm run e2e` are green.
 
+**Together with the ticklish levels (package P4).** `npm run levels check` was run with both sets merged: none of these twelve is too alike, and all 200 pass after P4 moved its level 171, which looked like 151. P5 runs the check again on the merged files.
+
 ## Lessons
 No lines of [lessons.md](../lessons.md) name this package. Every board was chosen by eye, as for the earlier level packages. A search for boards with a shape drawn beforehand found almost nothing: with fences, most hand-placed boards have no plan that waits little enough.
 
 ## Not checked
 - A child. Whether a child of seven sees why a line stops, and whether 159 and 169 are too hard.
 - A real phone or iPad.
-- The twelve together with the ticklish levels (package P4): the likeness check has to run once more with both.
 
 ## For the other Pip games
 Nothing.
