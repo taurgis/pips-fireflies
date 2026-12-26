@@ -77,6 +77,7 @@ function boot() {
       restNow: () => playTime.levelDone(),
       onMoreTime: menus.moreTime,
       leftHanded: () => state.save.leftHanded,
+      onSoundOn: () => state.change({ muted: false, soundChosen: true }),
       known: (idea) => state.save.help[idea] ?? 0,
       onKnown: (idea, level) => state.change({ help: { ...state.save.help, [idea]: level } }),
       halfway: { get: () => state.save.halfway, set: (next) => state.keepHalfway(next) },

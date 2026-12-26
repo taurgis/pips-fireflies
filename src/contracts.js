@@ -276,6 +276,7 @@
  *   onMoreTime(granted: () => void): void,
  *   known(idea: string): number, onKnown(idea: string, level: number): void,
  *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
+ *   onSoundOn(): void,
  *   leftHanded(): boolean, locate(what: { fly: number } | { lamp: number } | 'pip'): ScreenPoint,
  *   onPipSay(text: string, mood: PipMood): void, skip?(): boolean, helped?(): number
  * }} PlayCallbacks */
