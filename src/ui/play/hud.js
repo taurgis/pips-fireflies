@@ -72,6 +72,6 @@ export function createHud(level, on) {
   // Step forward stands over Step back, out of the row, so that nothing moves when it comes.
   const back = el('div', { class: 'play-back' }, [redo, undo]);
   const bar = el('div', { class: 'play-bottom' }, [back, go, clear]);
-  const node = el('div', { class: 'play' }, [top, help, bubble, bar]);
+  const node = el('main', { class: 'play' }, [top, help, bubble, bar]);
   return { node, bar, go, undo, redo, clear, help, sign, bubble, line, speaker, speakerOff, light };
 }

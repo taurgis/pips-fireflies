@@ -77,7 +77,7 @@ The picture is built once a frame, in `update`; `lines` and the other calls only
 
 **The coach** (`ui/play/coach.js`) decides when Pip speaks and helps ([onboarding.md](onboarding.md) section 5). It reads the lines through `paths`, asks for help through `onHelp`, and for a hand at a light through `onNudge`.
 
-**The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back.
+**The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back. An arrow also counts while a plain button of the play screen has the focus, as after Tab: it takes the focus back to the board. Enter and space stay with the button.
 
 ### The save
 Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.

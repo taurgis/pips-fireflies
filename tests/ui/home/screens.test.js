@@ -209,3 +209,15 @@ test('every jar has its words, in both languages', () => {
   for (const locale of ['nl', 'en']) assert.deepEqual(Object.keys(jars[locale].for).sort(), [...FEATS].sort(), locale);
   assert.deepEqual(Object.keys(messages.nl).sort(), Object.keys(messages.en).sort());
 });
+
+test('a stop on the map is named with the numbers one sees first', () => {
+  const at = open({ solved: upTo(12) });
+  at.home.open('map');
+  for (const stop of at.byClass('home-stop')) {
+    const seen = [...stop.walk()].find((node) => node.classList.contains('home-range')).textContent;
+    assert.match(seen, /^\d+–\d+$/);
+    assert.ok(stop.getAttribute('aria-label').startsWith(`${seen}, `), stop.getAttribute('aria-label'));
+  }
+  assert.ok(at.byClass('home-stop').length > 0);
+});
+
