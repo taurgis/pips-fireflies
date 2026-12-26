@@ -42,6 +42,8 @@ export function createPicture({ cast, drawing, help, ideas, report }) {
   let headings = [];
   /** @type {CastState|null} */
   let shown = null;
+  /** @type {readonly number[]} lights whose line is pale: one of them is to be drawn again */
+  let faded = [];
 
   /** Run a part that may fail without taking the picture with it. */
   function guard(name, action) {
@@ -80,6 +82,10 @@ export function createPicture({ cast, drawing, help, ideas, report }) {
       broken.clear();
       headings = [];
       shown = null;
+      faded = [];
+    },
+    fade(/** @type {readonly number[]} */ flies) {
+      faded = flies;
     },
     /** What the ideas of this level put on the board. @param {any} scene */
     build(scene, /** @type {Level} */ level, /** @type {import('../../contracts.js').QualityPreset} */ preset) {
@@ -111,7 +117,7 @@ export function createPicture({ cast, drawing, help, ideas, report }) {
       for (const { idea, prop } of props) guard(idea.name, () => prop.update?.(moment));
       for (let i = 0; i < LIGHTS; i++) {
         const track = flight.tracks[i];
-        const own = track ? { path: track.path, hues: track.hues, fixed: Boolean(level.flies[i]?.route) || level.flies[i]?.mirrors !== undefined } : null;
+        const own = track ? { path: track.path, hues: track.hues, pale: faded.includes(i), fixed: Boolean(level.flies[i]?.route) || level.flies[i]?.mirrors !== undefined } : null;
         drawing.set(i, traces.get(i) ?? (own && help.trace(level, i, own)));
       }
       drawing.guide(guard('help', () => help.guide(level)) ?? traces.get(PALE) ?? null);

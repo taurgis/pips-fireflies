@@ -48,7 +48,7 @@ const DIPS = Object.freeze({
   lit: [0.75, 0.4], wake: [0.6, 0.8], late: [0.55, 0.9], solved: [0.4, 1.4], map: [0.45, 1.3], jar: [0.6, 0.9],
 });
 /** Effects that tell the child what happened: Pip does not talk through them. */
-const TELLING = new Set(['wake', 'late', 'solved', 'map', 'jar']);
+const TELLING = new Set(['wake', 'bump', 'late', 'solved', 'map', 'jar']);
 /** Pip's line often comes first in the code, so it is held before its start is chosen. */
 const PIP_HOLD_MS = 60;
 /** And it waits no longer than this for an effect to end: longer than any of them. */

@@ -97,6 +97,8 @@ export function createCast({ preset = 'balanced' } = {}) {
   let state = {};
   /** @type {CastFly[]} */
   let flying = [];
+  let now = 0;
+  let still = false;
 
   function figure(set, items = []) {
     set.show(items.length);
@@ -139,6 +141,7 @@ export function createCast({ preset = 'balanced' } = {}) {
       }
       if (fly.ask) marks.circle({ x: fly.x, z: fly.z, radius: 0.66 + 0.1 * fly.ask, color, alpha: Math.min(1, 0.5 + 0.5 * fly.ask) });
       signs.light(tail, color);
+      if (fly.giggle) signs.giggle(fly, now, still);
     }
     if (circle) marks.circle({ x: circle.x, z: circle.z });
     if (hand) signs.hand(hand);
@@ -163,8 +166,10 @@ export function createCast({ preset = 'balanced' } = {}) {
       figure(flowers, next.flowers);
       flat();
     },
-    /** @param {number} now seconds @param {{ calm?: boolean }} [motion] */
-    update(now, motion) {
+    /** @param {number} seconds @param {{ calm?: boolean }} [motion] */
+    update(seconds, motion) {
+      now = seconds;
+      still = Boolean(motion?.calm);
       for (const set of figures) set.update(now, motion);
     },
     /** How strongly light shows on the ground of the place (`Place.glow`). @param {number} value */

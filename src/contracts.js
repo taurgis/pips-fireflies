@@ -56,12 +56,13 @@
  * become, the same for all; without it there is no limit and no bar. `warm`: a kinder window for this
  * level, in steps; without it 2. The strict check never uses it. `role` is the place in the rhythm of
  * ten, `dots` how much thinking it asks (docs/level-plan.md). A new idea adds an optional field here;
- * without it nothing changes.
+ * without it nothing changes. `apart`: the drawn lines may not cross (`core/apart.js`). `ticklish`: lights
+ * that touch on the way giggle and cannot fly on (`core/flight/bumps.js`). Never both in one level.
  */
 /** @typedef {{ id: number, place: PlaceName, w: number, h: number,
  *              flies: Fly[], lamps: Lamp[], rocks: Rock[],
  *              sleepers?: { at: Point }[], flowers?: { at: Point, color: Color }[],
- *              light?: number, warm?: number,
+ *              light?: number, warm?: number, apart?: true, ticklish?: true,
  *              plan: Point[][], role: Role, dots: 1|2|3,
  *              lesson?: Lesson }} Level */
 
@@ -80,19 +81,21 @@
 
 /** Things that happen on the way, in order of `s`: a light warms a lantern (`side` in `needs`),
  *  a lantern lights up, the warmth of a first light runs out before the other is there ('out', at
- *  its arrival plus the window, with the `side` it warmed), a flower paints a light, a sleepyhead gets up, the hedgehog wakes. */
-/** @typedef {{ s: number, type: 'glow'|'lit'|'out'|'paint'|'up'|'wake', lamp?: number, side?: number,
+ *  its arrival plus the window, with the `side` it warmed), a flower paints a light, a sleepyhead gets up, the hedgehog wakes,
+ *  two ticklish lights bump. */
+/** @typedef {{ s: number, type: 'glow'|'lit'|'out'|'paint'|'up'|'wake'|'bump', flies?: number[], lamp?: number, side?: number,
  *              fly?: number, color?: Color, nest?: number }} FlightEvent */
 
 /**
  * Everything that will happen with these lines (`core/flight.js`). The preview under the finger,
  * the flight itself, the help and the level tools all read this, so they can never disagree.
- * `why`: 'win'; 'wake', the hedgehog woke; 'abed', a sleepyhead was never fetched; 'alone', a lantern
+ * `why`: 'win'; 'bump', two ticklish lights touched before anything else went wrong; 'wake', the hedgehog woke; 'abed', a sleepyhead was never fetched; 'alone', a lantern
  * did not get all its lights; 'late', they came too far apart; 'order', a lantern had its lights
  * before its turn. `tracks[i]`: the line of light i, its length at every point, the step at which it
  * sets off (`from`, 0 unless it slept, Infinity when it never gets up), and its colour from when on.
  */
-/** @typedef {{ ok: boolean, why: 'win'|'wake'|'abed'|'alone'|'late'|'order', lamps: LampResult[],
+/** @typedef {{ ok: boolean, why: 'win'|'bump'|'wake'|'abed'|'alone'|'late'|'order', lamps: LampResult[],
+ *              bumps: { s: number, flies: [number, number], at: Point }[],
  *              nests: ({ s: number, flies: number[] } | null)[], events: FlightEvent[], end: number,
  *              tracks: { path: Path, len: number[], from: number, end: number, hues: { s: number, color: Color }[] }[] }} Flight */
 
@@ -103,9 +106,9 @@
  * `s` is the moment to go back to and hold: the first one is there, the other still on its way.
  * `rest` is what was left of its line, from `at` to the lantern. `spent`: it never came because its
  * limited light ran out. With several dark lanterns: the earliest moment that went wrong.
- * With 'abed': `other.fly` is the light in bed. With 'order': `before` had to burn first.
+ * With 'bump': the two `flies`, `at` between them. With 'abed': `other.fly` is the light in bed. With 'order': `before` had to burn first.
  */
-/** @typedef {{ why: 'wake'|'abed'|'alone'|'late'|'order', before?: number, lamp?: number, first?: Arrival & { color: Color },
+/** @typedef {{ why: 'bump'|'wake'|'abed'|'alone'|'late'|'order', at?: Point, before?: number, lamp?: number, first?: Arrival & { color: Color },
  *              s?: number,
  *              other?: { fly: number, color: Color, at: Point | null, rest?: Path, spent?: true }, gap?: number,
  *              nest?: number, flies?: number[] }} Miss */
@@ -123,7 +126,8 @@
  * used, 0 to 1, or null. `empty`: the light is used up, the line does not grow any more. `end`
  * keeps the line, or drops one that is too short to mean anything; `cancel` puts back the old one.
  */
-/** @typedef {{ readonly fly: number, to(p: Point): { path: Path, spent: number|null, empty: boolean },
+/** `blocked`: the light whose line is in the way of the finger, where lines may not cross.
+ * @typedef {{ readonly fly: number, to(p: Point): { path: Path, spent: number|null, empty: boolean, blocked: number|null },
  *              end(): Path | null, cancel(): void }} Stroke */
 
 /**
@@ -135,7 +139,8 @@
  * light's own line makes way for the pale one, which is not a line: `ready` stays false until the
  * child draws. At step 3 all lines are put down. `demo` puts down Pip's lines of the lesson and
  * returns their flight; it is not an attempt. Each of these is one change that `undo` takes back. `launch` counts the attempt and returns the same.
- * `snapshot` is what a level that is left half way needs to go on: `start` are the lines the level opened with.
+ * `again`: the two lights that bumped in the last launch, until a line changes; `ready` waits for that, and one
+ * new line is enough. `snapshot` is what a level that is left half way needs to go on: `start` are the lines the level opened with.
  */
 /** @typedef {{ start: (Path|null)[], lines: (Path|null)[], history: (Path|null)[][], ahead: (Path|null)[][],
  *              attempts: number, helped: number }} Snapshot */
@@ -150,7 +155,7 @@
  *              grab(p: Point, room: number): Grab | null, begin(grab: Grab): Stroke,
  *              undo(how?: { forGood?: boolean }): boolean, redo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
  *              help(): Help, demo(): Flight | null, readonly helped: number, readonly attempts: number,
- *              readonly ready: boolean, readonly canUndo: boolean, readonly canRedo: boolean,
+ *              readonly again: readonly number[], readonly ready: boolean, readonly canUndo: boolean, readonly canRedo: boolean,
  *              readonly solved: boolean, snapshot(): Snapshot }} Session */
 
 /* ---------------------------------------------------------------- the picture */
@@ -183,7 +188,7 @@
 /** @typedef {{ x: number, y: number }} ScreenPoint */
 
 /** Moments the board reports while the lights fly, so that sound stays in step with the picture. */
-/** @typedef {'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'} Cue */
+/** @typedef {'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'bump'} Cue */
 
 /** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'|'wave'} PipMood */
 
@@ -204,12 +209,13 @@
  * `prepare` does ahead what the first level needs, in steps of at most 50 ms. `ahead` makes the
  * scenery of another place in such steps without showing it, so that a change of place is short;
  * given a level that is to come, its bushes and stones too.
+ * The lines of the lights in `again` are pale: one of them has to be drawn again.
  * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when
  * `calm`. Any movement the board cannot see for itself asks for frames with `stir`.
  */
 /** @typedef {{
  *   load(level: Level, flight: Flight, place: Place): void,
- *   lines(flight: Flight, live?: { fly: number, s: number } | null): void,
+ *   lines(flight: Flight, live?: { fly: number, s: number } | null, again?: readonly number[]): void,
  *   goHome(): void,
  *   fly(flight: Flight, onCue?: (cue: Cue, detail?: { lamp?: number, side?: number, nth?: number, of?: number, color?: Color }) => void): Promise<void>,
  *   miss(miss: Miss | null): Promise<void>, help(help: Help | null): void,
@@ -220,7 +226,7 @@
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead?(place: Place, level?: Level): Iterable<() => unknown>,
  *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
- *   pipMood(mood: PipMood): void, ask?(flies: number[]): void, update(dt: number): void,
+ *   pipMood(mood: PipMood): void, ask?(flies: readonly number[]): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */
 
@@ -290,6 +296,7 @@
  *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
  *   sync(state: { drawn: number, total: number, ready: boolean, canUndo: boolean, canRedo: boolean }): void,
  *   drawing(state: { fly: number, color: Color, spent: number|null, empty: boolean } | null): void,
+ *   blocked(fly: number, other: number): void,
  *   flying(on: boolean): void,
  *   missed(miss: Miss, attempts: number): void,
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null, more?: boolean }): void,
@@ -363,7 +370,7 @@
 
 /* ---------------------------------------------------------------- sound */
 
-/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'late'|'solved'|'map'|'jar'|'undo'|'redo'|'button'} SoundName */
+/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'bump'|'block'|'late'|'solved'|'map'|'jar'|'undo'|'redo'|'button'} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. For `lit`, `nth` of `of` lanterns: together they play

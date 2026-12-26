@@ -26,7 +26,7 @@ export function createHelpShow() {
   let fresh = false;
   let len = null;
   /** The lights that call, and until when. */
-  let asked = { flies: /** @type {number[]} */ ([]), since: 0, until: 0 };
+  let asked = { flies: /** @type {readonly number[]} */ ([]), since: 0, until: 0 };
   /** @type {Trace|null} */
   let guide = null;
 
@@ -43,7 +43,7 @@ export function createHelpShow() {
       len = next?.step === 2 ? lengths(next.path) : null;
       guide = null;
     },
-    /** @param {number[]} flies @param {number} time seconds */
+    /** @param {readonly number[]} flies @param {number} time seconds */
     ask(flies, time) {
       asked = { flies, since: time, until: time + ASK };
     },

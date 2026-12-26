@@ -51,7 +51,8 @@ function unpack(numbers) {
 
 /** Tells a level from a changed one: its lines must not be put on another board. @param {Level} level */
 export function markOf(level) {
-  const text = JSON.stringify([level.w, level.h, level.flies, level.lamps, level.rocks, level.sleepers, level.light]);
+  const text = JSON.stringify([level.w, level.h, level.flies, level.lamps, level.rocks, level.sleepers, level.light,
+    ...(level.apart ? ['apart'] : []), ...(level.ticklish ? ['ticklish'] : [])]);
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
   return (hash >>> 0).toString(16).padStart(8, '0');

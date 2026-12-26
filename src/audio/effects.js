@@ -18,7 +18,7 @@ import { playVoice, playWhoosh, playPop, playGlide, playNoise, soundingLength } 
 
 /** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
-  'pick', 'ready', 'empty', 'leave', 'glow', 'lit', 'out', 'paint', 'up', 'wake', 'late', 'solved', 'map', 'jar',
+  'pick', 'ready', 'empty', 'leave', 'glow', 'lit', 'out', 'paint', 'up', 'wake', 'bump', 'block', 'late', 'solved', 'map', 'jar',
   'undo', 'redo', 'button',
 ]);
 
@@ -122,6 +122,13 @@ const RECIPES = {
     glide(0.6, 0.32, midiToFrequency(k(1, -1)), midiToFrequency(k(3, -1)), 0.11, 'triangle'),
     note('kalimba', k(3), 0.64, 0.08, 0.18, rng),
   ],
+  // Two ticklish lights bump: a giggle of two small voices, one a little higher, that hop down and up.
+  bump: (k, rng) => [0, 1].flatMap((voice) => [4, 3, 4, 2, 3].map((s, n) => {
+    const from = midiToFrequency(k(s + voice * 2)) * (1 + (rng() - 0.5) * 0.03);
+    return glide(voice * 0.055 + n * 0.115, 0.075, from, from * 1.16, 0.12 - n * 0.012, voice ? 'sine' : 'triangle');
+  })),
+  // A line comes up against the fence of another one: a soft wooden tap.
+  block: (k, rng) => [note('marimba', k(1), 0, 0.09, 0.4, rng), pop(0, 760, 0.07)],
   // After a miss: one soft, neutral note.
   late: (k, rng) => [note('flute', k(1), 0, 0.45, 0.4, rng)],
   // Every lantern burns: a run up and a warm chord.
@@ -167,7 +174,7 @@ const RECIPES = {
  */
 const TRIM = Object.freeze({
   pick: 0.62, ready: 0.86, empty: 1.9, leave: 0.94, glow: 0.68, lit: 0.97, out: 1, paint: 1.26, up: 0.75,
-  wake: 1.55, late: 0.73, solved: 1.13, map: 1.24, jar: 1.15, undo: 0.72, redo: 0.72, button: 1,
+  wake: 1.55, bump: 2.1, block: 0.95, late: 0.73, solved: 1.13, map: 1.24, jar: 1.15, undo: 0.72, redo: 0.72, button: 1,
 });
 
 const atLevel = (step, factor) => (step.type === 'note'

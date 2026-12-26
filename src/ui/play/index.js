@@ -288,6 +288,11 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       coach.drawing(state);
       render();
     },
+    blocked(fly, other) {
+      if (!hud) return;
+      coach.blocked(fly, other);
+      render();
+    },
     flying(on) {
       flying = on;
       if (!hud) return;

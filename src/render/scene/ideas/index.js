@@ -4,12 +4,14 @@
  * only shows what the Flight says.
  */
 
+import { apart } from './apart.js';
 import { flower } from './flower.js';
 import { hedgehog } from './hedgehog.js';
 import { mirror } from './mirror.js';
 import { round } from './round.js';
 import { sleepyhead } from './sleepyhead.js';
 import { three } from './three.js';
+import { ticklish } from './ticklish.js';
 import { turn } from './turn.js';
 import { twins } from './twins.js';
 
@@ -40,4 +42,6 @@ export const IDEAS = [
   three,
   round,
   turn,
+  apart,
+  ticklish,
 ];

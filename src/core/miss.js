@@ -157,6 +157,10 @@ function abed(/** @type {Level} */ level, /** @type {Flight} */ flight) {
  */
 export function explain(level, flight) {
   if (flight.ok) return null;
+  if (flight.why === 'bump') {
+    const [{ s, flies, at }] = flight.bumps;
+    return { why: 'bump', s, flies, at };
+  }
   if (flight.why === 'wake') {
     let nest = 0;
     flight.nests.forEach((w, k) => {

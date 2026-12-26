@@ -51,7 +51,7 @@ export function createPipShows({ board, ui, sound }) {
     async miss(miss, attempts, alive) {
       pending = { miss, attempts };
       // The hedgehog has a sound of its own, which the flight has played.
-      if (miss.why !== 'wake') sound('late');
+      if (miss.why !== 'wake' && miss.why !== 'bump') sound('late');
       await waited(() => board.miss(miss));
       if (alive()) tell();
     },
@@ -73,7 +73,7 @@ export function createPipShows({ board, ui, sound }) {
         if (!alive()) return;
       }
       if (!skipped && miss) {
-        sound('late');
+        if (miss.why !== 'bump') sound('late');
         await waited(() => board.miss(miss));
       }
       if (!alive()) return;

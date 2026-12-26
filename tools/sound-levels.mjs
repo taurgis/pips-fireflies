@@ -29,7 +29,7 @@ const BED_RANGE = [-25, -21];
 const TOLERANCE = 1.5;
 /** Punch in the first place, the garden. The rewards come first, then what tells something. */
 const EFFECT_TARGETS = {
-  solved: -17.5, map: -18, lit: -18.5, jar: -19, wake: -20, late: -20, undo: -20, redo: -20, up: -21,
+  solved: -17.5, map: -18, lit: -18.5, jar: -19, wake: -20, bump: -20, block: -23, late: -20, undo: -20, redo: -20, up: -21,
   paint: -22, ready: -22, leave: -22, empty: -23, button: -23, glow: -23, pick: -25, out: -28,
 };
 /** What an effect may lose on a phone's small speaker, in LUFS below its target. */
