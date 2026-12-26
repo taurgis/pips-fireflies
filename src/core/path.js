@@ -7,7 +7,8 @@
 /** @typedef {import('../contracts.js').Path} Path */
 /** @typedef {import('../contracts.js').Rock} Rock */
 /** The part of a level that a line cares about. */
-/** @typedef {{ w: number, h: number, rocks?: Rock[] }} Ground */
+/** `over`: says no to a step, for a line that may not cross the others.
+ *  @typedef {{ w: number, h: number, rocks?: Rock[], over?: (from: Point, to: Point) => boolean }} Ground */
 
 export const STEP = 0.12;
 /** A line never has more points than this: about 60 units, six times the width and back. */
@@ -15,7 +16,8 @@ export const MAX_POINTS = 512;
 /** How far a line stays from the edge of an obstacle, and from the edge of the board. */
 export const ROOM = 0.42;
 export const EDGE = 0.45;
-const ROUNDS = 14;
+/** How often a line is smoothed: a point depends on this many on each side. */
+export const ROUNDS = 14;
 /** @type {Rock[]} */
 const NONE = [];
 
@@ -146,6 +148,7 @@ export function extend(level, path, target, max = Infinity) {
     const next = free(level, [tip[0] + ((target[0] - tip[0]) / d) * STEP, tip[1] + ((target[1] - tip[1]) / d) * STEP]);
     const moved = dist(next, tip);
     if (moved < STEP * 0.25) break; // pressed straight against an obstacle
+    if (level.over?.(tip, next)) break;
     if (total + moved > max) return false;
     total += moved;
     path.push(next);

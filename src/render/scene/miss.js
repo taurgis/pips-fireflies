@@ -55,6 +55,9 @@ function holdAt(/** @type {Miss} */ miss, /** @type {import('../../contracts.js'
   return Math.max(s, track.from + track.end);
 }
 
+/** A light whose line the child draws. */
+const canDraw = (/** @type {import('../../contracts.js').Fly} */ fly) => !fly.given && !fly.route && fly.mirrors === undefined;
+
 /** Where light `i` is at step `s`. */
 function placeAt(/** @type {import('../../contracts.js').Flight} */ flight, /** @type {number} */ i, /** @type {number} */ s) {
   const track = flight.tracks[i];
@@ -76,9 +79,9 @@ function pictureOf(miss) {
     }
     // Home again: the light that was too early asks for another line, not the one with the circle.
     if (k === null) {
-      const early = first && level.flies[first.fly];
-      const mine = early && !early.given && !early.route && early.mirrors === undefined;
-      if (why === 'late' && mine) cast.flies[first.fly].ask = Math.max(cast.flies[first.fly].ask ?? 0, blink(time, calm));
+      // One of the two that giggled is to be drawn again.
+      if (why === 'bump') for (const i of miss.flies) if (canDraw(level.flies[i])) cast.flies[i].ask = 1 + blink(time, calm);
+      if (why === 'late' && first && canDraw(level.flies[first.fly])) cast.flies[first.fly].ask = Math.max(cast.flies[first.fly].ask ?? 0, blink(time, calm));
       return;
     }
 

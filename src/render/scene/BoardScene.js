@@ -2,8 +2,7 @@
  * @file The board: the conductor. It holds which step of which Flight is on the
  * screen, moves that step (the finger, the flight, the glide home) and hands the
  * picture to its parts: figures (`moment.js`, `ideas/`), lines (`drawing.js`),
- * camera (`fit.js`), place (`scenery.js`), help, miss and lesson. It decides no
- * rule. Every picture is built once a frame, in `update`.
+ * camera (`fit.js`), place (`scenery.js`), help, miss and lesson. It decides no rule. Every picture is built once a frame.
  */
 
 import { castSteps, createCast } from '../figures/cast.js';
@@ -173,8 +172,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
   const teaching = teach(context);
 
   /** Whether a figure moves that the player of the frames cannot know of. */
-  const moving = () => flyer.on || timeline.busy || stirred > 0 || pops.busy(time) || host.busy
-    || (!calm && help.moving);
+  const moving = () => flyer.on || timeline.busy || stirred > 0 || pops.busy(time) || host.busy || (!calm && help.moving);
 
   /** The camera, for this level and these buttons. */
   function frame() {
@@ -226,17 +224,19 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       engine.setBackground(place.background);
       cast.setGround(place.glow);
       lines.setGround(place.glow);
+      lines.setFenced(level.apart ? level.lamps.map((lamp) => lamp.at) : null);
       picture.build(scene, level, preset);
       host.stand(level.w, level.h);
       frame();
       paint();
       stir();
     },
-    lines(nextFlight, live = null) {
+    lines(nextFlight, live = null, again = []) {
       if (flyer.on) halt();
       timeline.stop('arrive');
       arrived = 1;
       flight = nextFlight;
+      picture.fade(again);
       help.settle();
       finger = live ? live.fly : null;
       if (live) {

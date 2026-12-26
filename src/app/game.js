@@ -13,6 +13,7 @@ import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { goesByItself } from '../ui/play/coach-lines.js';
 import { guard, waited } from './guard.js';
+import { createStrokeTold } from './stroke-told.js';
 import { createPipShows } from './pip-shows.js';
 import { createKept } from './kept-level.js';
 import { createPlaceAhead } from './place-ahead.js';
@@ -65,13 +66,10 @@ export function createGame({
   let visit = null;
   /** Levels that were left half way, so that they go on where they were. */
   const kept = createKept(halfway);
-  /** The child has done something on this level. */
-  let worked = false;
+  let worked = false; // the child has done something on this level
   let done = false;
   let stroke = /** @type {import('../contracts.js').Stroke|null} */ (null);
-  /** The line under the finger as it was. */
-  let before = null;
-  const spentTold = new Set();
+  let before = null; // the line under the finger as it was
   let flying = false;
   /** @type {import('../contracts.js').Flight|null} the flight of the child's lines that is on its way */
   let going = null;
@@ -82,6 +80,7 @@ export function createGame({
   let run = 0;
 
   const sound = (name, detail) => guard(() => audio.sfx(name, detail));
+  const told = createStrokeTold(sound);
   const pip = createPipShows({ board, ui: () => ui, sound });
   const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
 
@@ -125,7 +124,7 @@ export function createGame({
   });
 
   function refresh() {
-    guard(() => board.lines(session.flight()));
+    guard(() => board.lines(session.flight(), null, session.again));
     note();
     ui.sync({
       drawn: session.paths.filter(Boolean).length,
@@ -245,7 +244,7 @@ export function createGame({
   async function go() {
     if (!session || flying || done || pip.skip()) return;
     if (!session.ready) {
-      const open = level.flies.flatMap((_, i) => (isDrawn(level, i) && !session.paths[i] ? [i] : []));
+      const open = session.again.length ? session.again : level.flies.flatMap((_, i) => (isDrawn(level, i) && !session.paths[i] ? [i] : []));
       guard(() => board.ask?.(open));
       return;
     }
@@ -254,8 +253,7 @@ export function createGame({
     sound('button');
     const flight = session.launch();
     const mine = run;
-    // A miss counts when the lights set off, a win when they have arrived.
-    if (!flight.ok) visit.launched(flight);
+    if (!flight.ok) visit.launched(flight); // a miss counts now, a win when the lights have arrived
     note();
     going = flight;
     await launch(flight);
@@ -264,7 +262,10 @@ export function createGame({
     if (flight.ok) {
       visit.launched(flight);
       finish();
-    } else await pip.miss(explain(level, flight), session.attempts, () => mine === run);
+    } else {
+      await pip.miss(explain(level, flight), session.attempts, () => mine === run);
+      if (mine === run && session.again.length) refresh(); // the lines that bumped turn pale
+    }
   }
 
   function finish() {
@@ -318,7 +319,7 @@ export function createGame({
       cancel({ drawing: true });
       before = session.paths[grab.fly];
       stroke = session.begin(grab);
-      spentTold.delete(grab.fly);
+      told.begin(grab.fly);
       sound('pick', { color: level.flies[grab.fly].color });
       return true;
     },
@@ -328,16 +329,14 @@ export function createGame({
       let drawn = null;
       for (const { x, y } of points) drawn = stroke.to(board.toGround(x, y));
       if (!drawn) return;
-      if (drawn.empty && !spentTold.has(stroke.fly)) {
-        spentTold.add(stroke.fly);
-        sound('empty');
-      }
-      guard(() => board.lines(session.flight(), { fly: stroke.fly, s: length(drawn.path) }));
+      told.to(stroke.fly, drawn);
+      guard(() => board.lines(session.flight(), { fly: stroke.fly, s: length(drawn.path) }, session.again));
       ui.drawing({ fly: stroke.fly, color: level.flies[stroke.fly].color, spent: drawn.spent, empty: drawn.empty });
     },
     up() {
       if (!stroke) return;
       const { fly } = stroke;
+      const against = told.end();
       const complete = level.flies.every((_, i) => !isDrawn(level, i) || (i !== fly && session.paths[i]));
       const wasReady = before ? session.ready : complete;
       stroke.end();
@@ -354,6 +353,7 @@ export function createGame({
       guard(() => board.goHome());
       refresh();
       if (!changed) return;
+      if (against !== null) ui.blocked(fly, against);
       if (goesByItself(level, session.paths)) go();
       else if (!wasReady && session.ready) sound('ready');
     },

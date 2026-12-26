@@ -16,9 +16,10 @@ import { compose, createParts, lightHex } from './shared.js';
  * `color`: a colour name or its hex value. `turn`: where it looks. `light`: 0 is
  * out (asleep, or its light ran out), 1 shines. `asleep`: eyes shut, wings down.
  * `pulse`: 0..1, it swells to be noticed. `height`: above its usual height.
+ * `giggle`: 0..1, it shakes with laughter, eyes squeezed shut. `woolly`: it wears a collar, for one that is ticklish.
  * `size`: 1 is its own, for coming in and leaving.
  * @typedef {{ x: number, z: number, color?: string, turn?: number, light?: number,
- *             asleep?: boolean, pulse?: number, height?: number, size?: number }} FlyItem
+ *             giggle?: number, woolly?: boolean, asleep?: boolean, pulse?: number, height?: number, size?: number }} FlyItem
  */
 
 /** Height of the middle of the body over the ground. */
@@ -27,6 +28,8 @@ export const FLY_HEIGHT = 0.3;
 const TAIL = Object.freeze({ back: 0.34, up: 0.02 });
 const BODY = '#8d82b8';
 const HEAD = '#b9aee2';
+const WOOL = '#fff1f6';
+const TUFTS = 9;
 const OUT = new Color('#57546f');
 
 /** Where the light of a firefly is, for its sign and its glow. @param {FlyItem} item */
@@ -75,6 +78,23 @@ function eyesShut(detail) {
   ]));
 }
 
+/** Laughing: the eyes two bows, open below. */
+function eyesLaugh(detail) {
+  return merge(both((s) => [
+    blob({ c: [0.105 * s, 0.205, 0.39], r: [0.095, 0.085, 0.065], seg: detail.small }, soft(HEAD)),
+    ring({ c: [0.105 * s, 0.215, 0.452], radius: 0.06, tube: 0.021, rot: [-0.75, 0, 0], seg: [3, detail.ring[1] - 2], arc: Math.PI }, INK),
+  ]));
+}
+
+/** A woolly collar between body and head: soft tufts all around. */
+function collar(detail) {
+  const wool = soft(WOOL);
+  return merge(Array.from({ length: TUFTS }, (_, n) => {
+    const a = (n / TUFTS) * Math.PI * 2;
+    return blob({ c: [Math.cos(a) * 0.225, 0.045 + Math.sin(a) * 0.2, 0.12 + 0.02 * (n % 2)], r: [0.085, 0.085, 0.085], seg: detail.small }, wool);
+  }));
+}
+
 /** The light: a little darker below, with a pale spot on top. */
 function tail(detail) {
   return merge([
@@ -104,6 +124,8 @@ export function createFireflies(max, { preset = 'balanced' } = {}) {
         body: { geometry: body(detail), material: tintedMaterial, max, shadow: true, ink: true },
         'eyes-open': { geometry: eyesOpen(detail), material: plainMaterial, max },
         'eyes-shut': { geometry: eyesShut(detail), material: plainMaterial, max },
+        'eyes-laugh': { geometry: eyesLaugh(detail), material: plainMaterial, max },
+        collar: { geometry: collar(detail), material: tintedMaterial, max, ink: true },
         tail: { geometry: tail(detail), material: lightMaterial(), max, ink: true },
         wings: { geometry: wing(detail), material: thin, max: max * 2 },
       };
@@ -116,15 +138,19 @@ export function createFireflies(max, { preset = 'balanced' } = {}) {
   let calm = false;
 
   function addFly(item, i) {
-    const { x, z, turn = 0, light = 1, asleep = false, pulse = 0, height = 0 } = item;
+    const { x, z, turn = 0, light = 1, asleep = false, pulse = 0, height = 0, giggle = 0, woolly = false } = item;
     const still = calm || asleep;
     const bob = still ? 0 : Math.sin(time * 2.4 + i * 1.7) * 0.05;
     const size = (item.size ?? 1) * (1 + pulse * 0.2);
     const y = FLY_HEIGHT + height + bob - (asleep ? 0.08 : 0);
-    compose(matrix, [x, y, z], turn, size);
+    // It rolls and hops with laughter, each to its own beat; in calm motion only the eyes laugh.
+    const shake = giggle && !calm ? giggle * Math.sin(time * 13 + i * 2) : 0;
+    const hop = giggle && !calm ? giggle * Math.abs(Math.sin(time * 6.5 + i)) * 0.14 : 0;
+    compose(matrix, [x, y + hop, z], giggle ? [-0.18 * giggle, turn, shake * 0.24] : turn, size);
     const hex = lightHex(item.color ?? 'yellow');
     parts.add('body', matrix, colour.set(hex));
-    parts.add(asleep ? 'eyes-shut' : 'eyes-open', matrix);
+    parts.add(asleep ? 'eyes-shut' : giggle > 0 ? 'eyes-laugh' : 'eyes-open', matrix);
+    if (woolly) parts.add('collar', matrix);
     compose(local, [0, TAIL.up, -TAIL.back]);
     parts.add('tail', local.premultiply(matrix), colour.set(hex).lerp(OUT, 1 - light));
     let flap = 0.34;

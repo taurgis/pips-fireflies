@@ -1,6 +1,7 @@
 /** @file One line while the finger draws it: from a light, from the end of its line, or halfway. */
 
-import { dist, extend, lengths, smoothOn } from '../path.js';
+import { dist, extend, lengths, ROUNDS, smoothOn } from '../path.js';
+import { blockedBy } from '../apart.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Path} Path */
@@ -11,12 +12,20 @@ const MOVE = 0.25;
 /** A shorter line means nothing and disappears. */
 export const MIN_POINTS = 5;
 
+/** Whether the part of a line that changed since point `kept` goes over a fence. */
+function goesOver(/** @type {import('../path.js').Ground} */ ground, /** @type {Path} */ line, /** @type {number} */ kept) {
+  const { over } = ground;
+  return Boolean(over) && line.some((p, i) => i > Math.max(0, kept - 2 * ROUNDS) && over(line[i - 1], p));
+}
+
 /**
  * @param {Level} level @param {Path|null} old the line of this light before @param {number} fly
  * @param {number} from the point the new drawing starts at, 0 for the light itself
  * @param {Point|null} down where the finger came down, when that is known
+ * @param {import('../path.js').Ground} [ground] what the line slides past; the other lines too where they may not cross
+ * @param {(Path|null)[]} [others] the lines on the board
  */
-export function drawStroke(level, old, fly, from, down) {
+export function drawStroke(level, old, fly, from, down, ground = level, others = []) {
   const limit = level.light;
   /** @type {Path | null} the line as the finger draws it */
   let raw = null;
@@ -39,7 +48,7 @@ export function drawStroke(level, old, fly, from, down) {
       empty = true;
       const within = len.findIndex((s) => s > max);
       drawn.length = Math.max(1, Math.min(drawn.length - 1, within < 0 ? drawn.length : within));
-      line = smoothOn(level, drawn, line, drawn.length);
+      line = smoothOn(ground, drawn, line, drawn.length);
       len = lengths(line);
     }
     path = line;
@@ -58,13 +67,17 @@ export function drawStroke(level, old, fly, from, down) {
       }
       if (raw && !empty) {
         const before = raw.length;
-        extend(level, raw, p);
+        extend(ground, raw, p);
         if (raw.length > before) {
-          path = smoothOn(level, raw, /** @type {Path} */ (path), before);
+          const line = smoothOn(ground, raw, /** @type {Path} */ (path), before);
+          // Rounding a corner off may take a line over a fence: then the finger has not moved.
+          if (goesOver(ground, line, before)) raw.length = before;
+          else path = line;
           if (limit) trim(limit);
         }
       }
-      return { path: path ?? [level.flies[fly].at], spent: spent(), empty };
+      const blocked = raw && level.apart ? blockedBy(level, others, fly, raw[raw.length - 1], p) : null;
+      return { path: path ?? [level.flies[fly].at], spent: spent(), empty, blocked };
     },
     /** The line to keep: the old one after a tap, null when there is too little to mean anything. */
     result() {

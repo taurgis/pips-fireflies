@@ -7,6 +7,7 @@
 import { dist, lengths, position } from './path.js';
 import { huesOf, passes } from './flight/passes.js';
 import { judgeLamps } from './flight/lamps.js';
+import { bumpsOf } from './flight/bumps.js';
 
 export { colourAt, passes } from './flight/passes.js';
 
@@ -14,7 +15,7 @@ export { colourAt, passes } from './flight/passes.js';
 /** @typedef {import('../contracts.js').Path} Path */
 /** @typedef {import('../contracts.js').Flight} Flight */
 /** @typedef {import('../contracts.js').Flight['tracks'][number]} Track */
-/** @typedef {{ reach?: number, warm?: number }} Window */
+/** @typedef {{ reach?: number, warm?: number, touch?: number, still?: number }} Window */
 
 // Played kindly, checked strictly: a level only gets in when its plan also works with STRICT, so a
 // wandering finger does not spoil a good plan (docs/research/levels.md).
@@ -22,7 +23,7 @@ export { colourAt, passes } from './flight/passes.js';
 export const REACH = 1;
 /** Steps of flying that a first light keeps glowing in a lantern. */
 export const WARM = 2;
-export const STRICT = Object.freeze({ reach: 0.75, warm: 1 });
+export const STRICT = Object.freeze({ reach: 0.75, warm: 1, touch: 0.8, still: 1.1 });
 /** The hedgehog's sleeping place. */
 export const NEST = 1.2;
 const NEST_SAMPLE = 0.05;
@@ -77,7 +78,7 @@ function disturb(/** @type {Level} */ level, /** @type {Track[]} */ tracks, /** 
  *   level may give a wider one (`level.warm`)
  * @returns {Flight}
  */
-export function fly(level, drawn, { reach = REACH, warm = level.warm ?? WARM } = {}) {
+export function fly(level, drawn, { reach = REACH, warm = level.warm ?? WARM, touch, still } = {}) {
   /** @type {Track[]} */
   const tracks = ownLines(level, drawn).map((line, i) => {
     const path = line && line.length > 1 ? line : [level.flies[i].at];
@@ -100,16 +101,19 @@ export function fly(level, drawn, { reach = REACH, warm = level.warm ?? WARM } =
   const end = Math.max(0, ...tracks.map((track) => (track.from < Infinity ? track.from + track.end : 0)));
   const nests = disturb(level, tracks, end);
   nests.forEach((nest, k) => { if (nest) events.push({ s: nest.s, type: 'wake', nest: k }); });
+  const bumps = bumpsOf(level, tracks, end, { touch, still });
+  for (const bump of bumps) events.push({ s: bump.s, type: 'bump', flies: bump.flies });
   events.sort((a, b) => a.s - b.s);
 
   const woken = nests.some(Boolean);
   const all = lamps.every((lamp) => lamp.lit);
   /** @type {Flight['why']} */
   let why = 'order';
-  if (woken) why = 'wake';
+  if (bumps.length && !nests.some((nest) => nest && nest.s < bumps[0].s)) why = 'bump';
+  else if (woken) why = 'wake';
   else if (all) why = 'win';
   else if (tracks.some((track, i) => track.from === Infinity && level.flies[i].asleep)) why = 'abed';
   else if (lamps.some((lamp) => !lamp.best)) why = 'alone';
   else if (lamps.some((lamp) => lamp.best && lamp.best.gap > warm)) why = 'late';
-  return { ok: all && !woken, why, lamps, nests, events, end, tracks };
+  return { ok: all && !woken && !bumps.length, why, lamps, nests, bumps, events, end, tracks };
 }
