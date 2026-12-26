@@ -16,7 +16,7 @@ import { scaleNote, midiToFrequency } from './music/theory.js';
 import { harmonyTonic } from './music/composer.js';
 import { playVoice, playWhoosh, playPop, playGlide, playNoise, soundingLength } from './music/voices.js';
 
-/** @type {ReadonlyArray<import('../contracts.js').SoundName>} */
+/** @type {ReadonlyArray<import('../contracts-sound.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
   'pick', 'ready', 'empty', 'leave', 'glow', 'lit', 'out', 'paint', 'up', 'wake', 'bump', 'block', 'late', 'solved', 'map', 'jar',
   'undo', 'redo', 'button',

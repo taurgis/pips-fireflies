@@ -1,7 +1,9 @@
 /**
  * @file Lines that may not cross (`level.apart`). A line that is there is a fence for the others: a
  * new one slides along it, as along a hedge. Only at a lantern the fences are open, so that lines can
- * meet there. A line may cross itself: a loop is a way to wait.
+ * meet there. A line may cross itself: a loop is a way to wait. The round of the old firefly is a
+ * fence too. Not the mirror, whose line would cross its friend's: the level check refuses the two
+ * together.
  */
 
 import { dist, ROOM } from './path.js';
@@ -24,11 +26,14 @@ const HELD = 0.5;
 
 const open = (/** @type {Level} */ level, /** @type {Point} */ p) => level.lamps.some((lamp) => dist(lamp.at, p) < OPEN);
 
+/** The lines that stand: what is drawn, and the round of the old firefly, which nobody draws. */
+const standing = (/** @type {Level} */ level, /** @type {(Path|null)[]} */ paths) => paths.map((path, i) => level.flies[i].route ?? path);
+
 /** The fences for the line of light `fly`: all other lines, and the other lights at home. */
 export function fencesOf(/** @type {Level} */ level, /** @type {(Path|null)[]} */ paths, /** @type {number} */ fly) {
   /** @type {Rock[]} */
   const out = [];
-  paths.forEach((path, i) => {
+  standing(level, paths).forEach((path, i) => {
     if (i === fly) return;
     if (!path || path.length < 2) {
       out.push([level.flies[i].at[0], level.flies[i].at[1], THICK]);
@@ -74,9 +79,10 @@ export const crosses = (level, a, b) => Boolean(level.apart && crossed(level, a,
 
 /** The first two of these lines that cross, or null. @param {Level} level @param {(Path|null)[]} paths */
 export function crossing(level, paths) {
-  for (let i = 0; i < paths.length; i++) {
-    for (let j = i + 1; j < paths.length; j++) {
-      const [a, b] = [paths[i], paths[j]];
+  const lines = standing(level, paths);
+  for (let i = 0; i < lines.length; i++) {
+    for (let j = i + 1; j < lines.length; j++) {
+      const [a, b] = [lines[i], lines[j]];
       const at = a && b && crossed(level, a, b);
       if (at) return { flies: [i, j], at };
     }
@@ -90,7 +96,7 @@ const away = (/** @type {Point} */ p, /** @type {Path} */ line) => line.reduce((
 /** The light whose line the tip `p` runs along, or null. @param {(Path|null)[]} paths */
 export function touching(/** @type {Level} */ level, paths, /** @type {number} */ fly, /** @type {Point} */ p) {
   if (open(level, p)) return null;
-  const at = paths.findIndex((path, i) => i !== fly && path && path.length > 1 && away(p, path) < ROOM + THICK + NEAR);
+  const at = standing(level, paths).findIndex((path, i) => i !== fly && path && path.length > 1 && away(p, path) < ROOM + THICK + NEAR);
   return at < 0 ? null : at;
 }
 
@@ -108,7 +114,7 @@ export const blockedBy = (level, paths, fly, tip, finger) => (dist(tip, finger) 
  */
 export function groundFor(level, paths, fly) {
   if (!level.apart) return level;
-  const others = paths.flatMap((path, i) => (i !== fly && path && path.length > 1 ? [path] : []));
+  const others = standing(level, paths).flatMap((path, i) => (i !== fly && path && path.length > 1 ? [path] : []));
   return {
     w: level.w,
     h: level.h,

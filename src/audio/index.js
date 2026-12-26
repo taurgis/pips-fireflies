@@ -70,7 +70,7 @@ const HUSHES = new Set(['button', 'undo', 'redo']);
 /**
  * @param {{ window?: any, document?: any, seed?: number, now?: () => number }} [env] injectable for
  *   tests; `now` is a clock in milliseconds that runs while the audio clock does not
- * @returns {import('../contracts.js').Audio}
+ * @returns {import('../contracts-sound.js').Audio}
  */
 export function createAudio(env = {}) {
   const win = env.window ?? (typeof window !== 'undefined' ? window : null);

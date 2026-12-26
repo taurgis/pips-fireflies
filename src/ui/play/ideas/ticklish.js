@@ -3,11 +3,14 @@
  * funny and never wrong, and one new line is enough.
  */
 
+import { drawn } from '../coach-lines.js';
 import { redoColor } from './shared.js';
 
-/** The lights of a bump that the child can draw. @param {import('../../../contracts.js').Level} level */
-const mine = (level, /** @type {number[]} */ flies) => flies
-  .map((i) => level.flies[i]).filter((fly) => !fly.route && !fly.given && fly.mirrors === undefined).map((fly) => fly.color);
+/** @typedef {import('../../../contracts.js').Level} Level */
+
+/** The colours of the lines a child can change after a bump: a reflection goes by its friend. */
+const mine = (/** @type {Level} */ level, /** @type {number[]} */ flies) => flies
+  .map((i) => level.flies[i].mirrors ?? i).filter((i) => drawn(level, i)).map((i) => level.flies[i].color);
 
 /** @type {import('./index.js').CoachIdea} */
 export const ticklish = {
@@ -32,7 +35,8 @@ export const ticklish = {
   miss: (miss, level) => {
     if (miss.why !== 'bump') return null;
     const [one, two] = mine(level, miss.flies);
-    if (!one) return null;
+    // Two that nobody draws: then another light has to change, the first that can.
+    if (!one) return { key: 'ask', colors: { redo: level.flies.find((_, i) => drawn(level, i)).color } };
     return two && two !== one ? { key: 'miss.two', colors: { one, two } } : { key: 'miss.one', colors: { one } };
   },
   help: (help, level, miss) => {

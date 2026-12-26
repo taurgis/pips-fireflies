@@ -19,7 +19,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {Object} deps
  * @param {HTMLElement} deps.root
  * @param {{ push(kind: string, onBack: () => void): () => void }} deps.back
- * @param {import('../contracts.js').Reader} deps.reader
+ * @param {import('../contracts-sound.js').Reader} deps.reader
  * @param {ReturnType<typeof import('../platform/install.js').createInstall>} deps.install
  * @param {readonly import('../contracts.js').Level[]} deps.levels
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
@@ -28,7 +28,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettled the start screen is all there: heavy work may begin
  * @param {() => void} deps.onForget progress was reset or restored
- * @param {import('../contracts.js').Audio['sfx']} deps.sfx
+ * @param {import('../contracts-sound.js').Audio['sfx']} deps.sfx
  * @param {(canvas: HTMLCanvasElement) => import('../contracts.js').StageView} deps.createStage
  * @param {typeof SCREENS} [deps.screens]
  */

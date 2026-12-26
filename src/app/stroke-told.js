@@ -3,7 +3,7 @@
  * the line has come up against the fence of another one.
  */
 
-/** @param {(name: import('../contracts.js').SoundName) => void} sound */
+/** @param {(name: import('../contracts-sound.js').SoundName) => void} sound */
 export function createStrokeTold(sound) {
   /** The lights whose light was used up in this drawing. */
   const spent = new Set();

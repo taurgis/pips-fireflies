@@ -57,7 +57,7 @@ function measure(name, theme, detail = {}) {
 }
 
 test('the sound names are those of the contract, and each has limits here', () => {
-  const contract = readFileSync(join(root, 'src/contracts.js'), 'utf8').match(/@typedef \{([^}]*)\} SoundName/)[1];
+  const contract = readFileSync(join(root, 'src/contracts-sound.js'), 'utf8').match(/@typedef \{([^}]*)\} SoundName/)[1];
   assert.deepEqual([...SOUND_NAMES], contract.split('|').map((name) => name.replaceAll("'", '').trim()));
   assert.deepEqual(Object.keys(LIMITS).sort(), [...SOUND_NAMES].sort());
 });

@@ -7,7 +7,7 @@ import { lineThrough } from './path.js';
 import { fly } from './flight.js';
 import { nextHelp } from './help.js';
 import { crosses, groundFor } from './apart.js';
-import { grabAt, isDrawn } from './session/grab.js';
+import { changeable, grabAt, isDrawn } from './session/grab.js';
 import { drawStroke } from './session/stroke.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
@@ -148,7 +148,7 @@ export function createSession(level, kept = null) {
       const result = flight();
       solved = solved || result.ok;
       if (result.why === 'bump') {
-        bumped = { lines, flies: result.bumps[0].flies.filter((i) => isDrawn(level, i) && !level.flies[i].given) };
+        bumped = { lines, flies: changeable(level, result.bumps[0].flies) };
       }
       return result;
     },

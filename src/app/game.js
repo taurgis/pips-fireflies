@@ -33,8 +33,8 @@ function widest(insets, covers) {
  * @param {Object} deps
  * @param {HTMLElement} deps.root
  * @param {import('../contracts.js').Board} deps.board
- * @param {import('../contracts.js').Audio} deps.audio
- * @param {import('../contracts.js').Reader} deps.reader
+ * @param {import('../contracts-sound.js').Audio} deps.audio
+ * @param {import('../contracts-sound.js').Reader} deps.reader
  * @param {readonly import('../contracts.js').Level[]} deps.levels
  * @param {(name: import('../contracts.js').PlaceName) => import('../contracts.js').Place} deps.placeFor
  * @param {(levelId: number, moments: string[]) => { isNew: boolean, earned: import('../contracts.js').Earned|null }} deps.onSolved
@@ -162,7 +162,7 @@ export function createGame({
     reader.stop();
   }
 
-  /** @param {() => boolean} change @param {import('../contracts.js').SoundName} name */
+  /** @param {() => boolean} change @param {import('../contracts-sound.js').SoundName} name */
   function edit(change, name) {
     if (!session || done) return;
     // Over Pip's try a button only skips it.
@@ -264,7 +264,7 @@ export function createGame({
       finish();
     } else {
       await pip.miss(explain(level, flight), session.attempts, () => mine === run);
-      if (mine === run && session.again.length) refresh(); // the lines that bumped turn pale
+      if (mine === run && !stroke && session.again.length) refresh(); // the lines that bumped turn pale
     }
   }
 

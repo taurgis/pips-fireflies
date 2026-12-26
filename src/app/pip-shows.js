@@ -11,7 +11,7 @@ import { guard, waited } from './guard.js';
  * @param {Object} deps
  * @param {import('../contracts.js').Board} deps.board
  * @param {() => import('../contracts.js').PlayUi} deps.ui
- * @param {(name: import('../contracts.js').SoundName, detail?: object) => void} deps.sound
+ * @param {(name: import('../contracts-sound.js').SoundName, detail?: object) => void} deps.sound
  */
 export function createPipShows({ board, ui, sound }) {
   /** Pip is trying, and whether a tap has skipped that. */

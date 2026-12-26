@@ -1,9 +1,8 @@
-/** Lines that may not cross, and lights that are ticklish. */
+/** Lines that may not cross (`level.apart`). Ticklish lights are in bumps.test.js. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { crossing } from '../../src/core/apart.js';
-import { STRICT, fly } from '../../src/core/flight.js';
-import { explain } from '../../src/core/miss.js';
+import { markOf } from '../../src/core/session/saved.js';
 import { lineThrough } from '../../src/core/path.js';
 import { createSession } from '../../src/core/session.js';
 
@@ -14,13 +13,6 @@ const fence = {
   flies: [{ at: [0, 3.6], color: 'yellow' }, { at: [-3.2, 0.6], color: 'blue', given: [[1.5, 0.6], [0, -2.8]] }],
   lamps: [{ at: [0, -2.8], needs: ['yellow', 'blue'] }],
 };
-/** Four lights whose lines cross halfway, two by two. */
-const cross = {
-  ...base, ticklish: true,
-  flies: [{ at: [-3, 0], color: 'yellow' }, { at: [3, 0], color: 'blue' }, { at: [-3, 4.2], color: 'red' }, { at: [3, 4.2], color: 'green' }],
-  lamps: [{ at: [0, 4.2], needs: ['yellow', 'blue'] }, { at: [0, -2.8], needs: ['red', 'green'] }],
-};
-
 /** Draw as a finger does. */
 function draw(session, i, ...points) {
   const stroke = session.begin({ fly: i, from: 0 });
@@ -55,29 +47,34 @@ test('without the rule nothing changes', () => {
   const session = createSession({ ...fence, apart: undefined });
   assert.equal(draw(session, 0, [0, -2.8]).blocked, null);
   assert.ok(session.paths[0].at(-1)[1] < -2.6);
-  assert.equal(fly({ ...cross, ticklish: undefined }, []).bumps.length, 0);
 });
 
-test('two ticklish lights that touch end the flight; one new line is enough', () => {
-  const session = createSession(cross);
-  cross.flies.forEach((light, i) => draw(session, i, cross.lamps.find((lamp) => lamp.needs.includes(light.color)).at));
-  assert.ok(session.ready);
-  const flight = session.launch();
-  assert.equal(flight.why, 'bump');
-  assert.deepEqual(explain(cross, flight).flies, [...session.again]);
-  assert.equal(session.ready, false, 'the same lines would only bump again');
-  const [one, other] = session.again;
-  const kept = session.paths[other];
-  draw(session, one, [-2.8, 3], [0, 4.2]);
-  assert.ok(session.ready);
-  assert.equal(session.paths[other], kept);
-  assert.deepEqual([...session.again], []);
-  session.undo();
-  assert.equal(session.ready, false, 'the lines that bumped are back');
+test('a line may cross itself', () => {
+  const session = createSession(fence);
+  draw(session, 0, [2.5, 3.6], [2.5, 1.8], [1.2, 1.8], [1.2, 4.4], [2.8, 4.4]);
+  assert.ok(session.paths[0].at(-1)[1] > 4);
+  assert.equal(crossing(fence, session.paths), null);
 });
 
-test('at a lantern they may be close together, and the strict check asks for more room', () => {
-  const lines = cross.flies.map((light) => lineThrough(cross, light.at, [light.color === 'yellow' || light.color === 'blue' ? [0, 4.2] : [0, -2.8]]));
-  assert.ok(fly(cross, lines).bumps.every((bump) => bump.s < 4));
-  assert.ok(fly(cross, lines, STRICT).bumps[0].s < fly(cross, lines).bumps[0].s);
+test('at a lantern the fences are open', () => {
+  const session = createSession(fence);
+  draw(session, 0, [2.8, 1.4], [2.7, -0.4], [0, -2.8], [-0.8, -3.2]);
+  assert.ok(session.paths[0].at(-1)[0] < -0.6, 'it goes on past the end of the other line');
+  assert.equal(crossing(fence, session.paths), null);
+});
+
+test('the round of the old firefly is a fence too', () => {
+  const route = lineThrough(fence, [-3.2, 0.6], [[3, 0.6]]);
+  const old = { ...fence, flies: [fence.flies[0], { at: route[0], color: 'blue', route }] };
+  const session = createSession(old);
+  const last = draw(session, 0, [0, -2.8]);
+  assert.equal(last.blocked, 1);
+  assert.ok(last.path.at(-1)[1] > 0.9);
+  assert.ok(crossing(old, [lineThrough(old, [0, 3.6], [[0, -2.8]]), null]));
+});
+
+test('a level that changes to fences or to ticklish lights is not the same level', () => {
+  const plain = { ...fence, apart: undefined };
+  assert.notEqual(markOf(plain), markOf(fence));
+  assert.notEqual(markOf(plain), markOf({ ...plain, ticklish: true }));
 });
