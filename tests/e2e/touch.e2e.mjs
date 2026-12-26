@@ -168,7 +168,7 @@ test('a child who keeps tapping where Go was still sees the card', { timeout: 18
   assert.equal(await page.locator(key('next')).count(), 1, 'the card is still there');
   // Once the finger rests, a tap counts at once.
   await page.touchscreen.tap(...Object.values(await middle(page, key('next'))));
-  await arrived(page, 8);
+  await arrived(page, 9);
   assert.deepEqual(problems, []);
   await context.close();
 });

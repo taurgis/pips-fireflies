@@ -27,7 +27,7 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | --- | --- |
 | Wanneer gaat een lantaarn aan? | "Als ze er allebei zijn", in welke woorden ook |
 | (na een misser) Waarom ging deze niet aan? | Eén was te vroeg, of de andere was er nog niet |
-| Wat zou jij Geel nu laten doen? | Rondjes, een langere weg, wachten, of eerst een andere lantaarn |
+| Wat zou jij Geel nu laten doen? | Een langere weg, een figuurtje, rondjes, wachten, of eerst een andere lantaarn |
 | Leg het spel eens uit aan Pip. | Het woord samen, of een gebaar van twee dingen die elkaar raken |
 | Wat was stom of moeilijk? | Alles is goed |
 
@@ -66,7 +66,7 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | --- | --- |
 | When does a lantern light up? | "When they are both there", in any words |
 | (after a miss) Why did this one not light up? | One was too early, or the other not there yet |
-| What would you make Yellow do now? | Circles, a longer way, wait, or another lantern first |
+| What would you make Yellow do now? | A longer way, a little picture, circles, wait, or another lantern first |
 | Explain the game to Pip. | The word together, or a gesture of two things that meet |
 | What was silly or hard? | Anything |
 

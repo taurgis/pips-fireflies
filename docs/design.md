@@ -86,6 +86,7 @@ If the child test says that nine ideas are too many, the old firefly or the thre
 **Drawing.**
 - A finger may land well beside a firefly. It takes the nearest of: a light, the end of a line, a line halfway. Halfway means: draw again from there, the beginning stays.
 - The line is smoothed at once, so a shaky hand gives a calm line. It answers in the next frame.
+- A finger that comes down too early is not lost. While Pip shows something or the lights fly, it draws as soon as it moves: Pip's own try and a flight that goes wrong make way for it, a flight that wins goes on.
 - One finger draws. A resting palm or a second finger changes nothing. When the system takes the finger away, the line stays as it was.
 - A line that is too short to mean anything disappears.
 - Step back takes back the last change of a line, without limit. Wipe takes all lines away, and Step back brings them back.
