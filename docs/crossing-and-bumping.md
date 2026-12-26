@@ -1,16 +1,16 @@
 # Two ideas for later levels: fences and ticklish lights
 
-Design of 2026-12-26. **Status: a trial. The rules, the look, the words and the sounds are written; no level uses them yet. The owner chose on the same day where they go (section 3).** Why it looks like this: [research/crossing-and-bumping.md](research/crossing-and-bumping.md). Ten levels that worked in the trial: [`reference/apart-ticklish/levels.js`](reference/apart-ticklish/levels.js).
+Design of 2026-12-26. **Status: the rules, the look, the words and the sounds are in the game (package P1, [report](progress/P1.md)); no level uses them yet. The owner chose on the same day where they go (section 3).** Why it looks like this: [research/crossing-and-bumping.md](research/crossing-and-bumping.md). Ten levels that worked in the trial: [`reference/apart-ticklish/levels.js`](reference/apart-ticklish/levels.js).
 
 Asked by the owner: only in later levels, lights that bump giggle and the child draws again, and other levels where lines may not cross at all.
 
 ## 1. Fences (`level.apart`)
 
-**Rule.** The line of every other light is a fence for the line being drawn. It slides along it and never crosses.
+**Rule.** The line of every other light is a fence for the line being drawn. It slides along it and never crosses. The round of the old firefly is a fence too (added in P1).
 - Within 1.0 of a lantern the fence is open. Lines may meet and cross there.
 - A line may cross itself: a loop is a way to wait.
 - A light without a line has a small fence around its bed.
-- No limited light in these levels.
+- No limited light and no mirror in these levels. A mirrored line goes over its friend's in the middle of the board (P1).
 
 **What a child sees.** Both sides of every line have cream rails on little posts, which stop at the lanterns like an open gate. When the finger is on the other side of a fence, the tip of the line gets a white circle, the light whose fence it is calls with a ring, and there is one soft wooden tap. If the finger lifts there without reaching a lantern, Pip says **Vlieg om het hekje van Blauw.** · *Fly around Blue's fence.*
 
@@ -22,7 +22,7 @@ Asked by the owner: only in later levels, lights that bump giggle and the child 
 
 ## 2. Ticklish lights (`level.ticklish`)
 
-**Rule.** Two lights closer than 0.5 at the same moment bump, and the flight stops there. Not when both are within 1.3 of the same lantern or the bed of a sleepyhead: there they sit still. The strict check of a level uses 0.8 and 1.1.
+**Rule.** Two lights closer than 0.5 at the same moment bump, and the flight stops there. For a reflection its friend is asked to be drawn again (P1). After a level is left and opened again, or the page is dropped, Go is ready and they may giggle once more. Not when both are within 1.3 of the same lantern or the bed of a sleepyhead: there they sit still. The strict check of a level uses 0.8 and 1.1.
 
 **What a child sees.** All lights in these levels wear a white woolly collar. When two bump they turn to the child side by side, laugh with their eyes shut, hop and roll, with little stars and a giggle. In the calm version only the eyes and the stars. Then their two lines turn pale, both lights call, and Pip says **Hihi, dat kietelt! Teken Geel of Blauw opnieuw.** · *Hee hee, that tickles! Draw Yellow or Blue again.*
 

@@ -36,7 +36,7 @@ These are exact. [`reference/rules/`](reference/rules/) implements them, and `no
 
 **Board.** 8 wide and 10.4 high, the same for every level and device.
 
-**Lights.** Two to four fireflies. Each has a colour with a shape of its own: yellow is a star, blue a drop, red a heart, green a square. All fly at the same speed, so a longer line takes longer. Lights never bump into each other, and lines may cross.
+**Lights.** Two to four fireflies. Each has a colour with a shape of its own: yellow is a star, blue a drop, red a heart, green a square. All fly at the same speed, so a longer line takes longer. Lights never bump into each other, and lines may cross, except in the levels of the two later ideas (section 4).
 
 **Lines.** A line starts at its firefly and may end anywhere. It may pass the same lantern twice. A light without a line stays at home. A line slides past bushes, stones and long hedges and never fails on them: it stays 0.42 from their edge, and 0.45 from the edge of the board.
 
@@ -79,7 +79,12 @@ The basic rules carry only 20 to 30 levels ([research/levels.md](research/levels
 
 Each idea starts alone, in the first level of a part. These pairs hardly give fair levels and are avoided: two of one colour with hedgehog, mirror, sleepyhead or in turn, and hedgehog with mirror.
 
-Two more are worked out and tried, but in no level yet: fences and ticklish lights ([crossing-and-bumping.md](crossing-and-bumping.md)). In every level there is, lines may cross and lights never bump.
+Two more are built, but in no level yet ([crossing-and-bumping.md](crossing-and-bumping.md)). In every level there is today, lines may cross and lights never bump.
+
+| Idea | Level data | Exact rule | How it looks |
+| --- | --- | --- | --- |
+| Fences | `level.apart` | The line of every other light, and the round of the old firefly, is a fence: a new line slides along it and never crosses. Within 1.0 of a lantern the fence is open. A line may cross itself. A light without a line has a small fence around its bed. Never with the mirror, limited light or ticklish lights | Cream rails on little posts beside every line, open at the lanterns |
+| Ticklish lights | `level.ticklish` | Two lights closer than 0.5 at the same moment bump and the flight stops there, unless both are within 1.3 of the same lantern or bed. The level check uses 0.8 and 1.1. One of the two gets a new line, then Go is ready again. For a reflection that is its friend | Every light wears a white woolly collar; two that bump giggle, with little stars |
 
 If the child test says that nine ideas are too many, the old firefly or the three colours go first. That is why every idea has files of its own ([architecture.md](architecture.md) section 3).
 
@@ -89,6 +94,7 @@ If the child test says that nine ideas are too many, the old firefly or the thre
 - A finger may land well beside a firefly. It takes the nearest of: a light, the end of a line, a line halfway. Halfway means: draw again from there, the beginning stays.
 - The line is smoothed at once, so a shaky hand gives a calm line. It answers in the next frame.
 - A finger that comes down too early is not lost. While Pip shows something or the lights fly, it draws as soon as it moves: Pip's own try and a flight that goes wrong make way for it, a flight that wins goes on.
+- Where lines may not cross, a line slides along the fence of another one. When the finger is on the other side, the tip gets a white circle, the light whose fence it is calls, and there is one soft wooden tap.
 - One finger draws. A resting palm or a second finger changes nothing. When the system takes the finger away, the line stays as it was.
 - A line that is too short to mean anything disappears.
 - Step back takes back the last change of a line, without limit. Wipe takes all lines away, and Step back brings them back.
@@ -109,6 +115,7 @@ If that proves too busy in the child test: show only the lights that share a lan
 | The hedgehog woke (`wake`) | The hedgehog sits up, its circle turns red, both lights stand still in it |
 | A sleepyhead was never fetched (`abed`) | It snores and its bed blinks |
 | Lights came before the lantern's turn (`order`) | The dots of the lantern that has to burn first blink |
+| Two ticklish lights bumped (`bump`) | They turn to the child side by side and giggle, then their lines turn pale and both call |
 
 Never a cross, a buzzer, "wrong" or a count of tries.
 

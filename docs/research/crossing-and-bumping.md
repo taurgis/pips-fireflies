@@ -70,5 +70,5 @@ The second row is weak evidence: this simple child never solved many of those bo
 - No child has played either idea.
 - That a child of 7 sees beforehand that two lights will bump. The preview while drawing has to carry that.
 - That giggling does not become the goal. A child may bump them on purpose, for fun. That is fine as long as redrawing one line is quick.
-- The mirror and the old firefly together with either idea. Not measured.
+- The mirror and the old firefly together with either idea. Not measured. *Added by package P1:* the round of the old firefly is now a fence as well. Wild scribbles on the 26 levels with an old firefly, three times 300 tries, gave no crossing. A light whose bed lies close to the round can hardly be moved, so a level has to be made for it. The mirror does not go with fences: the reflection of a line that crosses the middle crosses that line.
 - The speed of fences on an old iPad.
