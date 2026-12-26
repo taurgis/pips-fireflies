@@ -43,7 +43,8 @@ for (const [name, viewport] of Object.entries({ portrait: PORTRAIT, landscape: L
     await arrived(page, 3);
     assert.ok(await can(page, 'go'), 'the lines are still there');
     assert.equal(await page.evaluate(() => window.__pip.busy()), false, 'Pip does not try again');
-    await draw(page, 0, LEVELS[2].plan[0]);
+    // One plain way round. The figure of Pip's plan is drawn in tests/e2e/levels-landscape.e2e.mjs.
+    await draw(page, 0, [[0.5, 0.8], LEVELS[2].lamps[0].at]);
     await page.click(key('go'));
     await page.waitForSelector(key('next'), { timeout: 60_000 });
     assert.deepEqual(await solved(page), [1, 2, 3]);
