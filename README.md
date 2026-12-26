@@ -9,7 +9,7 @@ A 3D puzzle game for children of about 7. Draw a line for each firefly. They all
 **Play it:** <https://taurgis.github.io/pips-fireflies/>. It works on a phone, a tablet and a computer, in 16 languages, and offline after the first visit. It can be added to the home screen. What it keeps on your device is on the [privacy page](https://taurgis.github.io/pips-fireflies/privacy.html).
 
 - 200 levels in eight places of the night: the garden, the pond, the mushroom wood, the beach by moonlight, the snow, the village roofs, the cave and the clouds.
-- New ideas come one at a time, such as a sleeping hedgehog, a flower, a sleepyhead firefly and a mirrored line.
+- New ideas come one at a time, such as a sleeping hedgehog, a flower, a sleepyhead firefly and a mirrored line. Near the end come little fences that lines may not cross, and ticklish fireflies.
 - Draw with a finger, a mouse or the keyboard.
 
 **Status:** all 200 levels can be played. Still to come: a test with a child ([docs/playtest.md](docs/playtest.md)). No native speaker has read the fourteen languages besides Dutch and English.

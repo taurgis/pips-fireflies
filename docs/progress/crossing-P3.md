@@ -1,6 +1,6 @@
 # Fences and ticklish lights, P3: the levels with fences
 
-**Status: done on its branch, not live.** As [crossing-and-bumping.md](../crossing-and-bumping.md) section 4 says, the new levels wait there until package P5, because `main` is what is published.
+**Status: done, and live since package P5 ([crossing-P5.md](crossing-P5.md)).** As [crossing-and-bumping.md](../crossing-and-bumping.md) section 4 says, the new levels waited on their branch until then.
 
 ## The twelve levels
 Tries are those of the simulated child. "1 in 10" is what one child in ten needs at least.

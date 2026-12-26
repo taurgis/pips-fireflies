@@ -25,17 +25,17 @@ A part is ten levels in one place, in one file: `src/levels/part-01.js` to `part
 | 13 | 121-130 | Roofs | In turn | turn |
 | 14 | 131-140 | Roofs | | turn; round + sleepyhead; mirror |
 | 15 | 141-150 | Roofs | Colour flower | flower |
-| 16 | 151-160 | Crystal cave | | flower + sleepyhead; turn + sleepyhead; twins + three |
-| 17 | 161-170 | Crystal cave | | round + hedgehog; mirror + turn; flower |
-| 18 | 171-180 | Clouds | | twins; flower + hedgehog; round + three |
-| 19 | 181-190 | Clouds | | turn + three; mirror + round; flower + sleepyhead |
-| 20 | 191-200 | Clouds | | twins + three; round + flower; sleepyhead + hedgehog; mirror + three |
+| 16 | 151-160 | Crystal cave | Fences | apart; once with three; turn (155, 158) |
+| 17 | 161-170 | Crystal cave | | round; mirror; mirror + turn; flower; hedgehog + round; apart + round (163); apart + hedgehog (169) |
+| 18 | 171-180 | Clouds | Ticklish lights | ticklish; once with flower and once with round; flower (175, 178) |
+| 19 | 181-190 | Clouds | | turn; mirror; mirror + round; three + turn; apart + twins (183); ticklish + sleepyhead (186); ticklish + three (189) |
+| 20 | 191-200 | Clouds | | twins; round; mirror; mirror + three; hedgehog + sleepyhead; flower + round; apart + hedgehog (193); ticklish + hedgehog (196); ticklish + round (199) |
 
-`twins` is two of one colour, `round` the old firefly, `turn` the lanterns that light in turn. Not together: twins with hedgehog, mirror, sleepyhead or turn, and hedgehog with mirror. At most two ideas in one level, besides limited light.
+`twins` is two of one colour, `round` the old firefly, `turn` the lanterns that light in turn. Not together: twins with hedgehog, mirror, sleepyhead or turn, and hedgehog with mirror. Fences (`apart`) and ticklish lights (`ticklish`) are never in one level, and fences not with the mirror or limited light. At most two ideas in one level, besides limited light.
 
 **The first level of a part with something new** follows [onboarding.md](onboarding.md) section 6: at most two lights to think about, no other new thing, and a `lesson` with `demo`, in which Pip's lines go wrong in exactly the way that shows the rule. Levels 11, 31 and 141 have an example there. The drafts for these places have no lesson yet, and some have three lights.
 
-After part 15 nothing new comes. Parts 16 to 20 live from combinations. Two more ideas for these parts are in [crossing-and-bumping.md](crossing-and-bumping.md): lines that may not cross, in levels 151 to 160 (not 155 and 158), 163, 169, 183 and 193, and lights that giggle when they bump, in levels 171 to 180 (not 175 and 178), 186, 189, 196 and 199.
+Two ideas come late: lines that may not cross in part 16 and lights that giggle when they bump in part 18 ([crossing-and-bumping.md](crossing-and-bumping.md), with the order within those two parts in section 3). Two older levels stay in each of the two as breathers. Parts 17, 19 and 20 live from combinations.
 
 **If an idea is taken out** after the child test, its levels go to twins and hedgehog in the first half, and to turn and flower in the second. The part keeps its number and its place.
 
@@ -118,12 +118,12 @@ A draft that fails is moved, adjusted by hand, or replaced with `npm run levels 
 ## 4. Going live
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
-- **A level number never changes its level** once it is online. Levels that are not in `index.js` yet may still change.
+- **A level number never changes its level** once it is online. Levels that are not in `index.js` yet may still change. One exception: on 2026-12-26 the owner chose to replace 24 levels of parts 16 to 20 with the two late ideas. Solved levels stay solved, and a level left half way that has changed starts afresh.
 - Parts can be drawn long before their ideas are in the game, because the rules and the tool know all ideas.
 - All twenty parts are live. The card after the last level says that the whole night glows, and offers the map. (The card that was to say that more night is coming, while parts were still missing, was not built.)
 
 ## 5. Tests that grow with the levels
 
 - **Every level**, on every push, without a browser: the seven rules above, and the plan played through the real board without a screen.
-- **In the browser, on every push:** levels 1 to 10, and from every other part *show*, *peak* and *feast*, by drawing the plan with a real pointer. In parallel parts.
+- **In the browser, on every push:** levels 1 to 10, and from every other part *show*, *peak* and *feast*, by drawing the plan with a real pointer, and a fence and a bump with a finger, upright and on its side (`tests/e2e/ideas.e2e.mjs`). In parallel parts.
 - **In the browser, all of them:** by hand (`tests/e2e/every-level.hand.mjs`), and before a new block of parts goes live.
