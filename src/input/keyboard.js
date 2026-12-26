@@ -2,7 +2,8 @@
  * @file Drawing with the keyboard, through the same four calls as the finger. A
  * ring shows where the pen is. Arrows move it, Enter or the space bar puts it
  * down and lifts it, a number chooses a light, Escape takes the line back.
- * Buttons keep their own keys, so Go is reached with Tab.
+ * Buttons keep their own keys, so Go is reached with Tab; an arrow takes the
+ * focus back from one.
  */
 
 import './keyboard.css';
@@ -16,6 +17,12 @@ const FINE_STEP = 10;
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 const clamp = (value, max) => Math.min(max, Math.max(0, value));
+
+/** A plain button of the play screen, not one of a card or a dialog: the arrows may leave it. */
+function playButton(target) {
+  const button = target?.closest?.('.play button');
+  return button && !button.getAttribute('role') && !button.closest('[role="dialog"]') ? button : null;
+}
 
 /**
  * @param {HTMLCanvasElement} canvas
@@ -63,11 +70,17 @@ export function createKeyboard(canvas, { onDown, onMove, onUp, onCancel, stops }
 
   function key(/** @type {KeyboardEvent} */ event) {
     if (!free() || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-    // A button, a field or a dialog that has the focus keeps its keys.
+    // A button, a field or a dialog that has the focus keeps its keys. Only an arrow also counts on a
+    // button of the play screen, where Tab leaves the focus: it takes the focus back to the board.
     const target = /** @type {any} */ (event.target);
     const doc = canvas.ownerDocument;
-    if (target && target !== doc.body && target !== doc.documentElement && target !== canvas) return;
     const arrow = ARROWS[event.key];
+    if (target && target !== doc.body && target !== doc.documentElement && target !== canvas) {
+      const left = arrow && playButton(target);
+      if (!left) return;
+      // So that Enter goes to the pen and not to the button.
+      left.blur();
+    }
     if (arrow) {
       if (pen) {
         const step = event.shiftKey ? FINE_STEP : PEN_STEP;

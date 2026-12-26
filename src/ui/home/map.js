@@ -51,7 +51,8 @@ export function createMap({ callbacks, back }) {
     const classes = ['btn home-stop', part.lit ? 'is-lit' : '', part.part === here ? 'is-here' : '', part.part === fresh ? 'is-new' : ''];
     const button = el('button', {
       class: classes.filter(Boolean).join(' '), 'data-key': `part-${part.part}`,
-      'aria-label': `${t(`home.place.${part.place}`)}, ${t('home.levels', { from: levelAt(part.part, 1), to: levelAt(part.part, LEVELS_PER_PART) })}`,
+      // It begins with the numbers one sees, so that somebody who speaks to the device can name it.
+      'aria-label': `${range(part.part)}, ${t(`home.place.${part.place}`)}, ${t('home.levels', { from: levelAt(part.part, 1), to: levelAt(part.part, LEVELS_PER_PART) })}`,
       onClick: () => showPart(part),
     }, [lantern(), el('span', { class: 'home-range', dir: 'ltr', text: range(part.part) })]);
     stops.set(part.part, button);
