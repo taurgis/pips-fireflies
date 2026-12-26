@@ -43,9 +43,9 @@ function partial(/** @type {Arrival[][]} */ visits) {
   const got = [];
   const go = (/** @type {number} */ side) => {
     if (side === visits.length) {
-      const times = got.flatMap((a) => (a ? [a.s] : []));
-      const gap = times.length ? Math.max(...times) - Math.min(...times) : 0;
-      if (times.length > best.size || (times.length === best.size && gap < best.gap)) best = { got: got.slice(), size: times.length, gap };
+      const there = got.flatMap((a) => (a ? [a] : []));
+      const gap = there.length ? Math.max(0, Math.max(...there.map((a) => a.s)) - Math.min(...there.map((a) => a.until))) : 0;
+      if (there.length > best.size || (there.length === best.size && gap < best.gap)) best = { got: got.slice(), size: there.length, gap };
       return;
     }
     for (const arrival of [...visits[side], null]) {
@@ -59,11 +59,12 @@ function partial(/** @type {Arrival[][]} */ visits) {
   return best;
 }
 
-/** The earliest and the latest of a group, with the colour each was counted for. */
+/** Who of a group was gone first and who came last, with the colour each was counted for. */
 function ends(/** @type {(Arrival|null)[]} */ pair, /** @type {Color[]} */ needs) {
-  const list = pair.flatMap((a, side) => (a ? [{ fly: a.fly, s: a.s, color: needs[side] }] : []));
-  list.sort((a, b) => a.s - b.s);
-  return { first: list[0], last: list[list.length - 1] };
+  const list = pair.flatMap((a, side) => (a ? [{ ...a, color: needs[side] }] : []));
+  const first = [...list].sort((a, b) => a.until - b.until)[0];
+  const last = list.filter((a) => a !== first).sort((a, b) => b.s - a.s)[0] ?? first;
+  return { first, last };
 }
 
 /** Which light could bring the missing colour: one of that colour, else one that a flower can paint. */
@@ -106,12 +107,12 @@ function stretch(/** @type {Flight['tracks'][number]} */ track, /** @type {numbe
   return [position(track.path, track.len, start), ...track.path.filter((_, i) => track.len[i] > start && track.len[i] < end), position(track.path, track.len, end)];
 }
 
-/** A light that came after the first one of its group, and where it was when that one arrived. */
+/** A light that came when another of its group had gone, and where it was when that one stopped shining. */
 function apart(/** @type {Level} */ level, /** @type {Flight} */ flight, /** @type {number} */ k) {
   const best = /** @type {NonNullable<Flight['lamps'][number]['best']>} */ (flight.lamps[k].best);
   const { first, last } = ends(best.pair, level.lamps[k].needs);
-  const rest = stretch(flight.tracks[last.fly], first.s, last.s);
-  return { lamp: k, first, s: first.s, other: { fly: last.fly, color: last.color, at: rest[0], rest }, gap: best.gap };
+  const rest = stretch(flight.tracks[last.fly], first.until, last.s);
+  return { lamp: k, first, s: first.until, other: { fly: last.fly, color: last.color, at: rest[0], rest }, gap: best.gap };
 }
 
 /** @returns {Miss} All lights came together, but before the lantern's turn: it went wrong when the last one was there. */
@@ -119,7 +120,8 @@ function order(/** @type {Level} */ level, /** @type {Flight} */ flight, /** @ty
   const n = level.lamps[k].n ?? 1;
   const before = level.lamps.findIndex((lamp) => lamp.n === n - 1);
   const { lamp, first, other, gap } = apart(level, flight, k);
-  return { why: 'order', before, lamp, first, s: first.s + gap, other: { fly: other.fly, color: other.color, at: null }, gap };
+  const { s } = /** @type {NonNullable<Flight['lamps'][number]['best']>} */ (flight.lamps[k].best);
+  return { why: 'order', before, lamp, first, s, other: { fly: other.fly, color: other.color, at: null }, gap };
 }
 
 /** @returns {Miss} What went wrong at one dark lantern. */

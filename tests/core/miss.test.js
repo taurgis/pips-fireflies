@@ -35,6 +35,25 @@ test('too late: who came first, how long it waited, and where the other was then
   assert.ok(Math.hypot(miss.other.rest.at(-1)[0] + 3, miss.other.rest.at(-1)[1]) < 1, 'up to the lantern');
 });
 
+test('circles at the lantern are waiting: the light is there from its first moment to its last', () => {
+  const level = board({ flies: two, lamps: [{ at: [-2, 0], needs: ['yellow', 'blue'] }] });
+  const round = (/** @type {number} */ turns) => Array.from({ length: turns * 12 + 1 }, (_, k) => [-2 + Math.sin((k * Math.PI) / 6), Math.cos((k * Math.PI) / 6)]);
+  const passed = run(level, [[-2, 0]], [[-2, 0]]).flight.lamps[0].visits[0][0];
+  assert.equal(passed.until, passed.s, 'a line that ends there is there once');
+  const short = run(level, [[-2, 0], ...round(1)], [[3, 4], [-2, 0]]);
+  assert.equal(short.miss.why, 'late');
+  assert.equal(short.miss.first.fly, 0);
+  assert.ok(short.miss.first.until - short.miss.first.s > 5, 'it waited for one circle');
+  assert.equal(short.miss.gap, short.flight.lamps[0].best.gap);
+  assert.deepEqual(short.miss.other.at, position(short.lines[1], lengths(short.lines[1]), short.miss.first.until), 'where the other was when it stopped');
+  const long = run(level, [[-2, 0], ...round(2)], [[3, 4], [-2, 0]]);
+  assert.ok(long.flight.ok, 'one more circle and they are together');
+  assert.equal(long.flight.lamps[0].best.gap, 0);
+  // Circles somewhere else are only a longer line.
+  const away = run(level, [[-2, 0], [1, 1], [1, 2], [2, 2], [2, 1]], [[3, 4], [-2, 0]]);
+  assert.equal(away.flight.ok, false);
+});
+
 test('alone: the empty half says which colour, and which light has it', () => {
   const level = board({ flies: two, lamps: [{ at: [-3, 0], needs: ['yellow', 'blue'] }] });
   const { miss } = run(level, [[-3, 0]], [[3, -2]]);

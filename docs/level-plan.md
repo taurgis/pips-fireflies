@@ -91,12 +91,12 @@ A draft that fails is moved, adjusted by hand, or replaced with `npm run levels 
 - 32, 34, 40, 48, 62, 65, 83, 89, 130, 146, 189, 196: a shaky finger wins less than 90% in our second model.
 - 89, 119, 149, 159, 169, 179, 193: one simulated child in ten needs 12 tries or more. Keep at most half of them, and make sure that the help solves it in three steps.
 
-**Exceptions for teaching.** Levels with `idea: 'together'` may have a plan with a detour of up to 4 steps. In part 1 the ranges of the roles do not count, and "nearest first fails" counts only in levels 6, 8 and 9. A `demo` has to fail with the miss it is meant to show. The two levels of part 1 that teach together are not compared for likeness, and a level that teaches (part 1, or with a `demo`) is refused for likeness only for its picture. A level with a `demo` may take 2.2 tries where its role allows fewer. The other tests of [onboarding.md](onboarding.md) section 7 belong to package ON.
+**Exceptions for teaching.** Levels with `idea: 'together'` may have a plan with a detour of up to 6.5 steps, room to draw a figure. In part 1 the ranges of the roles do not count, and "nearest first fails" counts only in levels 7 and 9. A `demo` has to fail with the miss it is meant to show. The two levels of part 1 that teach together are not compared for likeness, and a level that teaches (part 1, or with a `demo`) is refused for likeness only for its picture. A level with a `demo` may take 2.2 tries where its role allows fewer. The other tests of [onboarding.md](onboarding.md) section 7 belong to package ON.
 
 **How the check measures** (`tools/levels/`):
 - Waiting (rule 1) is measured twice. Over the shortest ways it is at most 0.6. The drawn lines of the plan may be at most 1.2 longer than those ways, because a bend that does the waiting is never exact.
 - Tries come from 40 simulated runs. A level is refused only when they are outside its range by more than chance explains (twice the standard error).
-- "Nearest first fails": in *sly* and *peak* with longer lines where needed, in levels 6, 8 and 9 with the straight ways.
+- "Nearest first fails": in *sly* and *peak* with longer lines where needed, in levels 7 and 9 with the straight ways.
 - Rule 7 also wants nothing in a bush or hedge, and every light at least 1 from the lanterns and the other lights.
 - In a part file, the first level of a part with something new needs a `lesson` with `demo`.
 

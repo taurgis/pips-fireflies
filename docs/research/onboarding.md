@@ -2,7 +2,7 @@
 
 Researched on 2026-12-22. The result, level by level, is in [../onboarding.md](../onboarding.md).
 
-**How to read this.** *Measured with children* is a study with the ages it names. *Measured with players* is a study of a game with players of unknown or older age. *Makers' advice* is experience, not a study. *Inferred* is our own conclusion. Most sources were read as a machine summary of the page or paper, so check a figure at its source before quoting it elsewhere. No study tested this game, and no child has played it yet.
+**How to read this.** *Measured with children* is a study with the ages it names. *Measured with players* is a study of a game with players of unknown or older age. *Makers' advice* is experience, not a study. *Inferred* is our own conclusion. Most sources were read as a machine summary of the page or paper, so check a figure at its source before quoting it elsewhere. No study tested this game. A first child test came on 2026-12-26: section 8.
 
 ## 1. In short
 
@@ -91,3 +91,24 @@ Changed when the levels were built, on 2026-12-22: level 7 moved (its card was t
 | A sad sound, a red cross, a lantern that breaks | Section 3 |
 | Skipping levels for a quick child | Numbers jump and a missing step shows later. The levels are short enough instead |
 | Teaching the detour as *the* way | From level 11 on it is not: the order is. So level 6 at once shows the better way to wait |
+
+## 8. After the first child test (2026-12-26)
+
+**What was seen.** A child drew little circles on the end point to make it come out right. Once lights had to visit several lanterns, it was not always clear what was asked. One child, so this says where to look, not how often it happens.
+
+**Measured in the game as it was.** In levels 3 and 4 the early light was given 0.5 to 4 circles at the lantern, with a radius of 0.3 to 1.3. None of them ever won: a light counted once per visit, at its closest point. With the changed rule one circle with a radius of 0.5 or more won in both. The two levels were changed after that, so that a figure of any size fits.
+
+**Lines that got lost.** On a mouse, 7 of 7 lines drawn while Pip was still trying vanished, against 0 of 14 on a board at rest.
+
+**Does that make the game too easy?** Going to the nearest lantern first and circling there as long as needed solves 92 of all 200 levels, but only 3 of the 105 that are made for thinking. A detour of any length was allowed before, so this is no new way to win, only one that is easier to draw. All 200 levels still pass the checker.
+
+| Finding | Source | What it means here (inferred) |
+| --- | --- | --- |
+| Players of Flight Control, where planes follow a drawn line, are told to let planes circle until there is room, and to put a small loop in a line to delay a plane a little | [Tips by Pocket Gamer](https://www.pocketgamer.com/flight-control/20-hot-tips-and-strategies-for-iphone-flight-control/) (makers' and players' advice) | Circling to wait is what people come up with by themselves when they draw paths. The game should honour it |
+| On a touch screen, 29 children of 3 to 5 had to visit several goals. 71% of the younger and 83% of the older ones began with the nearer goal; adults always did | [Study of route choice, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4270727) | Nearest first is the natural habit. In this game it is often wrong, so the order needs an example of its own, and Pip makes that mistake first |
+
+**Not found.** Still no study in which children make two things arrive together by choosing a way.
+
+**What it says about section 7.** "Teaching the detour as *the* way" stays dropped. Circling is honoured but not taught: a first trial taught it, and it felt like a trick beside the game. Pip now asks to draw a figure on the way, which is the same lesson (longer is later) as something to make. Rules 2 and 6 of section 1 stand. A second mistake by Pip, at the order, follows rule 3.
+
+**Not checked.** Whether a child now gets it. The simulated children of section 6 were not run again.

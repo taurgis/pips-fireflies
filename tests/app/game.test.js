@@ -174,6 +174,40 @@ test('a finger during the held picture tells the words once, and draws at once',
   assert.equal(seen.missed.length, 1);
 });
 
+test('a finger that draws while the lights are on a losing way is not lost: they make way, and Pip has his say', async () => {
+  const { game, board, seen, wait, draw, ui } = setUp({ solved: [1, 2, 3] });
+  game.start(3);
+  draw(0, 0);
+  draw(1, 0);
+  ui().onGo();
+  await wait(0.5);
+  const { x, y } = board.screenOf({ fly: 0 });
+  assert.equal(game.down(x, y), false, 'a tap does not stop them');
+  assert.equal(seen.flying.at(-1), true);
+  assert.equal(game.down(300, 640, true), false, 'nor a finger that moves elsewhere');
+  assert.equal(seen.flying.at(-1), true);
+  assert.equal(game.down(x, y, true), true);
+  assert.equal(seen.flying.at(-1), false);
+  assert.equal(seen.missed.length, 1);
+  game.move([{ x: x + 60, y }]);
+  game.up();
+  await wait(4);
+  assert.equal(seen.missed.length, 1, 'said once');
+  assert.equal(seen.syncs.at(-1).ready, true);
+});
+
+test('lights on a winning way fly on, whatever a finger does', async () => {
+  const { game, board, seen, until, wait, draw, ui } = setUp({ solved: [1] });
+  game.start(2);
+  draw(0, 0);
+  draw(1, 0);
+  ui().onGo();
+  await wait(0.5);
+  const { x, y } = board.screenOf({ fly: 0 });
+  assert.equal(game.down(x, y, true), false);
+  await until(() => seen.solved.length);
+});
+
 test('taking a line lets go of no finger: that would put the pen of the keyboard away', () => {
   let released = 0;
   const { game, draw } = setUp({ solved: [1], releaseFingers: () => { released += 1; } });

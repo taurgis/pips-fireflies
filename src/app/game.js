@@ -69,10 +69,12 @@ export function createGame({
   let done = false;
   /** @type {import('../contracts.js').Stroke|null} */
   let stroke = null;
-  /** The line under the finger as it was, and what the finger has heard. */
+  /** The line under the finger as it was. */
   let before = null;
   const spentTold = new Set();
   let flying = false;
+  /** @type {import('../contracts.js').Flight|null} the flight of the child's lines that is on its way */
+  let going = null;
   /** @type {number|null} the light whose line help shows pale */
   let pale = null;
   let mapSound = 0;
@@ -142,6 +144,7 @@ export function createGame({
   function cancel({ drawing = false } = {}) {
     run += 1;
     flying = false;
+    going = null;
     pip.reset();
     globalThis.clearTimeout(mapSound);
     // Letting go would put the pen of the keyboard away, which is what draws this line.
@@ -176,7 +179,7 @@ export function createGame({
     refresh();
   }
 
-  /** Keep the level that is being left, when there is something to go on with. */
+  /** Keep the level that is being left. */
   function keep() {
     if (session && level) kept.leave(level, { session, visit }, worked && !done);
   }
@@ -189,7 +192,7 @@ export function createGame({
   /** The level after this one, and what the solved card can open. */
   const comingUp = () => [level.id + 1, nextLevel(solved(), levels.length), otherLevel(solved(), levels.length)];
 
-  /** What the night map can open: the first level of every part that is open. */
+  /** What the night map can open. */
   const onTheMap = () => PARTS.map((_, part) => levelAt(part + 1, 1)).filter((id) => isOpen(id, solved()));
 
   function fit() {
@@ -215,7 +218,7 @@ export function createGame({
     enter(isNew && !resumed ? level.lesson : undefined);
   }
 
-  /** The figures arrive; then, on a level that is new, Pip shows what there is to show. */
+  /** The figures arrive; then Pip shows what is new. */
   async function enter(lesson) {
     const mine = run;
     ui.hold(true);
@@ -254,8 +257,10 @@ export function createGame({
     // A miss counts when the lights set off, a win when they have arrived.
     if (!flight.ok) visit.launched(flight);
     note();
+    going = flight;
     await launch(flight);
     if (mine !== run) return;
+    going = null;
     if (flight.ok) {
       visit.launched(flight);
       finish();
@@ -284,27 +289,31 @@ export function createGame({
       sound('jar');
       return;
     }
-    // A finished part ends calmly.
     waited(() => board.goodNight());
     mapSound = globalThis.setTimeout(() => sound('map'), MAP_SOUND_MS);
   }
 
   return {
     start,
-    /** For the warm-up behind the start screen: whatever the night map can open, after `here`.
-     * @param {import('../contracts.js').PlaceName} here */
+    /** For the warm-up behind the start screen. @param {import('../contracts.js').PlaceName} here */
     mapAhead: (here) => ahead.places(here, onTheMap()),
-    /** A finger on the board: true when it took a light or a line. */
-    down(x, y) {
+    /** A finger on the board: true when it took a light or a line. `moving`: it came too early, and
+     * draws. A flight that goes wrong makes way for that; one that wins does not. */
+    down(x, y, moving = false) {
       if (!session || done) return false;
       if (pip.demoing) {
         pip.skip();
         return false;
       }
-      if (flying) return false;
-      // The finger may draw at once: the words of the miss come now.
-      pip.skip();
-      const grab = session.grab(board.toGround(x, y), board.unitsFor(FINGER));
+      const grabbed = () => session.grab(board.toGround(x, y), board.unitsFor(FINGER));
+      if (flying) {
+        if (!moving || !going || going.ok || !grabbed()) return false;
+        const missed = explain(level, going);
+        cancel({ drawing: true });
+        ui.missed(missed, session.attempts);
+      }
+      pip.skip(); // the finger may draw at once: the words of the miss come now
+      const grab = grabbed();
       if (!grab) return false;
       cancel({ drawing: true });
       before = session.paths[grab.fly];

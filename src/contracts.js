@@ -42,11 +42,11 @@
  * try, and when the level is solved. `hand`: the light at which a hand shows how to drag, at once.
  * `auto`: the flight starts by itself as soon as every light has a line. `demo`: Pip tries first and
  * misses. He draws `lines` (points like `plan`, one list for each light) and asks the child to mend
- * the line of light `redo`. `wipe`: more than one of his lines is wrong, so he takes them all away
- * again and the child draws the board (level 121).
+ * the line of light `redo`; `show`: a pale line there, with a hand along it. `wipe`: more than one
+ * of his lines is wrong, so he takes them all away again and the child draws the board (level 121).
  */
 /** @typedef {{ idea: string, say?: string, ask?: string, win?: string, hand?: number, auto?: true,
- *              demo?: { lines: Point[][], redo: number, wipe?: true } }} Lesson */
+ *              demo?: { lines: Point[][], redo: number, wipe?: true, show?: Point[] } }} Lesson */
 
 /** @typedef {'show'|'use'|'twist'|'breather'|'stretch'|'sly'|'mix'|'peak'|'feast'} Role */
 
@@ -67,13 +67,14 @@
 
 /* ---------------------------------------------------------------- the rules */
 
-/** One light at one lantern: `s` steps after the start. */
-/** @typedef {{ fly: number, s: number }} Arrival */
+/** One light at one lantern: it comes `s` steps after the start and shines there until step `until`.
+ *  Later than `s` only for a light that flies circles there. */
+/** @typedef {{ fly: number, s: number, until: number }} Arrival */
 
 /**
  * What happens with one lantern. `visits[k]` are the arrivals in the colour `needs[k]`. `best` is
- * the group that comes closest together: `gap` steps apart, in `needs` order, and `s` the moment the
- * last one is there. `best` is null when a colour never comes.
+ * the group that comes closest together, in `needs` order: `gap` steps between the one that was gone
+ * first and the last one that came, and `s` the moment they count. `best` is null when a colour never comes.
  */
 /** @typedef {{ visits: Arrival[][], best: { gap: number, pair: Arrival[], s: number } | null, lit: boolean }} LampResult */
 
@@ -226,8 +227,8 @@
 /** Made by `input/DrawInput.js`: `createDrawInput(canvas, handlers)`. One finger draws, others are
  *  ignored. `onMove` gets every point between two frames. `onCancel`: the system took the finger.
  *  The keyboard uses the same calls; `stops` gives the lights that can be drawn, so that a number
- *  key can choose one. Without it the arrows still reach them. */
-/** @typedef {{ onDown(x: number, y: number): boolean, onMove(points: ScreenPoint[]): void,
+ *  key can choose one. `moving`: a finger that took nothing when it came down has begun to draw. */
+/** @typedef {{ onDown(x: number, y: number, moving?: boolean): boolean, onMove(points: ScreenPoint[]): void,
  *              onUp(): void, onCancel(): void, stops?(): ScreenPoint[] }} DrawHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
 

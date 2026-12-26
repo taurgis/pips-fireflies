@@ -246,6 +246,18 @@ test('in the first levels Pip remarks on what a finger drew', () => {
   assert.equal(short.said(), 'coach.while.further');
 });
 
+test('all lines there and a lantern still waits: Pip names the light, not the button', () => {
+  const at = play(6);
+  const { flies, plan } = level(6);
+  at.draw(0, [flies[0].at, plan[0][0]]);
+  at.draw(1);
+  at.draw(2, [flies[2].at, ...plan[2]]);
+  assert.equal(at.said(), 'coach.while.more');
+  assert.notEqual(at.coach.pulse, 'go');
+  at.draw(0, [flies[0].at, ...plan[0]]);
+  assert.equal(at.said(), null, 'nobody is missing');
+});
+
 test('later, and when the idea is known, he keeps quiet', () => {
   const later = play(6);
   later.draw(0);

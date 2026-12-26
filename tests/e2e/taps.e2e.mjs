@@ -9,7 +9,7 @@ import { arrived, draw, key, quiet, serveGame } from './game.mjs';
 
 const game = serveGame();
 const PHONE = { width: 375, height: 667 };
-const SOLVED = [1, 2, 3, 4, 5, 6];
+const SOLVED = [1, 2, 3, 4, 5, 6, 7];
 
 /** A finger that comes down on a button and slides so far before it lets go. */
 async function slid(page, name, dx, dy = 0) {
@@ -29,9 +29,9 @@ test('a tap that slides a little still counts, one that slides off does not', { 
   await slid(page, 'play', 90);
   assert.equal(await page.locator(key('home')).count(), 0, 'slid far: nothing');
   await slid(page, 'play', 22);
-  await arrived(page, 7);
+  await arrived(page, 8);
   await quiet(page);
-  const [fly, points] = [...LEVELS[6].plan.entries()].find(([, plan]) => plan.length);
+  const [fly, points] = [...LEVELS[7].plan.entries()].find(([, plan]) => plan.length);
   await draw(page, fly, points);
   const undo = () => page.locator(key('undo')).isEnabled();
   assert.equal(await undo(), true);
@@ -60,7 +60,7 @@ test('quick taps on Home open nothing on the start screen that follows', { timeo
   // On a phone the languages stand where Home was.
   const { context, page, problems } = await game.open(PHONE, { solved: SOLVED }, { isMobile: true });
   await page.click(key('play'));
-  await arrived(page, 7);
+  await arrived(page, 8);
   await threeOn(page, 'home');
   await page.waitForSelector(key('play'));
   assert.equal(await page.locator('.modal').count(), 0, 'a dialog came up');

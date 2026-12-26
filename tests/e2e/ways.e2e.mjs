@@ -17,7 +17,7 @@ for (const [name, viewport] of Object.entries({ portrait: PORTRAIT, landscape: L
     await busy(page);
     await quiet(page);
     await shot(page, `${name}-pip-asks`);
-    assert.match(await bubble(page), /langere weg/);
+    assert.match(await bubble(page), /Teken een figuurtje/);
 
     // His lines as they are: too early again.
     await page.click(key('go'));
@@ -43,7 +43,8 @@ for (const [name, viewport] of Object.entries({ portrait: PORTRAIT, landscape: L
     await arrived(page, 3);
     assert.ok(await can(page, 'go'), 'the lines are still there');
     assert.equal(await page.evaluate(() => window.__pip.busy()), false, 'Pip does not try again');
-    await draw(page, 0, LEVELS[2].plan[0]);
+    // One plain way round. The figure of Pip's plan is drawn in tests/e2e/levels-landscape.e2e.mjs.
+    await draw(page, 0, [[0.5, 0.8], LEVELS[2].lamps[0].at]);
     await page.click(key('go'));
     await page.waitForSelector(key('next'), { timeout: 60_000 });
     assert.deepEqual(await solved(page), [1, 2, 3]);
@@ -53,10 +54,10 @@ for (const [name, viewport] of Object.entries({ portrait: PORTRAIT, landscape: L
 }
 
 test('a lantern that stays alone, a step back and a wipe', { timeout: 240_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT, { solved: [1, 2, 3, 4] });
+  const { context, page, problems } = await game.open(PORTRAIT, { solved: [1, 2, 3, 4, 5] });
   await page.click(key('play'));
-  await arrived(page, 5);
-  const [yellow, red, blue] = LEVELS[4].plan;
+  await arrived(page, 6);
+  const [yellow, red, blue] = LEVELS[5].plan;
 
   await draw(page, 0, yellow);
   assert.ok(await can(page, 'undo'));

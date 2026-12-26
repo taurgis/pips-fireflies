@@ -18,7 +18,8 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | Wat het kind na een misser in level 4 verandert | Het *andere* lichtje, of hetzelfde met een langere weg | Het late lichtje krijgt een nog langere weg, of dezelfde lijn komt terug |
 | Tijdens het tekenen | Kijkt naar de andere lichtjes, gaat langzamer of stopt | Kijkt alleen naar de eigen vinger |
 | Level 3, Pips vergissing | Lacht, wijst, of begint te herstellen | Vraagt "heb ik dat gedaan?" |
-| Level 6 | Gaat eerst naar de verre lantaarn, of zegt waarom het de eerste keer niet lukte | Maakt lange kronkels |
+| Level 6 | Tekent Geel vanzelf langs beide lantaarns | Stopt bij de eerste en ziet de andere niet knipperen |
+| Level 9 | Gaat eerst naar de verre lantaarn, of zegt waarom het de eerste keer niet lukte | Draait rondjes bij de dichtstbijzijnde tot Pip helpt |
 
 **Daarna vragen**, in deze volgorde, en stop als het kind genoeg heeft.
 
@@ -26,7 +27,7 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | --- | --- |
 | Wanneer gaat een lantaarn aan? | "Als ze er allebei zijn", in welke woorden ook |
 | (na een misser) Waarom ging deze niet aan? | Eén was te vroeg, of de andere was er nog niet |
-| Wat zou jij Geel nu laten doen? | Een langere weg, wachten, of eerst een andere lantaarn |
+| Wat zou jij Geel nu laten doen? | Een langere weg, een figuurtje, rondjes, wachten, of eerst een andere lantaarn |
 | Leg het spel eens uit aan Pip. | Het woord samen, of een gebaar van twee dingen die elkaar raken |
 | Wat was stom of moeilijk? | Alles is goed |
 
@@ -37,7 +38,7 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | Level 4 lukt niet, maar het kind kan zeggen wat er misging | Het gebaar is het probleem: het gat in levels 3 en 4 kleiner maken |
 | Het kind kan niet zeggen wat er misging | Het plaatje is het probleem: de misser langer vasthouden, of het late lichtje zijn laatste stukje langzaam laten vliegen |
 | "Heb ik dat gedaan?" in level 3 | Pip tekent met zijn eigen poot in plaats van de hand |
-| Kronkelen vanaf level 6 | Een tweede level zoals 6 vóór de rest van level 7 |
+| Rondjes of kronkels vanaf level 9 | Een tweede level zoals 7 ervoor |
 | Verveling in 1 en 2 | Die twee samenvoegen |
 
 ## In English
@@ -56,7 +57,8 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | What the child changes after a miss in level 4 | The *other* light, or the same one with a longer way | The late light gets a longer way too, or the same line comes back |
 | While drawing | Looks at the other lights, slows down or stops | Looks only at its own finger |
 | Level 3, Pip's mistake | Laughs, points, or starts mending | Asks "did I do that?" |
-| Level 6 | Goes to the far lantern first, or says why the first try failed | Makes long squiggles |
+| Level 6 | Draws Yellow past both lanterns by itself | Stops at the first one and does not see the other one blink |
+| Level 9 | Goes to the far lantern first, or says why the first try failed | Circles at the nearest one until Pip helps |
 
 **Ask afterwards**, in this order, and stop when the child has had enough.
 
@@ -64,7 +66,7 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | --- | --- |
 | When does a lantern light up? | "When they are both there", in any words |
 | (after a miss) Why did this one not light up? | One was too early, or the other not there yet |
-| What would you make Yellow do now? | A longer way, wait, or another lantern first |
+| What would you make Yellow do now? | A longer way, a little picture, circles, wait, or another lantern first |
 | Explain the game to Pip. | The word together, or a gesture of two things that meet |
 | What was silly or hard? | Anything |
 
@@ -75,5 +77,5 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | Level 4 fails, but the child can say what went wrong | The gesture is the problem: make the gap in levels 3 and 4 smaller |
 | The child cannot say what went wrong | The picture is the problem: hold the miss longer, or let the late light fly its last piece slowly |
 | "Did I do that?" at level 3 | Pip draws with his own paw instead of the hand |
-| Squiggling from level 6 on | A second level like 6 before the rest of level 7 |
+| Circles or squiggles from level 9 on | A second level like 7 before it |
 | Bored in 1 and 2 | Join them |

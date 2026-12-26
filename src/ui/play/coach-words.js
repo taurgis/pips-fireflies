@@ -15,6 +15,9 @@ import { redoColor } from './ideas/shared.js';
 
 const COLORS = Object.freeze({ yellow: 'yellow', blue: 'blue', red: 'red', green: 'green' });
 
+/** A light that stays at a lantern for so many steps flies circles there. */
+const CIRCLED = 0.6;
+
 /** A line of a level's lesson: it may name any light, and `{redo}` is the one to mend. */
 const lessonLine = (/** @type {Level} */ level, /** @type {string} */ key) => ({ key, colors: { ...COLORS, redo: redoColor(level) } });
 
@@ -56,6 +59,8 @@ function fromPieces(/** @type {Level} */ level, ask) {
 export function missWords(level, miss, paths) {
   const special = fromPieces(level, (idea) => idea.miss?.(miss, level));
   if (special) return special;
+  // It flew circles to wait, only not long enough.
+  if (miss.why === 'late' && miss.first.until - miss.first.s > CIRCLED) return { key: 'coach.miss.round', colors: { first: miss.first.color } };
   // Where the order is the answer, a long way round says more than who came too early.
   const far = ideaOf(level) === 'order' ? detourOf(level, paths) : null;
   if (far !== null) return { key: 'coach.miss.detour', colors: { far: level.flies[far].color } };

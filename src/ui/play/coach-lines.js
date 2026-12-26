@@ -24,15 +24,25 @@ export const drawn = (/** @type {Level} */ level, /** @type {number} */ i) => {
 export const reaches = (/** @type {Level} */ level, /** @type {Path} */ path) => (
   path.some((p) => level.lamps.some((lamp) => dist(p, lamp.at) < REACH)));
 
+/** The lanterns that want this colour and that the line does not come to. */
+const waiting = (/** @type {Level} */ level, /** @type {string} */ color, /** @type {Path} */ path) => (
+  level.lamps.filter((lamp) => lamp.needs.includes(/** @type {any} */ (color)) && !path.some((p) => dist(p, lamp.at) < REACH)));
+
+/** A light that a lantern still waits for with all lines there, or null. Flowers and mirrors have words of their own. */
+export function missing(/** @type {Level} */ level, /** @type {readonly (Path|null)[]} */ paths) {
+  const at = level.flies.findIndex((fly, i) => drawn(level, i) && paths[i] && waiting(level, fly.color, paths[i]).length);
+  return at < 0 ? null : at;
+}
+
 /**
- * Whether the lights leave by themselves (`lesson.auto`): every line is there and each comes to a
- * lantern. A line that ends short can still be taken further.
+ * Whether the lights leave by themselves (`lesson.auto`): every line is there and comes to each
+ * lantern that wants its light. A line that ends short can still be taken further.
  * @param {Level} level @param {readonly (Path|null)[]} paths
  */
 export const goesByItself = (level, paths) => Boolean(level.lesson?.auto) && level.flies.every((fly, i) => {
   if (!drawn(level, i)) return true;
   const path = paths[i];
-  return Boolean(path) && reaches(level, path);
+  return Boolean(path) && !waiting(level, fly.color, path).length;
 });
 
 /**

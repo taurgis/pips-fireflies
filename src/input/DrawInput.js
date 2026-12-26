@@ -2,7 +2,8 @@
  * @file One finger draws on the canvas. Made for a small, unsteady hand: a finger
  * that lands on nothing (a resting palm) takes no turn, a second finger changes
  * nothing, the points of one frame arrive together, and a touch that the system
- * takes away puts the old line back. The keyboard does the same (`keyboard.js`).
+ * takes away puts the old line back. A finger that comes down while the board is
+ * busy is not lost: it asks again as soon as it draws. The keyboard does the same (`keyboard.js`).
  */
 
 import { isZoomed } from '../shared/zoom.js';
@@ -12,12 +13,17 @@ import { createKeyboard } from './keyboard.js';
 /** @typedef {import('../contracts.js').DrawInput} DrawInput */
 /** @typedef {import('../contracts.js').ScreenPoint} ScreenPoint */
 
+/** So far, in CSS pixels, a finger that took nothing has to go before it counts as drawing. */
+const DRAWS = 10;
+
 /** @param {HTMLCanvasElement} canvas @param {DrawHandlers} handlers @returns {DrawInput} */
 export function createDrawInput(canvas, handlers) {
   const { onDown, onMove, onUp, onCancel } = handlers;
   let enabled = true;
   /** @type {number|null} */
   let finger = null;
+  /** @type {{ id: number, x: number, y: number }|null} the last finger that took nothing, and where it came down */
+  let early = null;
   /** @type {ScreenPoint[]} points that wait for the next frame */
   const waiting = [];
   let frame = 0;
@@ -53,24 +59,36 @@ export function createDrawInput(canvas, handlers) {
     if (!enabled || finger !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
     keyboard.stop();
     // Not on a light or a line: it may be a palm, and the next finger still counts.
-    if (!onDown(event.clientX, event.clientY)) return;
+    if (!onDown(event.clientX, event.clientY)) {
+      early = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      return;
+    }
+    take(event);
+    event.preventDefault();
+  };
+  /** From now on this finger draws. */
+  function take(event) {
+    early = null;
     finger = event.pointerId;
     try {
       canvas.setPointerCapture?.(event.pointerId);
     } catch {
       // The pointer is gone already; the line still follows while it is over the canvas.
     }
-    event.preventDefault();
-  };
+  }
   const move = (event) => {
+    if (enabled && finger === null && early?.id === event.pointerId
+      && Math.hypot(event.clientX - early.x, event.clientY - early.y) > DRAWS && onDown(early.x, early.y, true)) take(event);
     if (event.pointerId !== finger) return;
     const all = event.getCoalescedEvents?.();
     push((all?.length ? all : [event]).map((one) => ({ x: one.clientX, y: one.clientY })));
   };
   const up = (event) => {
+    if (event.pointerId === early?.id) early = null;
     if (event.pointerId === finger) letGo(true);
   };
   const lost = (event) => {
+    if (event.pointerId === early?.id) early = null;
     if (event.pointerId === finger) letGo(false);
   };
   // A long press must not open a menu over the line.
@@ -85,6 +103,7 @@ export function createDrawInput(canvas, handlers) {
   };
 
   function release() {
+    early = null;
     if (finger !== null) letGo(false);
     keyboard.stop();
   }
