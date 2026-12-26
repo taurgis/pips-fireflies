@@ -1,6 +1,6 @@
 # Two ideas for later levels: fences and ticklish lights
 
-Design of 2026-12-26. **Status: a trial. The rules, the look, the words and the sounds are written; no level uses them, and the owner has not chosen yet where they go.** Why it looks like this: [research/crossing-and-bumping.md](research/crossing-and-bumping.md). Ten levels that worked in the trial: [`reference/apart-ticklish/levels.js`](reference/apart-ticklish/levels.js).
+Design of 2026-12-26. **Status: a trial. The rules, the look, the words and the sounds are written; no level uses them yet. The owner chose on the same day where they go (section 3).** Why it looks like this: [research/crossing-and-bumping.md](research/crossing-and-bumping.md). Ten levels that worked in the trial: [`reference/apart-ticklish/levels.js`](reference/apart-ticklish/levels.js).
 
 Asked by the owner: only in later levels, lights that bump giggle and the child draws again, and other levels where lines may not cross at all.
 
@@ -36,7 +36,7 @@ Asked by the owner: only in later levels, lights that bump giggle and the child 
 
 Never in levels 1 to 10, and never both in one level.
 
-**Proposal, waiting for the owner's choice:** fences new in part 16 (level 151, crystal cave), ticklish lights new in part 18 (level 171, clouds). They replace 24 levels. The number of levels stays 200.
+**Chosen by the owner on 2026-12-26:** fences new in part 16 (level 151, crystal cave), ticklish lights new in part 18 (level 171, clouds). They replace 24 levels. The number of levels stays 200.
 
 | Part | Fences | Ticklish lights | Stay as they are |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ Why there:
 | Peak | Four lights; the order in which you draw matters | Four lights, three lanterns |
 | Feast | Looks like a maze, every line fits by itself | Looks full, nobody comes near |
 
-**The other places we looked at.** From level 61 and 111: more children meet them, but new things then come in three or four parts in a row. As levels 201 to 220: nothing changes, but few children come that far, and the night map needs two more parts. If the owner chooses one of those, only this section and `FIRST_PART` change.
+**The other places we looked at.** From level 61 and 111: more children meet them, but new things then come in three or four parts in a row. As levels 201 to 220: nothing changes, but few children come that far, and the night map needs two more parts. Not chosen.
 
 **What happens to a child that is already there.** Solved levels stay solved. A level left half way that has changed starts afresh (`core/session/saved.js`). This is an exception to "a level number never changes its level", chosen for these 24.
 
