@@ -18,14 +18,13 @@ export const LEVELS = [
     rocks: [[-1.4, -1.2, -2.6, 1.2, 0.3], [-2.6, 1.2, -1.4, 3.6, 0.3], [1.4, -1.2, 2.6, 1.2, 0.3], [2.6, 1.2, 1.4, 3.6, 0.3]],
     plan: [[[0.25, -1.8], [0, 2.4]], [], [[-0.25, -1.8]]],
   },
-  // A castle gate between two towers: the flower stands in it and a sleeper waits above.
+  // A lantern for two yellows between two stones: the blue light needs a way past them.
   {
-    id: 183, role: 'twist', dots: 2, place: 'clouds', w: 8, h: 10.4,
-    flies: [{ at: [1, -3.5], color: 'yellow' }, { at: [-1, -3.75], color: 'red', asleep: true }, { at: [0, 3.75], color: 'green' }],
-    lamps: [{ at: [-1.95, -2.2], needs: ['green', 'blue'] }, { at: [2.45, -2.2], needs: ['blue', 'red'] }],
-    rocks: [[-2.4, 0, -2.4, 2.4, 0.4], [2.4, 0, 2.4, 2.4, 0.4], [-2.4, 2.4, -1, 2.4, 0.3], [1, 2.4, 2.4, 2.4, 0.3]],
-    flowers: [{ at: [0.5, 0.4], color: 'blue' }],
-    plan: [[[0.5, 0.4], [-1.95, -2.2], [-1, -3.75], [2.45, -2.2]], [[2.45, -2.2]], [[-1.95, -2.2]]],
+    id: 183, role: 'twist', dots: 2, place: 'clouds', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-1.5, 4.2], color: 'yellow' }, { at: [1.5, 4.2], color: 'blue' }, { at: [-3, -1.4], color: 'yellow' }],
+    lamps: [{ at: [0, 1.4], needs: ['yellow', 'yellow'] }, { at: [-1.5, -4.2], needs: ['yellow', 'blue'] }, { at: [1.5, -4.2], needs: ['yellow', 'blue'] }],
+    rocks: [[1.5, 1.4, 0.6], [-1.5, 1.4, 0.6]],
+    plan: [[[0, 1.4], [1.5, -4.2], [-1.5, -4.2]], [[0.58, 1.93], [0.44, 1.4], [2.27, -1.13], [1.5, -4.2], [-0.18, -5.02], [-1.5, -4.2]], [[0, 1.4]]],
   },
   // A seesaw: the two lanterns sit on the high side and the low side of a tipping plank.
   {
@@ -43,14 +42,13 @@ export const LEVELS = [
     rocks: [[0, -0.8, 0, 0.4, 0.55], [-1.7, 3.4, 0.5], [1.7, 3.4, 0.5]],
     plan: [[[0.87, 0.9], [0, -3.1]], [], []],
   },
-  // An arrow of hedges points at the flower, and a sleeper dozes beside it.
+  // Red dozes under the lanterns: Blue wakes it, and then the two must not meet on the way up.
   {
-    id: 186, role: 'sly', dots: 3, place: 'clouds', w: 8, h: 10.4,
-    flies: [{ at: [-2.55, 3.05], color: 'red' }, { at: [-2.75, -4.5], color: 'yellow', asleep: true }],
-    lamps: [{ at: [-2.15, -0.75], needs: ['yellow', 'red'] }, { at: [2.4, -1], needs: ['red', 'blue'] }],
-    rocks: [[0, -1.8, -1.6, 1.6, 0.3], [0, -1.8, 1.6, 1.6, 0.3], [0, -1.8, 0, 1, 0.25]],
-    flowers: [{ at: [-0.5, -3.6], color: 'blue' }],
-    plan: [[[-2.75, -4.5], [-3.59, -3.17], [-2.15, -0.75], [-0.37, -2.45], [2.4, -1]], [[-2.15, -0.75], [-0.5, -3.6], [2.4, -1]]],
+    id: 186, role: 'sly', dots: 3, place: 'clouds', w: 8, h: 10.4, ticklish: true,
+    flies: [{ at: [1.5, -4.2], color: 'yellow' }, { at: [-3, 2.8], color: 'blue' }, { at: [1.5, 2.8], color: 'red', asleep: true }],
+    lamps: [{ at: [0, -1.4], needs: ['blue', 'red'] }, { at: [0, 1.4], needs: ['yellow', 'blue'] }, { at: [3, -1.4], needs: ['yellow', 'red'] }],
+    rocks: [[0, -3.5, 0.8], [2.25, 0.7, 0.6], [-3, -2.8, 0.6]],
+    plan: [[[0, 1.4], [1.5, 2.8], [3.31, 0.7], [3, -1.4]], [[1.5, 2.8], [0, 1.4], [0, -1.4]], [[1.94, -0.1], [0, -1.4], [3, -1.4]]],
   },
   // Two ledges make a winding path, and one lantern waits for the other.
   {
@@ -68,14 +66,13 @@ export const LEVELS = [
     rocks: [[-2.4, -1.4, -1.4, 1.2, 0.25], [2.4, -1.4, 1.4, 1.2, 0.25], [0, 2.4, 0, 3.8, 0.3], [-1.4, 4.2, 1.4, 4.2, 0.3]],
     plan: [[[1.17, -0.69], [0, 0.35]], [], []],
   },
-  // A comb of three teeth: the long ways round it need a flower and a sleeper.
+  // Two big stones over three lanterns close together, one for all three: it gets busy in between.
   {
-    id: 189, role: 'peak', dots: 3, place: 'clouds', w: 8, h: 10.4,
-    flies: [{ at: [-2.25, 4], color: 'green' }, { at: [2.75, 4], color: 'blue', asleep: true }, { at: [-3.5, -3.25], color: 'yellow' }],
-    lamps: [{ at: [-2.65, 0.75], needs: ['green', 'yellow'] }, { at: [0.2, -3], needs: ['green', 'blue'] }, { at: [2.6, 0.5], needs: ['red', 'green'] }],
-    rocks: [[-1.3, 0, -1.3, 2.4, 0.25], [0.6, 0, 0.6, 2.4, 0.25], [-0.4, -0.6, -0.4, 0.4, 0.25]],
-    flowers: [{ at: [2.6, -2.6], color: 'red' }],
-    plan: [[[-2.65, 0.75], [2.75, 4], [2.6, 0.5], [0.2, -3]], [[0.2, -3]], [[-2.65, 0.75], [2.6, -2.6], [2.6, 0.5]]],
+    id: 189, role: 'peak', dots: 3, place: 'clouds', w: 8, h: 10.4, ticklish: true,
+    flies: [{ at: [-1.5, -4.2], color: 'yellow' }, { at: [1.5, -4.2], color: 'blue' }, { at: [1.5, 4.2], color: 'red' }],
+    lamps: [{ at: [-1.5, 0], needs: ['yellow', 'blue', 'red'] }, { at: [1.5, 0], needs: ['blue', 'red'] }, { at: [0, 1.4], needs: ['yellow', 'red'] }],
+    rocks: [[1.5, -2.1, 0.8], [-1.5, -2.1, 0.8], [3, 2.1, 0.6], [-3, 2.1, 0.6]],
+    plan: [[[-0.41, -2.73], [0, 1.4], [-1.5, 0]], [[2.76, -2.1], [2.59, -1.47], [1.5, 0], [-0.04, 0.99], [-1.5, 0]], [[1.5, 0], [0, 1.4], [-1.5, 0]]],
   },
   // A birthday cake with three candles, lit in turn.
   {

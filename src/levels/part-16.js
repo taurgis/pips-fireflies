@@ -1,40 +1,41 @@
-/** @file Levels 151 to 160: the crystal cave, two ideas at a time (docs/level-plan.md). */
+/** @file Levels 151 to 160: the crystal cave, lines that may not cross and two ideas at a time (docs/level-plan.md). */
 
 /** @type {import('../contracts.js').Level[]} */
 export const LEVELS = [
-  // A doorway, and beside it a flower: one light goes through the door and takes the colour there.
+  // Blue's line already lies across the cave: Yellow flies round its end.
   {
-    id: 151, role: 'show', dots: 1, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [-1.25, 4.25], color: 'red' }, { at: [2.5, 3.3], color: 'blue' }],
-    lamps: [{ at: [0, -3.4], needs: ['red', 'yellow'] }],
-    rocks: [[-3.6, 0.8, -1.3, 0.8, 0.35], [1.3, 0.8, 3.6, 0.8, 0.35]],
-    flowers: [{ at: [1.6, -1.4], color: 'yellow' }],
-    plan: [[[0, -3.4]], [[0.61, 1.2], [1.6, -1.4], [0, -3.4]]],
+    id: 151, role: 'show', dots: 1, place: 'cave', w: 8, h: 10.4, warm: 4, apart: true,
+    flies: [{ at: [0.3, 3.6], color: 'yellow' }, { at: [-3.2, 0.6], color: 'blue', given: [[1.5, 0.6], [0, -2.8]] }],
+    lamps: [{ at: [0, -2.8], needs: ['yellow', 'blue'] }],
+    rocks: [],
+    plan: [[[2.7, 1.3], [2.75, -0.1], [0, -2.8]], [[1.5, 0.6], [0, -2.8]]],
+    lesson: { idea: 'apart', demo: { lines: [[[0.3, 1.1]], [[1.5, 0.6], [0, -2.8]]], redo: 0, show: [[2.7, 1.3], [2.75, -0.1], [0, -2.8]] } },
   },
-  // Two lanterns between two pillars, and the one with one dot burns first.
+  // Two stones in the middle: two lines cross at the top lantern, where the fences are open, and part round them.
   {
-    id: 152, role: 'use', dots: 1, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [2.25, -4.5], color: 'green' }, { at: [-2.25, -2.75], color: 'red' }],
-    lamps: [{ at: [0, 1.2], needs: ['green', 'red'], n: 2 }, { at: [0, -2.6], needs: ['green', 'red'], n: 1 }],
-    rocks: [[-2.4, -1.6, -2.4, 0.8, 0.35], [2.4, -1.6, 2.4, 0.8, 0.35]],
-    plan: [[[0, -2.6], [0, 1.2]], [[0, -2.6], [0, 1.2]]],
+    id: 152, role: 'use', dots: 1, place: 'cave', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-1.5, -4.2], color: 'yellow' }, { at: [1.5, -4.2], color: 'blue' }, { at: [-3, -2.8], color: 'red' }],
+    lamps: [{ at: [0, 1.4], needs: ['yellow', 'blue'] }, { at: [0, -2.8], needs: ['blue', 'red'] }],
+    rocks: [[0.75, 0, 0.6], [-0.75, 0, 0.6]],
+    plan: [[[1.74, -0.26], [1.49, 0.7], [0, 1.4]], [[-1.74, -0.25], [-1.48, 0.71], [-0.11, 1.37]], [[-0.12, -2.8]]],
+    lesson: { idea: 'apart' },
   },
-  // Three lanterns above a signpost of hedges, and one of them wants three lights.
+  // Three lanterns round a great stone: take the nearest first, and somebody is fenced in.
   {
-    id: 153, role: 'sly', dots: 3, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [1.75, 3.75], color: 'red' }, { at: [-2.75, -4.75], color: 'yellow' }, { at: [-3.3, -0.7], color: 'red' }, { at: [3.5, 2.75], color: 'blue' }],
-    lamps: [{ at: [0, -3.6], needs: ['blue', 'red', 'red'] }, { at: [-2.4, -2.4], needs: ['yellow', 'red'] }, { at: [2.4, -2.9], needs: ['blue', 'red'] }],
-    rocks: [[0, -1.4, 0, 1.4, 0.3], [-2.4, 0.6, 2.4, 0.6, 0.25]],
-    plan: [[[3, 0.95], [0, -3.6]], [[-2.4, -2.4]], [[-2.4, -2.4], [2.4, -2.9], [0, -3.6]], [[2.4, -2.9], [0, -3.6]]],
+    id: 153, role: 'sly', dots: 2, place: 'cave', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-3, 2.8], color: 'yellow' }, { at: [1.5, -2.8], color: 'blue' }, { at: [3, -4.2], color: 'red' }],
+    lamps: [{ at: [-1.5, 0], needs: ['yellow', 'blue'] }, { at: [0, -1.4], needs: ['yellow', 'red'] }, { at: [3, 0], needs: ['blue', 'red'] }],
+    rocks: [[2.25, 2.1, 0.6], [0.75, 0.7, 0.8], [-2.25, -2.1, 0.6]],
+    plan: [[[-1.5, 0], [0, -1.4]], [[-1.5, 0], [0.75, -0.56], [1.88, -0.72], [3, 0]], [[2.28, -1.52], [0, -1.4], [1.67, -2.06], [3, 0]]],
+    lesson: { idea: 'apart' },
   },
-  // A sleeper lies between two lanterns, and a flower waits under an arch of stones.
+  // A light in every corner and a small stone in the middle: each line has to leave a way for the next.
   {
-    id: 154, role: 'stretch', dots: 3, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [-0.5, 3.25], color: 'blue' }, { at: [-0.25, -2.75], color: 'green', asleep: true }],
-    lamps: [{ at: [-1.75, -3.15], needs: ['red', 'green'] }, { at: [2, -2.9], needs: ['green', 'red'] }],
-    rocks: [[-3.3, 0.4, 0.6], [-1.9, -1.2, 0.6], [1.9, -1.2, 0.6], [3.3, 0.4, 0.6]],
-    flowers: [{ at: [2.6, 1.6], color: 'red' }],
-    plan: [[[2.6, 1.6], [0.98, -0.67], [-1.75, -3.15], [2, -2.9]], [[-1.75, -3.15], [2, -2.9]]],
+    id: 154, role: 'stretch', dots: 2, place: 'cave', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-3, 2.8], color: 'yellow' }, { at: [-1.5, 4.2], color: 'blue' }, { at: [3, -1.4], color: 'red' }, { at: [3, -4.2], color: 'green' }],
+    lamps: [{ at: [-1.5, 0], needs: ['red', 'green'] }, { at: [1.5, 0], needs: ['yellow', 'blue'] }, { at: [-1.5, -4.2], needs: ['red', 'green'] }],
+    rocks: [[0, -1.4, 0.6]],
+    plan: [[[1.5, 0]], [[1.5, 0]], [[-1.5, -4.2], [-1.5, 0]], [[-1.5, -4.2], [-2.71, -1.96], [-1.5, 0]]],
   },
   // A staircase of three lanterns, lit from the bottom step up.
   {
@@ -44,22 +45,21 @@ export const LEVELS = [
     rocks: [[-3.6, -2.2, -1.4, -2.2, 0.35], [1.4, 4, 3.6, 4, 0.35]],
     plan: [[[-2, 2.85], [1.75, -2.6]], [[-2, 2.85]], [[-0.25, 0.25], [1.75, -2.6]]],
   },
-  // A butterfly: four lights in the corners around a body of three lanterns.
+  // Two great stones make a gate: one light goes through it, the other the long way round.
   {
-    id: 156, role: 'twist', dots: 3, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [-3.5, 3], color: 'yellow' }, { at: [3, -4.35], color: 'green' }, { at: [-2.5, -3.5], color: 'yellow' }, { at: [3.5, -2.5], color: 'red' }],
-    lamps: [{ at: [0, -2.6], needs: ['yellow', 'green'] }, { at: [-0.25, 0], needs: ['red', 'yellow', 'yellow'] }, { at: [-0.5, 2.6], needs: ['yellow', 'red'] }],
-    rocks: [[-2.6, 0, 0.8], [2.6, 0, 0.8]],
-    plan: [[[-0.25, 0], [-0.5, 2.6]], [[0, -2.6]], [[0, -2.6], [-0.25, 0]], [[-0.25, 0], [-0.5, 2.6]]],
+    id: 156, role: 'twist', dots: 2, place: 'cave', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-1.5, -2.8], color: 'yellow' }, { at: [1.5, -2.8], color: 'blue' }],
+    lamps: [{ at: [-1.5, 4.2], needs: ['yellow', 'blue'] }, { at: [1.5, 4.2], needs: ['yellow', 'blue'] }],
+    rocks: [[1.5, 2.1, 0.8], [-1.5, 2.1, 0.8]],
+    plan: [[[0.41, 2.73], [1.5, 4.2], [-1.5, 4.2]], [[2.76, 2.1], [2.59, 2.73], [1.5, 4.2], [-0.3, 5.13], [-1.5, 4.2]]],
   },
-  // Two long stalactites, a flower between them and a sleeper up in the corner.
+  // A lantern for three in the corner: yellow, blue and red each need a way in of their own.
   {
-    id: 157, role: 'mix', dots: 2, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [-2.75, 4.5], color: 'green' }, { at: [3.25, -4.5], color: 'yellow', asleep: true }, { at: [3.5, 2.25], color: 'blue' }],
-    lamps: [{ at: [-2.6, -2.6], needs: ['green', 'red'] }, { at: [2.35, -2.35], needs: ['yellow', 'red'] }],
-    rocks: [[-1.3, -4.75, -1.3, -1.8, 0.3], [1.3, -4.75, 1.3, -0.8, 0.3]],
-    flowers: [{ at: [0, 0.85], color: 'red' }],
-    plan: [[[-2.6, -2.6]], [[2.35, -2.35]], [[0, 0.85], [-2.6, -2.6], [1.3, -0.05], [3.25, -4.5], [2.35, -2.35]]],
+    id: 157, role: 'mix', dots: 2, place: 'cave', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-1.5, 2.8], color: 'yellow' }, { at: [1.5, 2.8], color: 'blue' }, { at: [-3, 4.2], color: 'red' }],
+    lamps: [{ at: [-3, -2.8], needs: ['yellow', 'blue', 'red'] }, { at: [3, -2.8], needs: ['blue', 'red'] }],
+    rocks: [[0, 3.5, 0.6], [2.25, 0.7, 0.6], [-2.25, 0.7, 0.6]],
+    plan: [[[-1.19, 0.7], [-1.33, 0.17], [-2.81, -1.14], [-3, -2.8]], [[-3, -2.8], [3, -2.8]], [[-3.31, 0.7], [-4.47, -0.95], [-3, -2.8], [0.11, -1.48], [3, -2.8]]],
   },
   // Two lanterns like two windows, one on each side of a wall, lit one after the other.
   {
@@ -69,21 +69,20 @@ export const LEVELS = [
     rocks: [[0, -2.6, 0, 1.6, 0.35], [-3.6, -1.6, -1.8, -1.6, 0.3], [1.8, -1.6, 3.6, -1.6, 0.3]],
     plan: [[[0, -3.4], [2.5, 0.85]], [[-0.49, 1.74], [-2.5, 0.85], [-0.4, 2.29], [2.5, 0.85]], [[-2.5, 0.85]]],
   },
-  // Three lanterns in a triangle round a crystal, and little light to spend.
+  // A tall stone and four lanterns round it: who is drawn first decides what is left for the others.
   {
-    id: 159, role: 'peak', dots: 3, place: 'cave', w: 8, h: 10.4, light: 14.5,
-    flies: [{ at: [-3.1, 3.2], color: 'green' }, { at: [-2.75, -3.5], color: 'green' }, { at: [2.5, -3.5], color: 'yellow' }, { at: [2.85, 3.35], color: 'blue' }],
-    lamps: [{ at: [0.25, -4.1], needs: ['green', 'yellow', 'green'] }, { at: [-2.5, 1.2], needs: ['green', 'blue'] }, { at: [2.5, 1.2], needs: ['green', 'yellow'] }],
-    rocks: [[0, -0.4, 0.9]],
-    plan: [[[2.5, 1.2], [0.25, -4.1]], [[-1.54, -1.66], [-2.5, 1.2], [0.25, -4.1]], [[3.67, -0.52], [2.5, 1.2], [0.25, -4.1]], [[-2.5, 1.2]]],
+    id: 159, role: 'peak', dots: 3, place: 'cave', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-3, 4.2], color: 'yellow' }, { at: [3, 4.2], color: 'blue' }, { at: [0, -2.8], color: 'red' }],
+    lamps: [{ at: [-1.5, 1.4], needs: ['yellow', 'blue'] }, { at: [1.5, 1.4], needs: ['blue', 'red'] }, { at: [-3, 0], needs: ['yellow', 'red'] }, { at: [3, 0], needs: ['blue', 'red'] }],
+    rocks: [[0, 1.05, 0.9], [1.5, 3.5, 0.8], [-1.5, 3.5, 0.8]],
+    plan: [[[-3, 0], [-1.5, 1.4]], [[2.59, 2.87], [2.13, 2.41], [1.5, 2.24], [0, 2.46], [-0.53, 2.32], [-1.5, 1.4], [-0.53, 2.32], [0, 2.46], [0.53, 2.32], [1.5, 1.4], [3, 0]], [[-3, 0], [0, -0.56], [0.63, -0.39], [1.09, 0.07], [1.5, 1.4], [3, 0]]],
   },
-  // A bouquet: three lanterns open above a stem with its flower.
+  // A heap of stones at the foot looks like a maze, but every line has a way of its own.
   {
-    id: 160, role: 'feast', dots: 1, place: 'cave', w: 8, h: 10.4,
-    flies: [{ at: [-2.75, 1.5], color: 'green' }, { at: [-3, 0], color: 'blue', asleep: true }],
-    lamps: [{ at: [-2.2, -2], needs: ['blue', 'yellow'] }, { at: [0, -3.4], needs: ['blue', 'yellow'] }, { at: [2.2, -2], needs: ['yellow', 'blue'] }],
-    rocks: [[-0.9, 2.4, -0.2, 4.4, 0.25], [0.9, 2.4, 0.2, 4.4, 0.25]],
-    flowers: [{ at: [0, 1.2], color: 'yellow' }],
-    plan: [[[0, 1.2], [-3, 0], [-2.2, -2], [0, -3.4], [2.2, -2]], [[0, -3.4], [2.2, -2]]],
+    id: 160, role: 'feast', dots: 1, place: 'cave', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-3, -2.8], color: 'yellow' }, { at: [3, -2.8], color: 'blue' }, { at: [-3, 4.2], color: 'red' }, { at: [3, 4.2], color: 'green' }],
+    lamps: [{ at: [-3, 1.4], needs: ['blue', 'red'] }, { at: [3, 1.4], needs: ['yellow', 'green'] }, { at: [0, -2.8], needs: ['yellow', 'blue'] }, { at: [0, 1.4], needs: ['red', 'green'] }],
+    rocks: [[-1.5, 3.5, 0.8], [-0.75, 2.8, 0.6], [0, 3.5, 0.8], [0.75, 2.8, 0.6], [1.5, 3.5, 0.8]],
+    plan: [[[0, -2.8], [3, 1.4]], [[0, -2.8], [-3, 1.4]], [[-2.59, 2.87], [-2.13, 2.41], [-1.28, 1.88], [0, 1.4], [-1.35, 0.77], [-3, 1.4]], [[2.59, 2.87], [2.13, 2.41], [1.28, 1.88], [0.26, 2.09], [0, 1.4], [3, 1.4]]],
   },
 ];

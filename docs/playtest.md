@@ -41,6 +41,15 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | Rondjes of kronkels vanaf level 9 | Een tweede level zoals 7 ervoor |
 | Verveling in 1 en 2 | Die twee samenvoegen |
 
+**Later, bij de hekjes en het kietelen** (level 151 en 171, voor een kind dat daar is, of kies het level op de nachtkaart als het open is).
+
+| Waar je op let | Het kwam over | Het kwam niet over |
+| --- | --- | --- |
+| Voor het eerst tegen een hekje | Volgt het met de vinger, of tilt op en gaat eromheen | Duwt door, of denkt dat het spel vastzit |
+| De lijn van een ander zit in de weg | Tekent die ene opnieuw | Wist alles |
+| Na de eerste botsing | Lacht, en tekent één lijn opnieuw | Tikt weer op Start en ziet de bleke lijnen niet |
+| Derde kietellevel | Kijkt tijdens het tekenen naar de anderen | Wordt door elke botsing verrast |
+
 ## In English
 
 **Before, without the child**
@@ -79,3 +88,12 @@ For one adult and one child of about 7. From section 8 of [onboarding.md](onboar
 | "Did I do that?" at level 3 | Pip draws with his own paw instead of the hand |
 | Circles or squiggles from level 9 on | A second level like 7 before it |
 | Bored in 1 and 2 | Join them |
+
+**Later, with the fences and the tickling** (levels 151 and 171, for a child that has got there, or pick the level on the night map once it is open).
+
+| Watch | It landed | It did not |
+| --- | --- | --- |
+| Against a fence for the first time | Follows it with the finger, or lifts and goes around | Pushes on, or thinks the game is stuck |
+| Somebody else's line is in the way | Draws that one again | Wipes everything |
+| After the first bump | Laughs, and draws one line again | Taps Go again and does not see the pale lines |
+| Third ticklish level | Looks at the others while drawing | Is surprised by every bump |

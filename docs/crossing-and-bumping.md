@@ -1,6 +1,6 @@
 # Two ideas for later levels: fences and ticklish lights
 
-Design of 2026-12-26. **Status: the rules, the look, the words and the sounds are in the game (package P1, [report](progress/crossing-P1.md)); no level uses them yet, and the level tools know them (package P2, [report](progress/crossing-P2.md)). The owner chose on the same day where they go (section 3).** Why it looks like this: [research/crossing-and-bumping.md](research/crossing-and-bumping.md). Ten levels that worked in the trial: [`reference/apart-ticklish/levels.js`](reference/apart-ticklish/levels.js).
+Design of 2026-12-26. **Status: the rules, the look, the words and the sounds are in the game (package P1, [report](progress/crossing-P1.md)); the level tools know them (package P2, [report](progress/crossing-P2.md)), twelve levels use fences (package P3, [report](progress/crossing-P3.md)) and twelve use ticklish lights (package P4, [report](progress/crossing-P4.md)), and they are in the game since package P5 ([report](progress/crossing-P5.md)). The owner chose on the same day where they go (section 3).** Why it looks like this: [research/crossing-and-bumping.md](research/crossing-and-bumping.md). Ten levels that worked in the trial: [`reference/apart-ticklish/levels.js`](reference/apart-ticklish/levels.js).
 
 Asked by the owner: only in later levels, lights that bump giggle and the child draws again, and other levels where lines may not cross at all.
 
