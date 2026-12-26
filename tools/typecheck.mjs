@@ -1,6 +1,6 @@
 /**
- * Type check (`npm run typecheck`): src/contracts.js and every file in src/ that
- * names it, with the JSDoc types of the contract. Other files are read for their
+ * Type check (`npm run typecheck`): src/contracts.js, src/contracts-sound.js and every file that
+ * names one of them, with the JSDoc types of the contract. Other files are read for their
  * types, but their own mistakes are not reported, so code taken from the other
  * Pip games stays as it is until it uses a contract.
  */
@@ -14,8 +14,8 @@ const config = ts.readConfigFile(resolve(root, 'tsconfig.json'), ts.sys.readFile
 const { options, fileNames, errors } = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
 const program = ts.createProgram(fileNames, options);
 
-const checked = fileNames.filter((file) => file.endsWith('/src/contracts.js')
-  || readFileSync(file, 'utf8').includes('contracts.js'));
+const checked = fileNames.filter((file) => /\/src\/contracts(-sound)?\.js$/.test(file)
+  || /contracts(-sound)?\.js/.test(readFileSync(file, 'utf8')));
 const found = [
   ...errors,
   ...program.getOptionsDiagnostics(),

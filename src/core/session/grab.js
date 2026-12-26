@@ -14,6 +14,12 @@ import { dist } from '../path.js';
 /** A light whose line the child draws: not the old firefly and not a reflection. */
 export const isDrawn = (/** @type {Level} */ level, /** @type {number} */ i) => !level.flies[i].route && level.flies[i].mirrors === undefined;
 
+/** The lights whose line a child can change so that `flies` go another way: a reflection through its
+ *  friend. A given line and the old firefly are left out. */
+export const changeable = (/** @type {Level} */ level, /** @type {readonly number[]} */ flies) => [
+  ...new Set(flies.map((i) => level.flies[i].mirrors ?? i).filter((i) => isDrawn(level, i) && !level.flies[i].given)),
+];
+
 /**
  * @param {Level} level @param {(Path|null)[]} paths @param {Point} p
  * @param {number} room a fingertip in world units (28 CSS pixels); a light takes at least 1.15

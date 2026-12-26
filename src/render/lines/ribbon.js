@@ -5,22 +5,26 @@
  * units). Everything else follows from distances, so ends are round at any size.
  */
 
-import { NoColorSpace, ShaderMaterial, Vector3, Vector4 } from 'three';
+import { NoColorSpace, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { atlasTexture, GRID } from './atlas.js';
 import { LINE } from './style.js';
 
 /** What a strip is: the dark edge, the light inside it, or both of a pale line. */
 export const KIND = Object.freeze({ edge: 0, light: 1, paleEdge: 2, paleLight: 3 });
 
-const { ribbon, knob, edge, mark, glow, wave, pale } = LINE;
+const { ribbon, knob, edge, mark, glow, wave, pale, fence } = LINE;
 const f = (/** @type {number} */ value) => value.toFixed(4);
+/** Far off the board: a gate that is not there. */
+const NOWHERE = 1e4;
 /** Room for the soft pixel at an edge. */
 const SOFT = 0.03;
+/** Room for the fence beside a line. */
+const FENCE = fence.gap + fence.width + fence.tall;
 /** Half the width of each strip along the line, and at its knob. */
 const REACH = {
-  edge: ribbon.full + edge.width + SOFT,
+  edge: ribbon.full + edge.width + FENCE + SOFT,
   light: ribbon.full + SOFT,
-  knob: knob.radius + edge.width + SOFT,
+  knob: knob.radius + edge.width + FENCE + SOFT,
   glow: ribbon.full + glow.reach,
   knobGlow: knob.radius + glow.reach,
 };
@@ -88,6 +92,9 @@ float passed(float s) {
 const ribbonShader = /* glsl */`${shared}
 uniform float uTime;
 uniform vec3 uInk;
+uniform vec3 uFence;
+uniform float uFenced;
+uniform vec2 uGates[4];
 uniform sampler2D uAtlas;
 
 /** The light's own shape around a point, white with a rim of ink, upright on the screen. */
@@ -131,6 +138,17 @@ void main() {
 
   if (!light) {
     colour = uInk;
+    if (uFenced > 0.5 && kind < 0.5) {
+      // Rails with a post at every half step; none where the line leaves its firefly.
+      float post = abs(mod(s + ${f(fence.post / 2)}, ${f(fence.post)}) - ${f(fence.post / 2)}) - ${f(fence.wide / 2)};
+      float rail = abs(d - ${f(fence.gap + fence.width / 2)}) - ${f(fence.width / 2)};
+      float stake = max(post, abs(d - ${f(FENCE / 2)}) - ${f(FENCE / 2)});
+      float on = clamp(0.5 - min(rail, stake) / pixel, 0.0, 1.0) * step(0.45, s);
+      // At a lantern the fence is open.
+      for (int k = 0; k < 4; k++) on *= step(1.0, distance(vAt, uGates[k]));
+      colour = mix(colour, uFence, on);
+      alpha = max(alpha, on);
+    }
   } else if (kind < 1.5) {
     float deep = clamp(-d / ${f(ribbon.full)}, 0.0, 1.0);
     colour = mix(vColor * 0.8, mix(vColor, vec3(1.0), 0.34), smoothstep(0.0, 0.9, deep));
@@ -178,6 +196,8 @@ export function createRibbon(slots) {
     uniforms: {
       uLines: lines, uTime: { value: 0 }, uAtlas: { value: atlas },
       uInk: { value: new Vector3(...screenColour(edge.color)) },
+      uFence: { value: new Vector3(...screenColour(fence.color)) }, uFenced: { value: 0 },
+      uGates: { value: Array.from({ length: 4 }, () => new Vector2(NOWHERE, NOWHERE)) },
     },
   });
   const soft = new ShaderMaterial({
@@ -197,6 +217,11 @@ export function createRibbon(slots) {
     setTime(seconds) {
       // A whole number of waves, so that a long evening costs no precision.
       body.uniforms.uTime.value = seconds % (wave.length / wave.speed);
+    },
+    /** A fence along every line, open at these places; null for lines without. @param {[number, number][] | null} gates */
+    setFenced(gates) {
+      body.uniforms.uFenced.value = gates ? 1 : 0;
+      body.uniforms.uGates.value.forEach((gate, k) => gate.set(...(gates?.[k] ?? [NOWHERE, NOWHERE])));
     },
     /** @param {boolean} dark */
     setGround(dark) {

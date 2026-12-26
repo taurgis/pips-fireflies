@@ -6,7 +6,8 @@
     "vite.config.js",
     "tests/**/*.{js,mjs}",
     "tools/**/*.{js,mjs}",
-    "src/contracts.js"
+    "src/contracts.js",
+    "src/contracts-sound.js"
   ],
   "ignorePatterns": ["docs/**"],
   "ignoreUnresolvedImports": ["./unsupported.js", "virtual:pwa-register"],

@@ -158,6 +158,8 @@ Five drafts break the rule: 3, 9, 28, 119 and 143. The first two are tiny learni
 - The limit on light is left out in levels 1 to 10, and in every level where it changes nothing. 82 levels keep it.
 - A second model of a shaky finger (`reference/rules/wobble.mjs`, stops missed by up to 0.35, 60 drawings) gives less than 90% on 12 drafts: 32, 34, 40, 48, 62, 65, 83, 89, 130, 146, 189 and 196. Look at those first.
 
+**Added on 2026-12-26:** two more ideas, measured in [crossing-and-bumping.md](crossing-and-bumping.md): lines that may not cross and lights that may not bump. Of the 200 levels as built, 65 have crossing lines in their plan and 79 have lights that would bump.
+
 ## 9. Not proven
 
 - No child has played this. The simulated child changes one thing at random; a real one may be cleverer, or give up sooner. The curve shows which level is harder than another, not how many tries a child really takes.

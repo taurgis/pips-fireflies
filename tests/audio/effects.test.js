@@ -28,6 +28,8 @@ const LIMITS = {
   paint: [0.8, 0.1, 0.18],
   up: [1.1, 0.1, 0.2],
   wake: [1.1, 0.16, 0.29],
+  bump: [0.9, 0.05, 0.4],
+  block: [0.4, 0.05, 0.35],
   late: [0.6, 0.11, 0.19],
   solved: [1.8, 0.27, 0.5],
   map: [1.6, 0.23, 0.48],
@@ -55,7 +57,7 @@ function measure(name, theme, detail = {}) {
 }
 
 test('the sound names are those of the contract, and each has limits here', () => {
-  const contract = readFileSync(join(root, 'src/contracts.js'), 'utf8').match(/@typedef \{([^}]*)\} SoundName/)[1];
+  const contract = readFileSync(join(root, 'src/contracts-sound.js'), 'utf8').match(/@typedef \{([^}]*)\} SoundName/)[1];
   assert.deepEqual([...SOUND_NAMES], contract.split('|').map((name) => name.replaceAll("'", '').trim()));
   assert.deepEqual(Object.keys(LIMITS).sort(), [...SOUND_NAMES].sort());
 });

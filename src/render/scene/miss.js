@@ -12,6 +12,7 @@
  */
 
 import { dist, position } from '../../core/path.js';
+import { changeable } from '../../core/session/grab.js';
 import { IDEAS } from './ideas/index.js';
 
 /** @typedef {import('../../contracts.js').Miss} Miss */
@@ -55,6 +56,9 @@ function holdAt(/** @type {Miss} */ miss, /** @type {import('../../contracts.js'
   return Math.max(s, track.from + track.end);
 }
 
+/** A light whose line the child draws. */
+const canDraw = (/** @type {import('../../contracts.js').Fly} */ fly) => !fly.given && !fly.route && fly.mirrors === undefined;
+
 /** Where light `i` is at step `s`. */
 function placeAt(/** @type {import('../../contracts.js').Flight} */ flight, /** @type {number} */ i, /** @type {number} */ s) {
   const track = flight.tracks[i];
@@ -76,9 +80,9 @@ function pictureOf(miss) {
     }
     // Home again: the light that was too early asks for another line, not the one with the circle.
     if (k === null) {
-      const early = first && level.flies[first.fly];
-      const mine = early && !early.given && !early.route && early.mirrors === undefined;
-      if (why === 'late' && mine) cast.flies[first.fly].ask = Math.max(cast.flies[first.fly].ask ?? 0, blink(time, calm));
+      // One of the two that giggled is to be drawn again; for a reflection that is its friend.
+      if (why === 'bump') for (const i of changeable(level, miss.flies)) cast.flies[i].ask = 1 + blink(time, calm);
+      if (why === 'late' && first && canDraw(level.flies[first.fly])) cast.flies[first.fly].ask = Math.max(cast.flies[first.fly].ask ?? 0, blink(time, calm));
       return;
     }
 

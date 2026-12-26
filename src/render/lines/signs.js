@@ -18,6 +18,8 @@ const BOARD = Object.freeze({ z: 1.02, y: 0.16, h: 0.8, step: 0.66, sign: 0.7 })
 const BOARD_DARK = '#8fa6c4';
 const BOARD_LIT = '#fff6cf';
 const TICK = '#3fbf6a';
+/** The stars of a giggle: white-yellow, not the colour of any light. */
+const LAUGH = '#fff6cf';
 const white = new Color('#ffffff');
 const tint = new Color();
 
@@ -73,6 +75,14 @@ export function createSigns() {
       const spot = { x: first + needs.length * BOARD.step, y: BOARD.y + 0.01, z: at, alpha, face: true };
       quads.add('disc', { ...spot, w: 0.6, color: TICK });
       quads.add('tick', { ...spot, w: 0.46 });
+    },
+    /** Little stars that dance around a light that giggles. */
+    giggle({ x, z, height = 0 }, seconds, still) {
+      for (let n = 0; n < 3; n++) {
+        const a = (still ? 0 : Math.sin(seconds * 5 + n) * 0.25) + (n - 1) * 0.85;
+        const far = 0.78 + (still ? 0 : 0.08 * Math.sin(seconds * 9 + n * 2));
+        quads.add('star', { x: x + Math.sin(a) * far, y: 0.5 + height, z: z - 0.1 - Math.cos(a) * far, w: 0.3, color: LAUGH, turn: a, face: true });
+      }
     },
     /** The shape in the middle of a flower. */
     flower({ x, z, color }) {
