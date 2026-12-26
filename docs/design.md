@@ -79,6 +79,8 @@ The basic rules carry only 20 to 30 levels ([research/levels.md](research/levels
 
 Each idea starts alone, in the first level of a part. These pairs hardly give fair levels and are avoided: two of one colour with hedgehog, mirror, sleepyhead or in turn, and hedgehog with mirror.
 
+Two more are worked out and tried, but in no level yet: fences and ticklish lights ([crossing-and-bumping.md](crossing-and-bumping.md)). In every level there is, lines may cross and lights never bump.
+
 If the child test says that nine ideas are too many, the old firefly or the three colours go first. That is why every idea has files of its own ([architecture.md](architecture.md) section 3).
 
 ## 5. Drawing, help and mistakes
