@@ -19,6 +19,7 @@ import messages from './messages.js';
 import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
 import { createSettle } from './settle.js';
 import { overlap, setSpot, wrapped } from './spots.js';
+import { createSoundOffer } from './sound-offer.js';
 // Last, so that its rules win.
 import './words.css';
 
@@ -53,6 +54,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   const settle = createSettle(document);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
+  /** @type {ReturnType<typeof createSoundOffer>} */
+  let soundOffer;
   /** @type {{ node: HTMLElement, primary: HTMLElement } | null} */
   let card = null;
   /** @type {import('../../contracts.js').Level | null} */
@@ -182,8 +185,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (readable) bubble.setAttribute('title', t('play.readAloud'));
     else bubble.removeAttribute('title');
     speaker.style.display = readable ? '' : 'none';
-    // Sound off: the speaker stays, struck through, to say why nothing is read.
-    speakerOff.style.display = !readable && callbacks.readingSilenced() ? '' : 'none';
+    // Sound off: the speaker stays, struck through, until a tap offers the sound.
+    const offered = soundOffer.show(bubble, read?.text ?? '');
+    speakerOff.style.display = !readable && callbacks.readingSilenced() && !offered ? '' : 'none';
     placePip();
     placeBubble();
   }
@@ -204,9 +208,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   }
 
   function tapBubble() {
-    if (callbacks.canReadAloud()) callbacks.onReadAloud(said);
-    // Without a voice Pip chirps the line again; with sound off that is silent too.
-    else callbacks.onPipSay(said, coach.line?.mood ?? 'talk');
+    soundOffer.tap(said, coach.line?.mood ?? 'talk');
+    render();
   }
 
   /** A change the child asked for: the light bar is full again, Go may stand out. */
@@ -246,6 +249,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       held = false;
       missed = false;
       pip = null;
+      soundOffer = createSoundOffer(callbacks);
       hud = createHud(next, {
         onHome: () => callbacks.onHome(),
         onGo() {
@@ -261,6 +265,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onPip: askPip,
         onBubble: tapBubble,
       });
+      hud.bubble.append(soundOffer.node);
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       root.append(hud.node);
       safe = readSafe();

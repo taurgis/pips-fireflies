@@ -178,7 +178,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - A lantern shows in colour and shape what it wants: glass in two halves, one of each colour (for three colours three panes, leaning towards the camera so that all are seen), and under it a small board with the two shapes, hollow while wanted and filled when that light has been there. A burning lantern has a pale board with a tick.
 - Fireflies have a face at the front and the light at the back, with the shape of their colour on it. A firefly that comes to a lantern rises over it, so that it stays in sight.
 - The lit lanterns of a level play the next notes of one tune that ends on the octave.
-- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
+- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
 - Calm motion (the system's setting or the game's own switch) stops bobbing, wings, confetti, shaking and the wave of light in a line. The flight itself stays, because it shows what happens.
 
 ## 10. The child test

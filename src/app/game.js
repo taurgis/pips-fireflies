@@ -41,6 +41,7 @@ function widest(insets, covers) {
  * @param {() => import('../contracts.js').Rest} deps.restNow
  * @param {(granted: () => void) => void} deps.onMoreTime
  * @param {() => boolean} deps.leftHanded
+ * @param {() => void} deps.onSoundOn the child asked for sound in Pip's bubble
  * @param {(idea: string) => number} deps.known
  * @param {(idea: string, level: number) => void} deps.onKnown
  * @param {() => void} deps.onHome
@@ -52,7 +53,7 @@ function widest(insets, covers) {
  * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
  */
 export function createGame({
-  root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
+  root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded, onSoundOn,
   known, onKnown, onHome, onMap, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
   halfway = { get: () => null, set() {} },
 }) {
@@ -67,8 +68,7 @@ export function createGame({
   /** The child has done something on this level. */
   let worked = false;
   let done = false;
-  /** @type {import('../contracts.js').Stroke|null} */
-  let stroke = null;
+  let stroke = /** @type {import('../contracts.js').Stroke|null} */ (null);
   /** The line under the finger as it was. */
   let before = null;
   const spentTold = new Set();
@@ -116,7 +116,7 @@ export function createGame({
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     readingSilenced: () => reader.silenced(),
-    leftHanded,
+    onSoundOn, leftHanded,
     locate: (what) => board.screenOf(what),
     onPipSay(text, mood) {
       guard(() => audio.pipSay(text, mood));
