@@ -5,11 +5,11 @@ export const LEVELS = [
   // Two little clouds, and Red's line is there already, right across the way Yellow would like to fly.
   {
     id: 171, role: 'show', dots: 1, place: 'clouds', w: 8, h: 10.4, warm: 4, ticklish: true,
-    flies: [{ at: [0, 3.6], color: 'yellow' }, { at: [3.2, 0.4], color: 'red', given: [[-2.3, 0.4], [0, -3]] }],
+    flies: [{ at: [-1.5, 3.6], color: 'yellow' }, { at: [3.2, -0.2], color: 'red', given: [[-2.3, -0.2], [0, -3]] }],
     lamps: [{ at: [0, -3], needs: ['yellow', 'red'] }],
-    rocks: [[-2.8, 2.9, 0.55], [-2.1, 2.6, 0.7], [2.1, 3.9, 0.55], [2.8, 3.6, 0.7]],
-    plan: [[[2.7, 2], [2.5, -0.6], [0, -3]], [[-2.3, 0.4], [0, -3]]],
-    lesson: { idea: 'ticklish', demo: { lines: [[[0, -3]], [[-2.3, 0.4], [0, -3]]], redo: 0, show: [[2.7, 2], [2.5, -0.6], [0, -3]] } },
+    rocks: [[1.6, 3.9, 0.55], [2.3, 3.6, 0.7], [-3.1, -2.6, 0.55], [-2.4, -2.9, 0.7]],
+    plan: [[[1.6, 1.6], [1.8, -1.4], [0, -3]], [[-2.3, -0.2], [0, -3]]],
+    lesson: { idea: 'ticklish', demo: { lines: [[[0, -3]], [[-2.3, -0.2], [0, -3]]], redo: 0, show: [[1.6, 1.6], [1.8, -1.4], [0, -3]] } },
   },
   // Two round stones like eyes: Blue goes from one lantern to the other, and Red has to get past.
   {
