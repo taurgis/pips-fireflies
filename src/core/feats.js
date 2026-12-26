@@ -34,6 +34,9 @@ function way(/** @type {Level} */ level, /** @type {Flight} */ flight) {
   }).sort().join(' ');
 }
 
+/** How far apart the lights of a lantern came there. Circles are a way to wait, not the same moment. */
+const spread = (/** @type {import('../contracts.js').Arrival[]} */ pair) => Math.max(...pair.map((a) => a.s)) - Math.min(...pair.map((a) => a.s));
+
 /** The lines a child drew for this flight. */
 const drawnLines = (/** @type {Level} */ level, /** @type {Flight} */ flight) => flight.tracks.filter((_, i) => isDrawn(level, i)).map((t) => t.path);
 
@@ -93,7 +96,7 @@ export function createVisit(level, from = null) {
         own: thought && alone && own(),
         short: thought && noLine && !!light && drawnLines(level, flight).every((path) => length(path) <= light * 0.75),
         crowd: thought && noLine && level.flies.length >= 4,
-        together: thought && noLine && flight.lamps.every((lamp) => !!lamp.best && lamp.best.gap <= 0.2),
+        together: thought && noLine && flight.lamps.every((lamp) => !!lamp.best && spread(lamp.best.pair) <= 0.2),
         change: thought && noLine && oneChange,
         first: thought && alone && launches === 1,
         again: misses >= 3 && step < 3,

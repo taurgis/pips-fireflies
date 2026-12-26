@@ -1,6 +1,7 @@
 // The rules of ../rules/rules.mjs plus the six ideas of docs/design.md section 4: two lights of one
 // colour, a sleepyhead (`asleep`), a mirror (`mirrors`), an old firefly (`route`), lanterns in turn
-// (`n`) and three colours. Without those fields it answers exactly as the basic rules do.
+// (`n`) and three colours. Without those fields it answers as the basic rules do, but for one thing that a
+// child test asked for: a light that flies circles at a lantern waits there (`stays`).
 import { at, lengths, length, dist } from '../rules/path.mjs';
 
 // Played kindly, checked strictly: a level only gets in when its plan also works with STRICT, so a
@@ -19,6 +20,18 @@ export function passes(path, len, place, reach = REACH) {
     if (d < reach) { if (!best || d < best.d - 0.02) best = { d, s: len[i] }; } else if (best) { out.push(best.s); best = null; }
   }
   if (best) out.push(best.s);
+  return out;
+}
+/** The same for a lantern, with how long the light stays: circles within 1.5 reach of it are a way to
+ *  wait. Without circles `s` and `until` are the same. */
+export function stays(path, len, place, reach = REACH) {
+  const d = path.map((p) => dist(p, place)); const out = [];
+  for (let i = 0; i < path.length; i++) if (d[i] < reach) {
+    let j = i; while (j < path.length && d[j] <= reach * 1.5) j++;
+    let b = i; for (let k = i; k < j; k++) if (d[k] < reach && d[k] < d[b] - 0.02) b = k;
+    const come = len[i] + reach; const gone = j < path.length ? len[j] - d[j] : len[j - 1];
+    out.push({ s: come < len[b] - 0.1 ? come : len[b], until: gone > len[b] + 0.1 ? gone : len[b] }); i = j;
+  }
   return out;
 }
 /** Which colour a light has after s steps: a flower paints it from its closest point on. */
@@ -46,12 +59,12 @@ export function play(level, drawn, { reach = REACH, warm = WARM } = {}) {
   const events = []; from.forEach((s, i) => { if (level.flies[i].asleep && s < Infinity) events.push({ s, type: 'up', fly: i }); });
   const lamps = []; const order = level.lamps.map((_, k) => k).sort((a, b) => (level.lamps[a].n ?? 0) - (level.lamps[b].n ?? 0)); let last = -1; let chain = true;
   for (const k of order) { const l = level.lamps[k];
-    const v = l.needs.map((c) => t.flatMap((a, i) => (a.path.length > 1 && a.from < Infinity ? passes(a.path, a.len, l.at, reach).filter((s) => colourAt(a.hues, s) === c).map((s) => ({ fly: i, s: s + a.from })) : [])));
+    const v = l.needs.map((c) => t.flatMap((a, i) => (a.path.length > 1 && a.from < Infinity ? stays(a.path, a.len, l.at, reach).filter(({ s }) => colourAt(a.hues, s) === c).map(({ s, until }) => ({ fly: i, s: s + a.from, until: Math.min(until, a.hues.find((h) => h.s > s + 1e-6 && h.color !== c)?.s ?? Infinity) + a.from })) : [])));
     // one glow for every time a light is there; a colour wanted twice gives the first light the first half
     v.forEach((list, side) => { const halves = l.needs.flatMap((c, i) => (c === l.needs[side] ? [i] : [])); const lights = [...new Set([...list].sort((a, b) => a.s - b.s).map((x) => x.fly))];
       for (const x of list) if (halves[Math.min(lights.indexOf(x.fly), halves.length - 1)] === side) events.push({ s: x.s, type: 'glow', lamp: k, side }); });
     // one visit for every wish, by different lights; with numbers only after the lantern before it
-    let best = null; const go = (side, got) => { if (side === v.length) { const s = got.map((x) => x.s); const gap = Math.max(...s) - Math.min(...s); const early = l.n > 1 && Math.max(...s) <= last; const score = gap + (early ? 100 : 0); if (!best || score < best.score) best = { gap, early, score, pair: got, s: Math.max(...s) }; return; } for (const x of v[side]) if (!got.some((y) => y.fly === x.fly)) go(side + 1, [...got, x]); };
+    let best = null; const go = (side, got) => { if (side === v.length) { let s = Math.max(...got.map((x) => x.s)); const gone = Math.min(...got.map((x) => x.until)); const gap = Math.max(0, s - gone); if (l.n > 1 && s <= last && gone > last + 0.02) s = last + 0.02; const early = l.n > 1 && s <= last; const score = gap + (early ? 100 : 0); if (!best || score < best.score || (score === best.score && s < best.s)) best = { gap, early, score, pair: got, s }; return; } for (const x of v[side]) if (!got.some((y) => y.fly === x.fly)) go(side + 1, [...got, x]); };
     go(0, []); const lit = !!best && best.gap <= warm && !best.early && (!(l.n > 1) || chain); if (l.n) { chain = lit; if (lit) last = best.s; }
     if (lit) events.push({ s: best.s + 0.01, type: 'lit', lamp: k }); lamps[k] = { visits: v, best, lit }; }
   t.forEach((a, i) => a.hues.slice(1).forEach((h) => events.push({ s: h.s + a.from, type: 'paint', fly: i, color: h.color })));

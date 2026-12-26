@@ -1,6 +1,6 @@
 /** @file Which lanterns light: who visits, which group comes closest together, whose turn it is, and when a glow runs out. */
 
-import { colourAt, passes } from './passes.js';
+import { colourAt, paintedAt, stays } from './passes.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Arrival} Arrival */
@@ -8,10 +8,15 @@ import { colourAt, passes } from './passes.js';
 /** @typedef {import('../../contracts.js').FlightEvent} FlightEvent */
 /** @typedef {import('../../contracts.js').Flight['tracks'][number]} Track */
 
+/** After the lantern before it, a numbered lantern takes a group that is still there so much later. */
+const TURN = 0.02;
+
 /**
  * One visit for every colour the lantern wants, each by a different light, as close together as
- * can be. A group that is there before the lantern's turn counts only when there is no other.
- * @param {Arrival[][]} visits @param {number} turnAfter a group has to end after this step
+ * can be; of those as close, the soonest. `gap` is how long the one that left first was gone when the
+ * last one came: nothing for lights that were there at the same time. A group that has gone before
+ * the lantern's turn counts only when there is no other.
+ * @param {Arrival[][]} visits @param {number} turnAfter a group has to be there after this step
  */
 function closest(visits, turnAfter) {
   /** @type {{ gap: number, pair: Arrival[], s: number, early: boolean, score: number } | null} */
@@ -20,15 +25,18 @@ function closest(visits, turnAfter) {
   const got = [];
   const go = (/** @type {number} */ side) => {
     if (side === visits.length) {
-      let min = Infinity;
-      let max = -Infinity;
+      let gone = Infinity;
+      let s = -Infinity;
       for (const a of got) {
-        min = Math.min(min, a.s);
-        max = Math.max(max, a.s);
+        gone = Math.min(gone, a.until);
+        s = Math.max(s, a.s);
       }
-      const early = max <= turnAfter;
-      const score = max - min + (early ? 100 : 0);
-      if (!best || score < best.score) best = { gap: max - min, pair: got.slice(), s: max, early, score };
+      const gap = Math.max(0, s - gone);
+      // They fly circles until it is the lantern's turn.
+      if (s <= turnAfter && gone > turnAfter + TURN) s = turnAfter + TURN;
+      const early = s <= turnAfter;
+      const score = gap + (early ? 100 : 0);
+      if (!best || score < best.score || (score === best.score && s < best.s)) best = { gap, pair: got.slice(), s, early, score };
       return;
     }
     for (const arrival of visits[side]) {
@@ -54,18 +62,18 @@ function glows(visits, needs) {
     const lights = [...new Set([...list].sort((a, b) => a.s - b.s).map((arrival) => arrival.fly))];
     return list
       .filter(({ fly }) => halves[Math.min(lights.indexOf(fly), halves.length - 1)] === side)
-      .map(({ s }) => ({ s, side }));
+      .map(({ s, until }) => ({ s, until, side }));
   });
 }
 
 /** A glow that nobody answered: one event when it ends, unless the lantern burns by then. */
-function fading(/** @type {{ s: number, side: number }[]} */ shone, /** @type {number} */ warm, /** @type {number} */ litAt, /** @type {number} */ lamp) {
+function fading(/** @type {{ s: number, until: number, side: number }[]} */ shone, /** @type {number} */ warm, /** @type {number} */ litAt, /** @type {number} */ lamp) {
   const all = [...shone].sort((a, b) => a.s - b.s);
   /** @type {FlightEvent[]} */
   const out = [];
-  all.forEach(({ s, side }, i) => {
-    const end = s + warm;
-    if (end < litAt && !(all[i + 1]?.s <= end)) out.push({ s: end, type: 'out', lamp, side });
+  all.forEach(({ until, side }, i) => {
+    const end = until + warm;
+    if (end < litAt && !all.some((next, j) => (j > i ? next.s <= end : j < i && next.until > until))) out.push({ s: end, type: 'out', lamp, side });
   });
   return out;
 }
@@ -86,14 +94,17 @@ export function judgeLamps(level, tracks, reach, warm) {
   for (const k of order) {
     const lamp = level.lamps[k];
     const found = tracks.map((track) => (track.path.length > 1 && track.from < Infinity
-      ? passes(track.path, track.len, lamp.at, reach)
+      ? stays(track.path, track.len, lamp.at, reach)
       : []));
     const visits = lamp.needs.map((color) => {
       /** @type {Arrival[]} */
       const list = [];
       found.forEach((moments, fly) => {
         const track = tracks[fly];
-        for (const s of moments) if (colourAt(track.hues, s) === color) list.push({ fly, s: s + track.from });
+        for (const { s, until } of moments) {
+          if (colourAt(track.hues, s) !== color) continue;
+          list.push({ fly, s: s + track.from, until: Math.min(until, paintedAt(track.hues, s)) + track.from });
+        }
       });
       return list;
     });

@@ -24,7 +24,7 @@ function inTime(level, flight, miss) {
   return needs.flatMap((color, side) => {
     if (side === firstSide) return [];
     const [visit] = flight.lamps[miss.lamp].visits[side]
-      .filter(({ fly, s }) => !taken.has(fly) && Math.abs(s - miss.first.s) <= warm)
+      .filter(({ fly, s, until }) => !taken.has(fly) && s - miss.first.until <= warm && miss.first.s - until <= warm)
       .sort((a, b) => Math.abs(a.s - miss.first.s) - Math.abs(b.s - miss.first.s));
     if (!visit) return [];
     taken.add(visit.fly);
