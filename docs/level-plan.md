@@ -35,7 +35,7 @@ A part is ten levels in one place, in one file: `src/levels/part-01.js` to `part
 
 **The first level of a part with something new** follows [onboarding.md](onboarding.md) section 6: at most two lights to think about, no other new thing, and a `lesson` with `demo`, in which Pip's lines go wrong in exactly the way that shows the rule. Levels 11, 31 and 141 have an example there. The drafts for these places have no lesson yet, and some have three lights.
 
-After part 15 nothing new comes. Parts 16 to 20 live from combinations. Two more ideas for these parts, lines that may not cross and lights that giggle when they bump, are worked out but not built in: [crossing-and-bumping.md](crossing-and-bumping.md).
+After part 15 nothing new comes. Parts 16 to 20 live from combinations. Two more ideas for these parts are in [crossing-and-bumping.md](crossing-and-bumping.md): lines that may not cross, not built in yet, and lights that giggle when they bump, in levels 171 to 180 (not 175 and 178), 186, 189, 196 and 199.
 
 **If an idea is taken out** after the child test, its levels go to twins and hedgehog in the first half, and to turn and flower in the second. The part keeps its number and its place.
 
