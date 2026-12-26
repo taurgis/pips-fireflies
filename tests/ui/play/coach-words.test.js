@@ -7,7 +7,7 @@ import { LEVELS as OPENING } from '../../../src/levels/part-01.js';
 import { LEVELS as GLOW } from '../../../src/levels/part-02.js';
 import { LEVELS as HEDGEHOG } from '../../../src/levels/part-04.js';
 import coachMessages from '../../../src/ui/play/coach-messages.js';
-import { detourOf, goesByItself, REACH } from '../../../src/ui/play/coach-lines.js';
+import { detourOf, goesByItself, missing, REACH } from '../../../src/ui/play/coach-lines.js';
 import { helpWords, ideaOf, lessonWords, missWords } from '../../../src/ui/play/coach-words.js';
 import { IDEAS } from '../../../src/ui/play/ideas/index.js';
 import { readLine } from '../../../src/ui/play/line.js';
@@ -24,6 +24,21 @@ const none = [null, null, null, null];
 
 test('after a late light: who was there, and who was not', () => {
   assert.equal(text(missWords(level(4), late, none)), 'Geel was er al. Blauw was nog hier.');
+});
+
+test('a light that flew circles, only not long enough', () => {
+  const circled = { ...late, first: { ...late.first, until: 5 } };
+  assert.equal(missWords(level(4), circled, none).key, 'coach.miss.round');
+  assert.deepEqual(missWords(level(4), circled, none).colors, { first: 'yellow' });
+  assert.equal(missWords(level(4), { ...late, first: { ...late.first, until: 3.2 } }, none).key, 'coach.miss.late', 'a bend is no circle');
+});
+
+test('a lantern that still waits for a light, with all lines there', () => {
+  const six = level(6);
+  const lines = six.plan.map((points, i) => [six.flies[i].at, ...points]);
+  assert.equal(missing(six, lines), null);
+  assert.equal(missing(six, [lines[0].slice(0, 2), lines[1], lines[2]]), 0);
+  assert.equal(missing(six, [lines[0], lines[1], [six.flies[2].at, [-3, 0]]]), 2);
 });
 
 test('a colour that never came: the lantern wants two, or three', () => {
@@ -67,20 +82,20 @@ test('the other two kinds of miss still get words', () => {
 });
 
 test('where the order is the answer, a long way round is said first', () => {
-  const six = level(6);
-  const [from] = six.flies.map((f) => f.at);
+  const seven = level(7);
+  const [from] = seven.flies.map((f) => f.at);
   const squiggle = [from, [3.5, 4.5], [-3.5, -4.5], [3.5, -4.5], [-2.3, 3.1]];
-  assert.equal(detourOf(six, [squiggle]), 0);
-  assert.equal(detourOf(six, [[from, ...six.plan[0]]]), null);
-  assert.equal(text(missWords(six, late, [squiggle])), 'Geel maakt een grote omweg. Kan het korter?');
+  assert.equal(detourOf(seven, [squiggle]), 0);
+  assert.equal(detourOf(seven, [[from, ...seven.plan[0]]]), null);
+  assert.equal(text(missWords(seven, late, [squiggle])), 'Geel maakt een grote omweg. Kan het korter?');
   // in levels 3 and 4 the longer way is the answer
   assert.equal(missWords(level(4), late, [[level(4).flies[0].at, [3.5, -4], [-3.5, 4]]]).key, 'coach.miss.late');
 });
 
 test('the words of each step of help', () => {
-  assert.equal(text(helpWords(level(4), { step: 1, lamp: 0 }, late)), 'Geel is te vroeg. Een langere weg?');
+  assert.equal(text(helpWords(level(4), { step: 1, lamp: 0 }, late)), 'Geel is te vroeg. Teken een figuurtje!');
   assert.equal(text(helpWords(level(4), { step: 1, lamp: 0 }, null)), 'Begin eens bij deze lantaarn.');
-  assert.equal(text(helpWords(level(6), { step: 1, lamp: 0 }, late)), 'Deze lantaarn kan als eerste aan.');
+  assert.equal(text(helpWords(level(7), { step: 1, lamp: 0 }, late)), 'Deze lantaarn kan als eerste aan.');
   assert.equal(text(helpWords(level(6), { step: 2, fly: 0, path: [] }, late)), 'Teken Geel maar over mijn lijn.');
   assert.equal(text(helpWords(level(6), { step: 3, paths: [] }, late)), 'Zo kan het. Druk op Start!');
   // a game that gives only the number
@@ -88,7 +103,7 @@ test('the words of each step of help', () => {
 });
 
 test('the save counts per idea, also on a level without a lesson', () => {
-  assert.deepEqual(OPENING.map(ideaOf), ['draw', 'start', 'together', 'together', 'on', 'order', 'on', 'order', 'order', 'party']);
+  assert.deepEqual(OPENING.map(ideaOf), ['draw', 'start', 'together', 'together', 'on', 'on', 'order', 'on', 'order', 'party']);
   assert.equal(ideaOf(level(12)), 'glow');
   assert.equal(ideaOf({ ...level(6), lesson: undefined, light: undefined }), 'order');
 });

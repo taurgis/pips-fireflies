@@ -136,11 +136,11 @@ test('the night map, settings and grown-ups still scroll; the corner and privacy
 });
 
 test('a child who keeps tapping where Go was still sees the card', { timeout: 180_000 }, async () => {
-  const { context, page, problems } = await game.open(PHONE, { solved: [1, 2, 3, 4, 5, 6] });
+  const { context, page, problems } = await game.open(PHONE, { solved: [1, 2, 3, 4, 5, 6, 7] });
   await page.click(key('play'));
-  await arrived(page, 7);
+  await arrived(page, 8);
   await quiet(page);
-  for (const [fly, points] of LEVELS[6].plan.entries()) await draw(page, fly, points);
+  for (const [fly, points] of LEVELS[7].plan.entries()) await draw(page, fly, points);
   // How long a test machine takes between two taps of its own differs too much to
   // go by. So the page taps Next itself the moment the card stands, and its clock
   // says a tenth of a second after the last tap: a finger that was still tapping.
@@ -164,7 +164,7 @@ test('a child who keeps tapping where Go was still sees the card', { timeout: 18
   await page.waitForFunction(() => window.__tapped, null, { timeout: 90_000 });
   // Had a tap counted, the next level would be there and the card gone.
   await page.waitForTimeout(600);
-  assert.equal(await page.evaluate(() => window.__pip.level()), 7, 'still level 7');
+  assert.equal(await page.evaluate(() => window.__pip.level()), 8, 'still level 8');
   assert.equal(await page.locator(key('next')).count(), 1, 'the card is still there');
   // Once the finger rests, a tap counts at once.
   await page.touchscreen.tap(...Object.values(await middle(page, key('next'))));

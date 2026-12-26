@@ -77,9 +77,16 @@ test("Pip draws his two lines one after the other, then they fly and Yellow is a
   assert.equal(pulses(board, 0), true, 'the light to mend asks');
   assert.equal(pulses(board, 1), false);
   assert.deepEqual(board.pictured().traces.map((t) => t?.path.length > 1), [true, true, false, false], 'his lines stay');
+  const [x, z] = three.lamps[0].at;
+  assert.ok(reach(board, 0, [x, z], 6) > 1, 'a hand goes round the lantern');
+  assert.ok(board.pictured().guide?.path.some((p) => Math.hypot(p[0] - x, p[1] - z) > 1), 'along a pale line');
+  // as the game does at the next touch
   await board.teach(null);
+  await board.miss(null);
   play(board, 0.1);
   assert.equal(pulses(board, 0), false);
+  assert.equal(figures(board).hand, null);
+  assert.equal(board.pictured().guide, null);
   board.dispose();
 });
 
@@ -93,7 +100,7 @@ test('a tap skips to the question: both lines are there and Yellow asks', async 
   const traces = board.pictured().traces;
   assert.ok(traces[0] && traces[1]);
   assert.equal(pulses(board, 0), true);
-  assert.equal(figures(board).hand, null);
+  assert.ok(figures(board).hand, 'and the hand shows how');
   board.dispose();
 });
 

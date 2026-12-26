@@ -17,7 +17,7 @@ for (const [name, viewport] of Object.entries({ portrait: PORTRAIT, landscape: L
     await busy(page);
     await quiet(page);
     await shot(page, `${name}-pip-asks`);
-    assert.match(await bubble(page), /langere weg/);
+    assert.match(await bubble(page), /Teken een figuurtje/);
 
     // His lines as they are: too early again.
     await page.click(key('go'));
@@ -53,10 +53,10 @@ for (const [name, viewport] of Object.entries({ portrait: PORTRAIT, landscape: L
 }
 
 test('a lantern that stays alone, a step back and a wipe', { timeout: 240_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT, { solved: [1, 2, 3, 4] });
+  const { context, page, problems } = await game.open(PORTRAIT, { solved: [1, 2, 3, 4, 5] });
   await page.click(key('play'));
-  await arrived(page, 5);
-  const [yellow, red, blue] = LEVELS[4].plan;
+  await arrived(page, 6);
+  const [yellow, red, blue] = LEVELS[5].plan;
 
   await draw(page, 0, yellow);
   assert.ok(await can(page, 'undo'));

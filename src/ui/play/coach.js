@@ -10,7 +10,7 @@
 
 import { registerMessages } from '../../i18n/index.js';
 import messages from './coach-messages.js';
-import { drawn, reaches } from './coach-lines.js';
+import { drawn, missing, reaches } from './coach-lines.js';
 import { helpWords, ideaOf, lessonWords, missWords } from './coach-words.js';
 
 registerMessages('coach', messages);
@@ -25,6 +25,8 @@ const PASSING = 3.5;
 const STAYING = 8;
 /** Up to this level Pip also remarks on what the child does. */
 const OPENING = 4;
+/** And up to this one he says it when a lantern still waits for a light. */
+const PLACES = 10;
 
 /** @typedef {import('./line.js').PlayLine} PlayLine */
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -112,7 +114,7 @@ export function createCoach(callbacks) {
     left = seconds;
   }
 
-  const remark = (/** @type {string} */ name) => show({ key: `coach.while.${name}` });
+  const remark = (/** @type {string} */ name, /** @type {PlayLine['colors']} */ colors = undefined) => show({ key: `coach.while.${name}`, ...(colors && { colors }) });
 
   /** One step further, and what Pip says with it. */
   function takeStep() {
@@ -153,9 +155,13 @@ export function createCoach(callbacks) {
 
   /** Words about what a finger just drew, in the first levels. */
   function afterStroke(changed) {
-    if (level.id > OPENING) return;
+    if (level.id > PLACES) return;
     const paths = lines();
-    if (changed.some((i) => paths[i] && !reaches(level, paths[i]))) remark('further');
+    // With one light to draw or all lines there: who is still wanted somewhere?
+    const open = visit.drawn < visit.total ? null : missing(level, paths);
+    if (open !== null && reaches(level, paths[open])) remark('more', { one: level.flies[open].color });
+    else if (level.id > OPENING) return;
+    else if (changed.some((i) => paths[i] && !reaches(level, paths[i]))) remark('further');
     else if (!isFresh() || level.lesson?.auto) return;
     else if (visit.ready) remark('ready');
     else if (visit.drawn < visit.total) remark('nice');

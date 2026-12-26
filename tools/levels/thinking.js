@@ -109,9 +109,9 @@ export function roleFaults(/** @type {Thought} */ thought) {
   const { level, known, tries: mean, noise } = thought;
   const part = partOf(level.id);
   const faults = [];
-  // part 1 has no ranges; in three of its levels the straight lines to the nearest lantern fail
+  // part 1 has no ranges; in two of its levels the straight lines to the nearest lantern fail
   if (part === 1) {
-    if ([6, 8, 9].includes(level.id) && known.nearest?.straight) faults.push('nearest lantern first works, it has to fail here');
+    if ([7, 9].includes(level.id) && known.nearest?.straight) faults.push('nearest lantern first works, it has to fail here');
     return faults;
   }
   const { lights, lamps, tries: range } = rangeOf(level.role, part);

@@ -74,7 +74,13 @@ function pictureOf(miss) {
       const [x, z] = level.flies[other.fly].at;
       cast.circle = { x, z };
     }
-    if (k === null) return;
+    // Home again: the light that was too early asks for another line, not the one with the circle.
+    if (k === null) {
+      const early = first && level.flies[first.fly];
+      const mine = early && !early.given && !early.route && early.mirrors === undefined;
+      if (why === 'late' && mine) cast.flies[first.fly].ask = Math.max(cast.flies[first.fly].ask ?? 0, blink(time, calm));
+      return;
+    }
 
     const lamp = miss.lamp === undefined ? null : cast.lamps[miss.lamp];
     const firstSide = lamp && first ? lamp.needs.indexOf(first.color) : -1;
@@ -83,9 +89,11 @@ function pictureOf(miss) {
       const left = calm ? 0.6 : Math.max(0, 1 - k / RING_GONE);
       lamp.had = lamp.needs.map((_, j) => (j === firstSide ? Math.min(1, left * 3) : lamp.had?.[j] ?? 0));
       lamp.ring = left > 0 ? { color: first.color, left } : null;
-      // It stands there and waits, also when the picture holds later.
+      // It stands there and waits, also when the picture holds later, and dozes off with its glow.
       const fly = cast.flies[first.fly];
-      [fly.x, fly.z] = placeAt(flight, first.fly, first.s);
+      [fly.x, fly.z] = placeAt(flight, first.fly, first.until);
+      fly.light = left;
+      fly.asleep = left <= 0;
     }
     if (lamp && why === 'alone' && other) {
       const side = lamp.needs.findIndex((color, j) => color === other.color && j !== firstSide && !(lamp.had?.[j] > 0));

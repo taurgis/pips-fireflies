@@ -40,7 +40,7 @@ These are exact. [`reference/rules/`](reference/rules/) implements them, and `no
 
 **Lines.** A line starts at its firefly and may end anywhere. It may pass the same lantern twice. A light without a line stays at home. A line slides past bushes, stones and long hedges and never fails on them: it stays 0.42 from their edge, and 0.45 from the edge of the board.
 
-**Lantern.** It wants two lights, usually of different colours. A light is *at* a lantern when its line comes within 1.0; the moment is its closest point. The first light keeps the lantern warm for 2 steps (a little longer in a few of the first levels, `level.warm`). If the other is there within that time, before or after, the lantern lights up and stays lit. It counts at any visit, by any two different lights of the right colours.
+**Lantern.** It wants two lights, usually of different colours. A light is *at* a lantern when its line comes within 1.0; the moment is its closest point. **A light that flies circles there stays there:** it is at the lantern from the moment it comes until it goes more than 1.5 away or its line ends, so circling is a way to wait. A line that only passes is there for one moment. When a light leaves or its line ends, it keeps the lantern warm for 2 more steps (a little longer in a few of the first levels, `level.warm`), and then goes dark. If the other is there within that time, before or after, the lantern lights up and stays lit. It counts at any visit, by any two different lights of the right colours.
 
 **Sleeping hedgehog.** One light at a time may pass within 1.2 of it. When two are there at the same moment it wakes, and the night has to be tried again.
 
@@ -100,7 +100,7 @@ If that proves too busy in the child test: show only the lights that share a lan
 
 | What happened | The board shows |
 | --- | --- |
-| Too far apart (`late`) | The early light waits at its lantern, and a ring around it shrinks. A white circle stands around the late light, on its line, and the piece it still had to fly blinks |
+| Too far apart (`late`) | The early light waits at its lantern, a ring around it shrinks, and it dozes off. A white circle stands around the late light, on its line, and the piece it still had to fly blinks |
 | A light never came (`alone`) | The early light waits; the empty part of the lantern blinks in the shape that is missing |
 | It never came because its light ran out | It stands dark at the end of its line; the rest of the way blinks |
 | The hedgehog woke (`wake`) | The hedgehog sits up, its circle turns red, both lights stand still in it |

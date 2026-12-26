@@ -14,7 +14,7 @@ import { SHAPE_OF } from './atlas.js';
 import { createQuads } from './quads.js';
 
 /** A board stands this far down the screen from its lantern. */
-const BOARD = Object.freeze({ z: 0.92, y: 0.16, h: 0.58, step: 0.44, sign: 0.46 });
+const BOARD = Object.freeze({ z: 1.02, y: 0.16, h: 0.8, step: 0.66, sign: 0.7 });
 const BOARD_DARK = '#8fa6c4';
 const BOARD_LIT = '#fff6cf';
 const TICK = '#3fbf6a';
@@ -56,7 +56,7 @@ export function createSigns() {
     lamp({ x, z, needs, had, lit = 0, blink, alpha = 1 }) {
       const burns = lit > 0.5;
       const places = needs.length + (burns ? 1 : 0);
-      const width = places * BOARD.step + 0.22;
+      const width = places * BOARD.step + 0.24;
       const at = z + BOARD.z;
       board(x, BOARD.y, at, width, burns ? BOARD_LIT : INK, alpha);
       if (!burns) board(x, BOARD.y, at, width - 0.07, BOARD_DARK, 0.18 * alpha);
@@ -71,8 +71,8 @@ export function createSigns() {
       });
       if (!burns) return;
       const spot = { x: first + needs.length * BOARD.step, y: BOARD.y + 0.01, z: at, alpha, face: true };
-      quads.add('disc', { ...spot, w: 0.44, color: TICK });
-      quads.add('tick', { ...spot, w: 0.34 });
+      quads.add('disc', { ...spot, w: 0.6, color: TICK });
+      quads.add('tick', { ...spot, w: 0.46 });
     },
     /** The shape in the middle of a flower. */
     flower({ x, z, color }) {
