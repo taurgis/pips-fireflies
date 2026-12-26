@@ -19,7 +19,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/store.test.js`. A save of before has to load |
 | Figures and places | `src/render/figures/`, `src/render/places/`; see them in `tools/gallery.html` and `tools/places.html` | `tests/render/`, which holds the budgets |
 | Pip | Pip himself, the model shapes and the soft-toy look are not here but in [pips-engine](https://github.com/taurgis/pips-engine): change them there, then the commit in `package.json`, and run `npm install`. Where he sits and what he turns to is `render/places/anchors.js` and `render/scene/host.js` | `tests/render/scene/gaze.test.js`. Look at him on the board and on the start screen |
-| Sound and music | `src/audio/`; listen in `tools/sounds.html` | `tests/audio/` |
+| Sound and music | Tunes, themes and effects: `src/audio/`; listen in `tools/sounds.html`. How they are played is the shared engine's (`pips-engine/audio/`): a change there is a change of the engine | `tests/audio/`; a new engine version: `npm run compare:sound` in the engine |
 | Name, icons, launch images, pictures for the install window and the README | `tools/brand/`, then `npm run images` | look at every picture |
 
 After a change of a screen, the board or `app/`: `npm run verify`, `npm run e2e`, and pictures at 375x667 and 1024x768 that you look at.

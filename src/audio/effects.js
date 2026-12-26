@@ -1,5 +1,5 @@
-// Sound effects as *pure plans*: (name, theme, rng, detail) -> list of steps.
-// A step is { type: 'note'|'noise'|'whoosh'|'pop'|'glide', at (s from now), ... }.
+// The book of this game's sound effects, by name: (k, rng, detail) -> list of steps. How a step is
+// made and a plan played is the engine's (`pips-engine/audio/steps.js` and `effects.js`).
 // Every pitch comes from the pentatonic scale of the theme that is playing, so
 // effects are always in key with the music. Small seeded jitter keeps repeated
 // sounds from feeling mechanical. Levels are low on purpose: nothing here may
@@ -7,14 +7,10 @@
 //
 // Arriving together is one phrase in two halves: 'glow' is a note that hangs,
 // 'lit' closes its chord, and 'out' lets the hanging note die away.
-//
-// Two rules hold for every recipe. Two voices never start on one pitch at the
-// same moment, because they can cancel each other. And every sound has enough
-// above 500 Hz to be heard on a phone.
 
-import { scaleNote, midiToFrequency } from './music/theory.js';
-import { harmonyTonic } from './music/composer.js';
-import { playVoice, playWhoosh, playPop, playGlide, playNoise, soundingLength } from './music/voices.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { createEffects } from 'pips-engine/audio/effects.js';
+import { note, noise, pop, glide, whoosh } from 'pips-engine/audio/steps.js';
 
 /** @type {ReadonlyArray<import('../contracts-sound.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
@@ -43,18 +39,6 @@ export function lanternNote(nth, of) {
   const place = Math.min(total, Math.max(1, nth ?? total));
   return LANTERN_TUNE[Math.min(LANTERN_TUNE.length - 1, total - place)];
 }
-
-/** Note `index` of the major pentatonic scale in the theme's key; index 0 lies around C5. */
-export function keyNote(theme, index, octaveShift = 0) {
-  return scaleNote('pentatonic', harmonyTonic(theme) + 24 + octaveShift * 12, index);
-}
-
-const jitter = (rng) => ({ detune: (rng() - 0.5) * 12, bright: 0.85 + rng() * 0.3 });
-const note = (voice, midi, at, dur, vel, rng) => ({ type: 'note', voice, midi, at, dur, vel, ...jitter(rng) });
-const noise = (at, dur, freq, peak) => ({ type: 'noise', at, dur, freq, peak });
-const pop = (at, freq, peak) => ({ type: 'pop', at, freq, peak });
-const glide = (at, dur, from, to, peak, wave = 'sine') => ({ type: 'glide', at, dur, from, to, peak, wave });
-const whoosh = (at, dur, from, to, peak, q) => ({ type: 'whoosh', at, dur, from, to, peak, ...(q ? { q } : {}) });
 
 const RECIPES = {
   // A finger takes a light: one small wooden note in the light's own pitch.
@@ -169,46 +153,38 @@ const RECIPES = {
 };
 
 /**
- * How loud each effect is against the others: a factor on the levels of its
- * recipe, set so that it lands on its target in `tools/sound-levels.mjs`.
+ * What each sound is beyond its recipe. `trim`: how loud it is against the others, a factor on the
+ * levels of its recipe, set so that it lands on its target in `tools/sound-levels.mjs`. The rest says
+ * how it takes turns (the engine's `audio/effects.js` says what each field does): two lanterns that
+ * light together play one after the other, a note that hangs is not struck again while it still
+ * sounds, a lantern answers after the question of the light that lit it, the win comes after the
+ * last lantern, Pip does not talk through what tells the child something, and the music steps back.
+ * @type {Readonly<Record<string, Omit<import('pips-engine/audio/effects.js').Sound, 'plan'>>>}
  */
-const TRIM = Object.freeze({
-  pick: 0.62, ready: 0.86, empty: 1.9, leave: 0.94, glow: 0.68, lit: 0.97, out: 1, paint: 1.26, up: 0.75,
-  wake: 1.55, bump: 2.1, block: 0.95, late: 0.73, solved: 1.13, map: 1.24, jar: 1.15, undo: 0.72, redo: 0.72, button: 1,
+const HOW = Object.freeze({
+  pick: { trim: 0.62, by: 'color' },
+  ready: { trim: 0.86 },
+  empty: { trim: 1.9 },
+  leave: { trim: 0.94 },
+  glow: { trim: 0.68, by: 'side', gap: 0.6 },
+  lit: { trim: 0.97, by: 'nth', lead: 0.12, apart: 0.1, dip: [0.75, 0.4] },
+  out: { trim: 1, by: 'side' },
+  paint: { trim: 1.26, by: 'color' },
+  up: { trim: 0.75 },
+  wake: { trim: 1.55, telling: true, dip: [0.6, 0.8] },
+  bump: { trim: 2.1, telling: true },
+  block: { trim: 0.95 },
+  late: { trim: 0.73, telling: true, dip: [0.55, 0.9] },
+  solved: { trim: 1.13, lead: 0.45, telling: true, dip: [0.4, 1.4] },
+  map: { trim: 1.24, telling: true, dip: [0.45, 1.3] },
+  jar: { trim: 1.15, telling: true, dip: [0.6, 0.9] },
+  undo: { trim: 0.72 },
+  redo: { trim: 0.72 },
+  button: { trim: 1 },
 });
 
-const atLevel = (step, factor) => (step.type === 'note'
-  ? { ...step, vel: step.vel * factor }
-  : { ...step, peak: step.peak * factor });
+/** Every sound there is, by name. */
+export const SOUNDS = Object.freeze(Object.fromEntries(SOUND_NAMES.map((name) => [name, Object.freeze({ ...HOW[name], plan: RECIPES[name] })])));
 
-/** The plan for one effect; empty for a name that does not exist. */
-export function effectPlan(name, theme, rng, detail = {}) {
-  if (!Object.prototype.hasOwnProperty.call(RECIPES, name)) return [];
-  const k = (index, octave) => keyNote(theme, index, octave);
-  return RECIPES[name](k, rng, detail).map((step) => atLevel(step, TRIM[name]));
-}
-
-/** Seconds from the start of a plan until its last step has faded. */
-export function planLength(plan) {
-  return plan.reduce((longest, step) => {
-    const length = step.type === 'note' ? soundingLength(step.voice, step.dur) : step.type === 'pop' ? 0.12 : step.dur;
-    return Math.max(longest, step.at + length);
-  }, 0);
-}
-
-/**
- * Schedule a plan on `destination`, starting at `at` on the audio clock.
- * `budget` (a VoiceBudget) keeps a flurry of effects from piling up.
- */
-export function playEffect(ctx, destination, plan, at, budget = null) {
-  for (const step of plan) {
-    const start = at + step.at;
-    if (step.type === 'noise') playNoise(ctx, destination, start, step.dur, step);
-    else if (step.type === 'whoosh') playWhoosh(ctx, destination, start, step.dur, step);
-    else if (step.type === 'pop') playPop(ctx, destination, start, step);
-    else if (step.type === 'glide') playGlide(ctx, destination, start, step.dur, { ...step, type: step.wave });
-    else if (!budget || budget.acquire(start, start + soundingLength(step.voice, step.dur), true)) {
-      playVoice(ctx, step.voice, destination, step.midi ? midiToFrequency(step.midi) : 0, start, step.dur, step.vel, step);
-    }
-  }
-}
+/** `effectPlan(name, theme, rng, detail)` is what is played; empty for a name that does not exist. */
+export const { effectPlan } = createEffects(SOUNDS);

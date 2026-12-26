@@ -49,7 +49,7 @@ flowchart LR
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
 | `ui/base/zoom.js`, `shared/zoom.js` | `guardZoom()` keeps Safari from zooming under a pinch; `isZoomed(window)` is what the finger handlers and `base.css` go by. As in Wind-Ups |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
-| `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
 | `platform/` | `store.js`, `install.js`, `play-limits.js`, `crash-reports.js`, `back-navigation.js`, `pwa.js`, as in Wind-Ups |
 | `app/visit.js` | `createRewardVisit(level, replay)`: the visit of `core/feats.js` as the game keeps it. It stays with the lines of a level left half way; on a replay nothing is "the first time" |
 | `app/kept-level.js` | `createKept(store)`: a level left half way goes on where it was, in memory or out of the save (`halfway`), also after the page was dropped or reloaded |
@@ -187,7 +187,7 @@ The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, c
 - **The first visit.** The first worker takes the page that brought it (`clientsClaim`). Without it, what that page had not loaded yet failed without a network until the game was opened again.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner. An installed app on iOS starts with empty storage.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used; others send the text to a server.
-- **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` from Wind-Ups as it is.
+- **Sound on iOS.** The context can be interrupted or hang. The engine's `pips-engine/audio/sound.js` sees to that; `audio/index.js` only hands it this game's themes and effects.
 - **Crash reports.** Sentry's own defaults send more than we want. Take `platform/crash-reports.js` from Wind-Ups with its tests, and keep it out of a build without `VITE_SENTRY_DSN`.
 - **Ink line.** A shape with an ink line has to come out of `merge()` of pips-engine (`render/engine/geo.js` passes it on), which adds `inkNormal`, and may not be turned afterwards.
 - **Depth.** Lines, signs and glow all lie on the ground. Give each its own height or `renderOrder`, or they flicker on old devices. Lines write no depth: what lies on top follows from the order of their triangles in the index.
@@ -211,7 +211,7 @@ Take Pip's Wind-Ups at the newest commit of its branch `main`. This list was mad
 | `src/render/pip/`, `tools/pip-fox/` | Since 2026-12-26 the fox on four legs is not copied: he comes from [pips-engine](https://github.com/taurgis/pips-engine) (`pips-engine/fox/`), pinned to a commit in `package.json`, as do the model shapes and the soft-toy look (`render/engine/geo.js` and `materials.js` pass them on). A change to him is made in the engine, with its tests and `npm run pip`. `render/pip/Pip.js` and `ahead.js` pass him on. How he moves like a real fox, 2026-12-25, is the same in every game: [research/fox-motion.md](research/fox-motion.md) |
 | `src/platform/`, `src/app/{loop,warm-up,merge-saves,preferences,recovery,crash,play-time,evening,button-sound,startup-error,test-hook}.js` | Nearly as it is |
 | `src/app/{state,game,menus}.js` | The shape. The contents follow this game's rules |
-| `src/audio/` | The engine, without the part that made up a tune, since every theme has a written one; tunes and themes from `reference/music/`; own effects |
+| `src/audio/` | The engine, without the part that made up a tune, since every theme has a written one; tunes and themes from `reference/music/`; own effects. Since 2026-12-26 the engine part is not a copy any more: it comes from [pips-engine](https://github.com/taurgis/pips-engine), at the commit in `package.json` |
 | `src/ui/settings/`, `src/ui/prompts/` | Nearly as it is, texts included |
 | `src/ui/{home,play}/` | The shape of the start screen, the bubble, the card, `room-end.js`, `card-rest.js`; not the rooms, the shelf or the toys |
 | `src/render/scene/{timeline,effects,prepare,fit,scenery}.js`, `src/render/rooms/{kit,anchors}.js` | The method |
