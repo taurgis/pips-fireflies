@@ -196,7 +196,7 @@ The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, c
 - **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. `touchmove` is stopped too: `touch-action` does not stop a fling, and the tap after a quick swipe, on a button also, only ends it. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
 - **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
-- **The browser test takes long.** The workflow shares its files out over five runners. One share of it: `node --import ./tests/helpers/register.mjs --test --test-shard=1/5 tests/e2e/*.e2e.mjs`, after `npm run build`.
+- **The browser test takes long.** The workflow shares its files out over eight runners, one file at a time on each. With files side by side the long runs missed their waits: browsers slow each other, and below ten pictures a second the game also falls behind the clock (`app/loop.js`). One share of it: `node --import ./tests/helpers/register.mjs --test --test-concurrency=1 --test-shard=1/8 tests/e2e/*.e2e.mjs`, after `npm run build`.
 - **A brush note carries MIDI 60.** Tests for "in key" skip notes without a pitch.
 
 ## 6. Where code comes from
