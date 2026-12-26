@@ -30,6 +30,7 @@ export function describe(/** @type {Level} */ level) {
       `tries: ${facts.tries.toFixed(2)} (±${facts.noise.toFixed(2)}), one child in ten needs ${facts.unlucky}; the role in this part: ${part === 1 ? 'no range' : range.map((v) => v.toFixed(1)).join(' to ')}`,
     );
   }
+  if (facts.blocked !== undefined) out.push(`the first try, drawn straight: ${facts.blocked ? (level.apart ? 'meets a fence' : 'ends in giggles') : 'is in nobody\'s way'}`);
   if (facts.wait) out.push(`extra steps per light: the order needs ${list(facts.wait.needed)}; the drawn lines have ${list(facts.wait.drawn)}`);
   if (facts.shaky !== undefined) out.push(`shaky finger: ${facts.shaky} of 12 drawings win`);
   const lines = planLines(level);

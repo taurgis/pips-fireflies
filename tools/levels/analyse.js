@@ -43,7 +43,7 @@ export function analyse(level, { lesson = false, quick = false } = {}) {
   add('strict', strict.faults);
   facts.wait = strict.wait;
   add('lesson', demoFaults(level));
-  if (lesson && needsLesson(level.id) && !level.lesson?.demo) {
+  if (lesson && needsLesson(level.id, level) && !level.lesson?.demo) {
     add('lesson', ['the first level with something new needs a lesson with a demo (docs/onboarding.md section 6)']);
   }
   if (stop()) return result();
@@ -58,6 +58,7 @@ export function analyse(level, { lesson = false, quick = false } = {}) {
     tries: thought.tries, unlucky: thought.unlucky, noise: thought.noise, plans: known.total, good: known.good.length,
     nearest: known.nearest ? { works: known.nearest.works, straight: known.nearest.straight } : null,
     changes: known.good[0]?.changes ?? null, causes: causes(thought), ideas: ideasOf(level),
+    ...((level.apart || level.ticklish) && { blocked: thought.blocked }),
   });
   add('role', roleFaults(thought));
   noted.push(...notes(thought));

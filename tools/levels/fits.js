@@ -46,6 +46,7 @@ export function formFaults(/** @type {any} */ level) {
   for (const key of ['sleepers', 'flowers']) need(!level[key] || level[key].every((q) => isPoint(q.at)), `${key} need a place`);
   need(!level.flowers || level.flowers.every((f) => COLOURS.includes(f.color)), 'a flower has a colour');
   need(level.light === undefined || level.light > 0, 'light is a length');
+  for (const key of ['apart', 'ticklish']) need(level[key] === undefined || level[key] === true, `${key} is true or left out`);
   need(Array.isArray(level.plan) && level.plan.length === flies.length && level.plan.every(points), 'plan has one list of points for every light');
   if (!faults.length) {
     flies.forEach((light, i) => {
