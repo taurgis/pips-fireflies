@@ -7,13 +7,18 @@
  *   exactly as long as the waiting, so this may be twice as much.
  *
  * A level that teaches "together" may make its long way round of up to six and a half steps: room to draw a figure.
+ *
+ * With fences the shortest way goes around the other lines of the plan, so only the drawn line counts.
+ * A given line is what it is: nobody draws it.
  */
+import { groundFor } from '../../src/core/apart.js';
 import { NEST, STRICT, passes } from '../../src/core/flight.js';
-import { dist } from '../../src/core/path.js';
+import { dist, length } from '../../src/core/path.js';
 import { isDrawn } from '../../src/core/session/grab.js';
 import { createGeometry, pointOf } from '../../src/core/solver.js';
 import { routesOf } from '../../src/core/solver/plans.js';
 import { judge } from '../../src/core/solver/timing.js';
+import { drawAround } from './route.js';
 
 /** @typedef {import('../../src/contracts.js').Level} Level */
 /** @typedef {import('../../src/contracts.js').Flight} Flight */
@@ -57,6 +62,18 @@ function shareOf(/** @type {Level} */ level, /** @type {Flight} */ flight, /** @
   }));
 }
 
+/** How much longer each line of a fence level is than the shortest way around the other lines. */
+function aroundWaits(/** @type {Level} */ level, /** @type {Flight} */ flight, /** @type {ReturnType<typeof createGeometry>} */ geo,
+  /** @type {ReturnType<typeof stopsOf>[]} */ stops) {
+  const lines = flight.tracks.map((track) => (track.path.length > 1 ? track.path : null));
+  return stops.map((list, i) => {
+    if (!list.length || level.flies[i].given) return 0;
+    const through = list.map((stop) => geo.points[pointOf(geo, stop)]);
+    const line = drawAround(groundFor(level, lines, i), level.flies[i].at, through);
+    return line ? Math.max(0, list[list.length - 1].s - length(line)) : 0;
+  });
+}
+
 /**
  * @param {Level} level @param {Flight} flight the plan, flown strictly
  * @returns {{ needed: number[], drawn: number[] }} both per light; 0 for one that nobody draws
@@ -65,10 +82,11 @@ export function waits(level, flight) {
   const geo = createGeometry(level);
   const routes = routesOf(level, STRICT.reach);
   const stops = level.flies.map((_, i) => (isDrawn(level, i) ? stopsOf(level, flight, i) : []));
+  if (level.apart) return { needed: level.flies.map(() => 0), drawn: aroundWaits(level, flight, geo, stops) };
   // a line that stays out of every sleeping place is measured against ways that do the same
   const clear = level.flies.map((_, i) => !!geo.around && (level.sleepers ?? []).every((nest) => flight.tracks[i].path.every((p) => dist(p, nest.at) >= NEST)));
   const drawn = stops.map((list, i) => {
-    if (!list.length) return 0;
+    if (!list.length || (level.ticklish && level.flies[i].given)) return 0;
     const ways = clear[i] && geo.around ? geo.around : geo.direct;
     let at = geo.ids.home[i];
     let shortest = 0;

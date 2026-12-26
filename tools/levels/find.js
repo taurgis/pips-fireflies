@@ -5,7 +5,7 @@
 import { partOf } from '../../src/shared/campaign.js';
 import { pictureGap, samePoints, tooAlike } from './alike.js';
 import { analyseAll } from './check.js';
-import { FIRST_PART } from './ideas.js';
+import { FIRST_PART, PLANNED } from './ideas.js';
 import { everyPlace, loadDrafts } from './load.js';
 import { WORKERS, createPool } from './pool.js';
 import { rangeOf, roleOf } from './roles.js';
@@ -13,8 +13,16 @@ import { rangeOf, roleOf } from './roles.js';
 /** How many boards one thread takes at a time. */
 const RUN = 40;
 
+/** The ideas a place is planned for since its draft was made: fences or tickling. */
+function plannedFor(/** @type {number} */ id, /** @type {string} */ role) {
+  const idea = /** @type {(keyof typeof PLANNED)[]} */ (['apart', 'ticklish']).find((key) => PLANNED[key].includes(id));
+  if (!idea) return null;
+  return role === 'mix' ? [idea, 'three'] : [idea];
+}
+
 /**
- * What the place asks: its role from the rhythm, its ideas from its draft unless others are named.
+ * What the place asks: its role from the rhythm, its ideas from the plan or else its draft, unless
+ * others are named.
  * @param {number} id @param {{ ideas?: string[], lights?: number, lamps?: number, seed?: number }} options
  */
 export function askFor(id, { ideas, lights, lamps, seed = 1 } = {}) {
@@ -22,14 +30,15 @@ export function askFor(id, { ideas, lights, lamps, seed = 1 } = {}) {
   const draft = levels.find((level) => level.id === id);
   if (!draft) throw new Error(`there is no place ${id}`);
   const role = roleOf(id);
-  const all = ideas ?? notes.get(id)?.ideas ?? [];
+  const all = ideas ?? plannedFor(id, role) ?? notes.get(id)?.ideas ?? [];
   const part = partOf(id);
   const range = rangeOf(role, part);
   const chosen = all.filter((idea) => idea !== 'glow');
   return {
     id, role, seed, ideas: chosen,
     // limited light: asked for by name, else in two of five boards from part 2 on
-    glow: all.includes('glow') ? 1 : part < FIRST_PART.glow || ideas ? 0 : part === FIRST_PART.glow ? 0.7 : 0.4,
+    // never together with fences: there is no room to go around
+    glow: all.includes('glow') ? 1 : part < FIRST_PART.glow || ideas || all.includes('apart') ? 0 : part === FIRST_PART.glow ? 0.7 : 0.4,
     lights: lights ?? Math.max(range.lights[0], Math.min(range.lights[1], draft.flies.length)),
     lamps: lamps ?? Math.max(range.lamps[0], Math.min(range.lamps[1], draft.lamps.length)),
   };

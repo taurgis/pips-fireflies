@@ -1,9 +1,11 @@
 /** A run of numbered boards for one place: which of them pass every rule on their own. */
 import { analyse } from './analyse.js';
 import { board } from './boards.js';
+import { blocked } from './fenced.js';
 import { withPlan } from './candidate.js';
 import { ideaFaults } from './ideas.js';
 import { rng } from './random.js';
+import { study } from '../../src/core/solver.js';
 import { dotsOf, rangeOf } from './roles.js';
 import { partOf } from '../../src/shared/campaign.js';
 
@@ -17,6 +19,12 @@ function count(/** @type {number} */ asked, /** @type {number[]} */ [low, high],
   return low + Math.floor(R() * (high - low + 1));
 }
 
+/** Whether the first idea, drawn straight, meets a fence or ends in giggles. A feast may do without. */
+function firstMeets(/** @type {import('../../src/contracts.js').Level} */ level) {
+  const known = study(level);
+  return !!known?.nearest && blocked(level, known.geo, known.nearest.plan);
+}
+
 /** Board number `index` of this search: the same number gives the same board. */
 function tryBoard(/** @type {Ask} */ ask, /** @type {number} */ index) {
   const R = rng((ask.seed * 1000003 + ask.id) * 65599 + index);
@@ -28,6 +36,7 @@ function tryBoard(/** @type {Ask} */ ask, /** @type {number} */ index) {
   };
   const bare = board(want, R);
   if (!bare || ideaFaults(bare, partOf(ask.id)).length) return null;
+  if ((bare.apart || bare.ticklish) && ask.role !== 'feast' && !firstMeets(bare)) return null;
   const level = withPlan(bare, R() < ask.glow, R);
   if (!level) return null;
   // what is found lies inside its role, without counting on chance

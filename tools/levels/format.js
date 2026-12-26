@@ -2,7 +2,7 @@
 
 /** @typedef {import('../../src/contracts.js').Level} Level */
 
-const ORDER = ['id', 'role', 'dots', 'place', 'w', 'h', 'light', 'warm', 'flies', 'lamps', 'rocks', 'sleepers', 'flowers', 'plan', 'lesson'];
+const ORDER = ['id', 'role', 'dots', 'place', 'w', 'h', 'light', 'warm', 'apart', 'ticklish', 'flies', 'lamps', 'rocks', 'sleepers', 'flowers', 'plan', 'lesson'];
 
 /** A value on one line, with the quotes and spaces of the other source files. */
 function inline(/** @type {any} */ value) {

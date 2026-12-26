@@ -98,7 +98,13 @@ A draft that fails is moved, adjusted by hand, or replaced with `npm run levels 
 - Tries come from 40 simulated runs. A level is refused only when they are outside its range by more than chance explains (twice the standard error).
 - "Nearest first fails": in *sly* and *peak* with longer lines where needed, in levels 7 and 9 with the straight ways.
 - Rule 7 also wants nothing in a bush or hedge, and every light at least 1 from the lanterns and the other lights.
-- In a part file, the first level of a part with something new needs a `lesson` with `demo`.
+- In a part file, the first level of a part with something new needs a `lesson` with `demo`. For fences and ticklish lights only once the level there has them.
+- **Fences and ticklish lights** (`apart`, `ticklish`; [crossing-and-bumping.md](crossing-and-bumping.md)). Never both, fences with neither the mirror nor limited light.
+  - With fences no two lines of the plan cross, and more than 1.0 from a lantern they stay 0.4 apart. The shaky finger draws in the game itself, one line after another. Pip's own try ends against a fence. Waiting is measured on the drawn lines only, against the way around the other lines.
+  - With ticklish lights the plan has no bump at 0.8, or 1.1 near a lantern or a bed (the strict flight). Pip's own try ends in giggles.
+  - Rule 4: a plan that a child would think of, drawn straight, crosses or bumps. The simulated child counts a plan that cannot be drawn as one that fails, and a bump that a small bend avoids as one flight more.
+  - A given line is not measured for waiting, and the first level of each may make a long way round, as with "together".
+  - `find` keeps only boards whose first plan meets a fence or ends in giggles, except for a feast. The 24 places ask for their idea by themselves.
 
 **The commands.** Flags go after `--`.
 
