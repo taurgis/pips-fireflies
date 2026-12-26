@@ -81,6 +81,32 @@ test('a second finger changes nothing', () => {
   assert.deepEqual(names(), ['down']);
 });
 
+test('a finger that comes too early draws as soon as the board is ready, from where it came down', () => {
+  let ready = false;
+  const { page, calls, touch } = open({ grabs: () => ready });
+  touch('pointerdown', 1, 10, 10);
+  touch('pointermove', 1, 30, 10);
+  assert.deepEqual(calls.map(([name, , , took]) => [name, took]), [['down', false], ['down', false]]);
+  ready = true;
+  touch('pointermove', 1, 50, 10);
+  assert.deepEqual(calls.slice(2), [['down', 10, 10, true], ['move', [50, 10]]]);
+  assert.equal(page.canvas.captured, 1);
+  touch('pointerup', 1);
+  assert.deepEqual(calls.at(-1), ['up']);
+});
+
+test('a finger that rests, or has left, does not come back later', () => {
+  let ready = false;
+  const { calls, touch } = open({ grabs: () => ready });
+  touch('pointerdown', 1, 10, 10);
+  touch('pointermove', 1, 14, 10);
+  assert.equal(calls.length, 1, 'it only trembled');
+  touch('pointerup', 1, 14, 10);
+  ready = true;
+  touch('pointermove', 1, 90, 10);
+  assert.equal(calls.length, 1, 'a mouse that moves without a button');
+});
+
 test('a palm that rests on nothing does not keep the next finger out', () => {
   const { calls, touch } = open({ grabs: (x) => x < 100 });
   touch('pointerdown', 1, 300, 600);

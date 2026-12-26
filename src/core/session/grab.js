@@ -28,7 +28,7 @@ export function grabAt(level, paths, p, room) {
   level.flies.forEach((light, i) => {
     if (!isDrawn(level, i) || light.given) return;
     const home = dist(p, light.at);
-    if (home < Math.max(1.15, room)) offer(i, 0, home - 0.25);
+    if (home < Math.max(1.15, room)) offer(i, 0, home - 0.5);
     const path = paths[i];
     if (!path) return;
     const end = dist(p, path[path.length - 1]);
