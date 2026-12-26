@@ -18,14 +18,14 @@ export const LEVELS = [
     rocks: [[0, -2, 0.8], [0, 2, 0.8]],
     plan: [[[0, -4], [1.09, -2.63], [0, 0]], []],
   },
-  // A hedgehog asleep in the middle and a firefly asleep at the side: wake one, not the other.
+  // A doorway of stones with a hedgehog asleep in it: one light flies through, the other round the outside.
   {
-    id: 193, role: 'sly', dots: 3, place: 'clouds', w: 8, h: 10.4,
-    flies: [{ at: [-2.75, -3.75], color: 'blue' }, { at: [-3.05, -0.9], color: 'red', asleep: true }, { at: [1, -3], color: 'yellow' }],
-    lamps: [{ at: [-2, -2.2], needs: ['yellow', 'blue'] }, { at: [2, 2.2], needs: ['yellow', 'red'] }],
-    rocks: [[-2.6, 0.4, 0.5], [2.6, -0.4, 0.5]],
-    sleepers: [{ at: [0, 0] }],
-    plan: [[[-3.28, -2.3], [-2, -2.2]], [[-0.17, 2.46], [2, 2.2]], [[-2, -2.2], [-2.75, -0.75], [2, 2.2]]],
+    id: 193, role: 'sly', dots: 3, place: 'clouds', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-1.5, 4.2], color: 'yellow' }, { at: [1.5, 4.2], color: 'blue' }],
+    lamps: [{ at: [-1.5, -4.2], needs: ['yellow', 'blue'] }, { at: [1.5, -4.2], needs: ['yellow', 'blue'] }],
+    rocks: [[-1.5, 0.7, -1.5, 1.4, 0.6], [1.5, 0.7, 1.5, 1.4, 0.6], [2.25, -1.4, 0.8], [-2.25, -1.4, 0.8]],
+    sleepers: [{ at: [0, 0.7] }],
+    plan: [[[-2.42, 1.93], [-3.34, -0.77], [-3.51, -1.4], [-3.34, -2.03], [-1.5, -4.2], [1.5, -4.2]], [[0.58, 1.93], [-1.5, -4.2], [0.51, -5.23], [1.5, -4.2]]],
   },
   // A pine tree with the mirror as its trunk, and a lantern for three in its top.
   {

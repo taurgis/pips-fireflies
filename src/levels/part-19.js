@@ -18,14 +18,13 @@ export const LEVELS = [
     rocks: [[-1.4, -1.2, -2.6, 1.2, 0.3], [-2.6, 1.2, -1.4, 3.6, 0.3], [1.4, -1.2, 2.6, 1.2, 0.3], [2.6, 1.2, 1.4, 3.6, 0.3]],
     plan: [[[0.25, -1.8], [0, 2.4]], [], [[-0.25, -1.8]]],
   },
-  // A castle gate between two towers: the flower stands in it and a sleeper waits above.
+  // A lantern for two yellows between two stones: the blue light needs a way past them.
   {
-    id: 183, role: 'twist', dots: 2, place: 'clouds', w: 8, h: 10.4,
-    flies: [{ at: [1, -3.5], color: 'yellow' }, { at: [-1, -3.75], color: 'red', asleep: true }, { at: [0, 3.75], color: 'green' }],
-    lamps: [{ at: [-1.95, -2.2], needs: ['green', 'blue'] }, { at: [2.45, -2.2], needs: ['blue', 'red'] }],
-    rocks: [[-2.4, 0, -2.4, 2.4, 0.4], [2.4, 0, 2.4, 2.4, 0.4], [-2.4, 2.4, -1, 2.4, 0.3], [1, 2.4, 2.4, 2.4, 0.3]],
-    flowers: [{ at: [0.5, 0.4], color: 'blue' }],
-    plan: [[[0.5, 0.4], [-1.95, -2.2], [-1, -3.75], [2.45, -2.2]], [[2.45, -2.2]], [[-1.95, -2.2]]],
+    id: 183, role: 'twist', dots: 2, place: 'clouds', w: 8, h: 10.4, apart: true,
+    flies: [{ at: [-1.5, 4.2], color: 'yellow' }, { at: [1.5, 4.2], color: 'blue' }, { at: [-3, -1.4], color: 'yellow' }],
+    lamps: [{ at: [0, 1.4], needs: ['yellow', 'yellow'] }, { at: [-1.5, -4.2], needs: ['yellow', 'blue'] }, { at: [1.5, -4.2], needs: ['yellow', 'blue'] }],
+    rocks: [[1.5, 1.4, 0.6], [-1.5, 1.4, 0.6]],
+    plan: [[[0, 1.4], [1.5, -4.2], [-1.5, -4.2]], [[0.58, 1.93], [0.44, 1.4], [2.27, -1.13], [1.5, -4.2], [-0.18, -5.02], [-1.5, -4.2]], [[0, 1.4]]],
   },
   // A seesaw: the two lanterns sit on the high side and the low side of a tipping plank.
   {
