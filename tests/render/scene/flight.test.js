@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { colourAt, fly } from '../../../src/core/flight.js';
-import { position } from '../../../src/core/path.js';
+import { lineThrough, position } from '../../../src/core/path.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { STEPS_PER_SECOND } from '../../../src/render/scene/playback.js';
 import { DRAFTS, EXAMPLES, planLines } from '../../core/levels.mjs';
@@ -58,6 +58,39 @@ test('a lantern lights on the board at the step the Flight says, not before', as
   assert.equal(figures(board).lamps[0].lit, 0);
   play(board, 0.3);
   assert.equal(figures(board).lamps[0].lit, 1);
+  board.dispose();
+});
+
+test('a light that is too early dozes off at a dark lantern, and stays awake at a burning one', async () => {
+  const late = [lineThrough(SIMPLE, SIMPLE.flies[0].at, [SIMPLE.lamps[0].at]), lineThrough(SIMPLE, SIMPLE.flies[1].at, [[3, -3], [-3, -3], SIMPLE.lamps[0].at])];
+  const missed = fly(SIMPLE, late);
+  assert.equal(missed.ok, false);
+  const { board } = open(SIMPLE);
+  board.fly(missed);
+  play(board, (missed.lamps[0].visits[0][0].s + 1) / STEPS_PER_SECOND);
+  assert.ok(figures(board).flies[0].light > 0.9 && !figures(board).flies[0].asleep, 'it waits for as long as the lantern stays warm');
+  play(board, (missed.end - missed.lamps[0].visits[0][0].s - 1.5) / STEPS_PER_SECOND);
+  assert.equal(figures(board).flies[0].light, 0);
+  assert.equal(figures(board).flies[0].asleep, true);
+  assert.ok(figures(board).flies[1].light > 0.9, 'the other one comes too late, and shines');
+  board.dispose();
+});
+
+test('while a line is drawn, the lanterns call the light they still want', async () => {
+  const level = { ...SIMPLE, lamps: [SIMPLE.lamps[0], { at: [-2, -3], needs: ['blue', 'yellow'] }] };
+  const [here, there] = level.lamps.map((lamp) => lamp.at);
+  const { board } = open(level);
+  const blink = () => figures(board).lamps.map((lamp) => (lamp.blink ?? []).map((b) => b > 0));
+  const line = lineThrough(level, level.flies[0].at, [here]);
+  const flight = fly(level, [line, null]);
+  board.lines(flight, { fly: 0, s: flight.tracks[0].end });
+  play(board, 0.4);
+  assert.deepEqual(blink()[1], [false, true], 'the other lantern wants Yellow too');
+  assert.ok(!blink()[0].includes(true), 'here it has been');
+  // All lines there: the half that nobody comes to.
+  board.lines(fly(level, [line, lineThrough(level, level.flies[1].at, [here, there])]), null);
+  play(board, 0.4);
+  assert.deepEqual(blink()[1], [false, true]);
   board.dispose();
 });
 

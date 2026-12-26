@@ -16,6 +16,9 @@ import { castAt } from './moment.js';
 /** @typedef {import('./ideas/index.js').BoardIdea} BoardIdea */
 /** @typedef {(cast: CastState, moment: Moment) => void} Dress */
 
+/** Where `trace` keeps the pale line of a lesson. */
+export const PALE = -1;
+
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /**
@@ -29,7 +32,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export function createPicture({ cast, drawing, help, ideas, report }) {
   /** @type {Map<string, Dress>} */
   const dresses = new Map();
-  /** @type {Map<number, Trace>} */
+  /** @type {Map<number, Trace>} by light, and at `PALE` the pale line that a lesson shows */
   const traces = new Map();
   /** Parts that threw on this level. */
   const broken = new Set();
@@ -111,7 +114,7 @@ export function createPicture({ cast, drawing, help, ideas, report }) {
         const own = track ? { path: track.path, hues: track.hues, fixed: Boolean(level.flies[i]?.route) || level.flies[i]?.mirrors !== undefined } : null;
         drawing.set(i, traces.get(i) ?? (own && help.trace(level, i, own)));
       }
-      drawing.guide(guard('help', () => help.guide(level)) ?? null);
+      drawing.guide(guard('help', () => help.guide(level)) ?? traces.get(PALE) ?? null);
       cast.update(time, { calm });
       cast.set(next);
       shown = next;

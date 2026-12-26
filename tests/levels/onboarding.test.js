@@ -108,12 +108,53 @@ test('levels 3 and 4: straight lines fail, and one calm detour of the early ligh
   }
 });
 
-test('levels 5, 7 and 10: each light to its nearest lantern first wins', () => {
-  for (const id of [5, 7, 10]) assert.ok(fly(level(id), nearestFirst(level(id))).ok, `level ${id}`);
+test('levels 3 and 4: whatever figure a child draws on the way or at the lantern, it wins', () => {
+  const ring = (/** @type {(a: number) => number[]} */ at) => Array.from({ length: 33 }, (_, k) => at((k / 32) * 2 * Math.PI));
+  const figures = {
+    circle: ring((a) => [Math.cos(a), Math.sin(a)]),
+    eight: ring((a) => [Math.sin(a), Math.sin(2 * a) / 2]),
+    heart: ring((a) => [Math.sin(a) ** 3, (Math.cos(2 * a) * 5 + Math.cos(3 * a) * 2 + Math.cos(4 * a) - Math.cos(a) * 13) / 16]),
+    square: [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8], [-0.8, -0.8]],
+    star: [0, 2, 4, 1, 3, 0].map((k) => [Math.sin((k * 2 * Math.PI) / 5), -Math.cos((k * 2 * Math.PI) / 5)]),
+  };
+  for (const id of [3, 4]) {
+    const l = level(id);
+    const early = l.flies.findIndex((f) => f.color === (id === 3 ? 'yellow' : 'blue'));
+    const from = l.flies[early].at;
+    const to = l.lamps[0].at;
+    const halfway = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+    for (const [name, points] of Object.entries(figures)) {
+      for (const size of [0.6, 0.8, 1]) {
+        for (const [where, at, way] of [['on the way', halfway, [to]], ['at the lantern', to, []]]) {
+          const lines = straight(l);
+          lines[early] = through(l, early, [...points.map(([x, z]) => /** @type {[number, number]} */ ([at[0] + x * size, at[1] + z * size])), ...way]);
+          assert.ok(fly(l, lines).ok, `level ${id}: a ${name} of ${size} ${where}`);
+        }
+      }
+    }
+    // Too small a turn at the lantern: Pip says so, and names the light that has to draw on.
+    const lines = straight(l);
+    lines[early] = through(l, early, [to, [to[0] + 0.6, to[1]]]);
+    const short = fly(l, lines);
+    assert.equal(short.ok, false, `level ${id}`);
+    assert.equal(explain(l, short).first.fly, early);
+  }
 });
 
-test('levels 6, 8 and 9: the nearest first fails, and the plan forgives a finger that is 0.6 off', () => {
-  for (const id of [6, 8, 9]) {
+test('level 5 flies by itself, and only once the line has come past both lanterns', () => {
+  const l = level(5);
+  const lines = nearestFirst(l);
+  assert.equal(goesByItself(l, lines), true);
+  assert.equal(goesByItself(l, [through(l, 0, [l.lamps[0].at]), lines[1], lines[2]]), false, 'the second one waits');
+  assert.equal(goesByItself(l, [through(l, 0, [[3, 2.6], l.lamps[1].at]), lines[1], lines[2]]), false, 'the first one waits');
+});
+
+test('levels 5, 6, 8 and 10: each light to its nearest lantern first wins', () => {
+  for (const id of [5, 6, 8, 10]) assert.ok(fly(level(id), nearestFirst(level(id))).ok, `level ${id}`);
+});
+
+test('levels 7 and 9: the nearest first fails, and the plan forgives a finger that is 0.6 off', () => {
+  for (const id of [7, 9]) {
     const l = level(id);
     assert.equal(fly(l, nearestFirst(l)).ok, false, `level ${id}`);
     const R = rng(id);

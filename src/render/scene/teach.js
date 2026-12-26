@@ -8,6 +8,7 @@
 
 import { ownLines } from '../../core/flight.js';
 import { at, lengths, lineThrough } from '../../core/path.js';
+import { PALE } from './picture.js';
 
 /** @typedef {import('../../contracts.js').Lesson} Lesson */
 /** @typedef {import('../../contracts.js').Path} Path */
@@ -42,17 +43,18 @@ export function createTeach(board) {
     shown += 1;
     board.dress('teach', null);
     for (const i of drawn) board.trace(i, null);
+    board.trace(PALE, null);
     drawn.clear();
   }
 
-  /** The line a hand goes along: to the nearest lantern that wants this light. */
+  /** The line a hand goes along: the whole plan, or a stroke to the nearest lantern that wants this light. */
   function way(/** @type {number} */ i, /** @type {boolean} */ whole) {
     const level = board.level();
     const { at: from, color } = level.flies[i];
     const far = (/** @type {{ at: Point }} */ lamp) => Math.hypot(lamp.at[0] - from[0], lamp.at[1] - from[1]);
     const wanted = level.lamps.filter((lamp) => lamp.needs.includes(color));
     const target = (wanted.length ? wanted : level.lamps).slice().sort((a, b) => far(a) - far(b))[0];
-    const path = lineThrough(level, from, [target.at]);
+    const path = lineThrough(level, from, whole ? level.plan[i] : [target.at]);
     const len = lengths(path);
     return whole ? path : cut(path, len, Math.min(1, STROKE / len[len.length - 1])).path;
   }
@@ -94,6 +96,10 @@ export function createTeach(board) {
     };
     /** @type {Point|null} */
     let tip = null;
+    // What he asks for: a pale line and a hand along it, until the child draws.
+    const wish = lesson.show ? lineThrough(level, level.flies[lesson.redo].at, lesson.show) : null;
+    const wishLen = wish && lengths(wish);
+    let asked = 0;
     let done = false;
     let flown = false;
     let touched = false;
@@ -111,7 +117,17 @@ export function createTeach(board) {
       flown ||= s > 0;
       touched ||= drawing !== null;
       // Home again, or skipped: the light to mend asks.
-      if (!touched && s === 0 && (flown || !alive())) cast.flies[lesson.redo].ask = calm ? 0.7 : 0.5 + 0.5 * Math.sin(time * 6);
+      if (touched || s !== 0 || !(flown || !alive())) return;
+      cast.flies[lesson.redo].ask = calm ? 0.7 : 0.5 + 0.5 * Math.sin(time * 6);
+      if (!wish || cast.hand) return;
+      if (!asked) {
+        asked = time;
+        board.trace(PALE, { path: wish, pale: true, hues: [{ s: 0, color: level.flies[lesson.redo].color }] });
+      }
+      const total = wishLen[wishLen.length - 1];
+      const along = calm ? total : Math.min(total, ((time - asked) % (total / HAND_SPEED + HAND_REST)) * HAND_SPEED);
+      const [x, z] = at(wish, wishLen, along).p;
+      cast.hand = { x, z, press: 1 };
     });
 
     for (const [i, path] of lines.entries()) {

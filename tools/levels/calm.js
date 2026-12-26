@@ -6,7 +6,7 @@
  * - how much longer its drawn line is than that shortest way. A bend that does the waiting is never
  *   exactly as long as the waiting, so this may be twice as much.
  *
- * A level that teaches "together" may make its long way round of up to four steps.
+ * A level that teaches "together" may make its long way round of up to six and a half steps: room to draw a figure.
  */
 import { NEST, STRICT, passes } from '../../src/core/flight.js';
 import { dist } from '../../src/core/path.js';
@@ -22,7 +22,7 @@ import { judge } from '../../src/core/solver/timing.js';
 
 export const WAIT = 0.6;
 export const DRAWN_WAIT = 2 * WAIT;
-export const TOGETHER_WAIT = 4;
+export const TOGETHER_WAIT = 6.5;
 
 /** Where a light does something on its own line: lanterns it helps to light, flowers and beds it
  *  passes (as in the solver, a bed that somebody else reaches first is still a stop). */
