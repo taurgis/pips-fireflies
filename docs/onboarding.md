@@ -150,7 +150,7 @@ Everything also works without it. With sound on, arriving together is **one phra
 
 The same form each time: **Pip tries, his mistake shows the rule, the child mends one line.** First level of a part, at most two lights to think about, no other new thing. The help for that idea starts at 0. Level 121 is the exception: with one line right Pip could not get the order wrong, so both of his lines are wrong. Mending one of them would only bring a second miss, so he takes both away again (`demo.wipe`) and the child draws the board.
 
-Ticklish lights come at level 171. Fences are in no level yet ([crossing-and-bumping.md](crossing-and-bumping.md)).
+Fences come at level 151 and ticklish lights at level 171 ([crossing-and-bumping.md](crossing-and-bumping.md)).
 
 The first three are playable and checked. The six others, two of one colour, sleepyhead, mirror, three colours, old firefly and in turn, have their picture and their lines in the game (`render/scene/ideas/`, `ui/play/ideas/`).
 
@@ -159,7 +159,7 @@ The first three are playable and checked. The six others, two of one colour, sle
 | Limited light, `glow` | 11 | Yellow wanders about and its light runs out | Yellow stands dark, the rest of the way blinks | Teken Geel een kortere weg. · *Draw Yellow a shorter way.* |
 | Hedgehog, `hedgehog` | 31 | Both lights fly over the hedgehog at once | It sits up, blinks into the light | Laat Geel om de egel vliegen. · *Take Yellow around the hedgehog.* |
 | Colour flower, `flower` | 141 | Blue flies straight to a lantern that wants a heart | The empty half blinks as a heart, then the flower does | Vlieg Blauw over de bloem. · *Fly Blue over the flower.* |
-| Fences, `apart` | 151, when built | Yellow flies straight at Blue's line and gets no further | The fence stops the line, then the pale line goes round it | Over een hekje kan niet. Vlieg met Geel eromheen. · *Not over a fence. Take Yellow around it.* |
+| Fences, `apart` | 151 | Yellow flies straight at Blue's line and gets no further | The fence stops the line, then the pale line goes round it | Over een hekje kan niet. Vlieg met Geel eromheen. · *Not over a fence. Take Yellow around it.* |
 | Ticklish lights, `ticklish` | 171 | Both lights fly straight and meet halfway | They giggle side by side, their lines turn pale | Ze kietelen elkaar! Geef Geel een andere weg. · *They tickle each other! Give Yellow another way.* |
 | Two of one colour, `twins` | 21 | One yellow light goes, the other stays elsewhere | One star is full, the second star blinks | Twee sterren. Dus twee keer Geel. · *Two stars. So Yellow twice.* |
 | Sleepyhead, `sleepyhead` | 51 | Nobody passes the bed | It snores, its line stays still, the bed blinks | Vlieg langs het bedje. · *Fly past the little bed.* |

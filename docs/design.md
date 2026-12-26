@@ -79,7 +79,7 @@ The basic rules carry only 20 to 30 levels ([research/levels.md](research/levels
 
 Each idea starts alone, in the first level of a part. These pairs hardly give fair levels and are avoided: two of one colour with hedgehog, mirror, sleepyhead or in turn, and hedgehog with mirror.
 
-Two more come later ([crossing-and-bumping.md](crossing-and-bumping.md)). Ticklish lights are in twelve of levels 171 to 199; fences are in no level yet, so lines may cross.
+Two more come later ([crossing-and-bumping.md](crossing-and-bumping.md)). Fences are in twelve of levels 151 to 193, and ticklish lights in twelve of levels 171 to 199. In every other level lines may cross and lights never bump.
 
 | Idea | Level data | Exact rule | How it looks |
 | --- | --- | --- | --- |
