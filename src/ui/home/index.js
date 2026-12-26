@@ -104,6 +104,7 @@ export function createHome(root, callbacks) {
       leave();
       clear();
       stage.leave();
+      stage.rest();
     },
   };
 }

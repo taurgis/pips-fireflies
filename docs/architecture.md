@@ -35,16 +35,16 @@ flowchart LR
 | `core/feats.js` | `FEATS`, `createVisit(level)` → `{ launched(flight), helped(step), moments() }`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
-| `shared/{play-time,pace,settings}.js` | As in Wind-Ups |
+| `shared/{play-time,pace,settings}.js` | As in Wind-Ups; `pace.js` is pips-engine's |
 | `shared/jar-colours.js` | The firefly of each light jar, for the shelf and the card |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
-| `render/engine/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, and passes on `describeDevice` and `rest` |
+| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/engine/warm.js` | `warmDraw`: one part drawn unseen into one pixel, behind the start screen |
 | `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → an instanced set with per-item values, no board logic. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them; `guide` lays one pale line beneath them, for help. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
 | `render/places/index.js` | `placeFor(name)` → `Place`, and `freeScenery(object)` for what a place made. A place is a recipe for `kit.js`, which says what it holds; `garden.js` shows one. `steps(preset)` does the work of `build` ahead, in small pieces |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
-| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen the canvas is the whole screen: Pip has his part of it (`resize(room, name)`), `garden.js` puts the place around him, and `print.js` draws what stands still once and lays it under him from then on. His fireflies dart aside while he leaps, so that none flies through him (`layout.js`) |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. While a level is up its canvas gives the picture buffers back (`rest`). On the start screen the canvas is the whole screen: Pip has his part of it (`resize(room, name)`), `garden.js` puts the place around him, and `print.js` draws what stands still once and lays it under him from then on. His fireflies dart aside while he leaps, so that none flies through him (`layout.js`) |
 | `render/land/index.js` | `landSteps(name, half)`: the painted land behind a place, one drawing without a lamp. `recipes.js` says what lies there; `paint.js` is the same file as in Pip's Starfish |
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
 | `ui/base/zoom.js`, `shared/zoom.js` | `guardZoom()` keeps Safari from zooming under a pinch; `isZoomed(window)` is what the finger handlers and `base.css` go by. As in Wind-Ups |

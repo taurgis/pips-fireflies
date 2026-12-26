@@ -247,12 +247,14 @@
  *  Pip's, and `name`, where the name stands: then the place itself is around him, with its land
  *  behind, and what lies behind the name is kept dark. Without `room` (the jar page) he sits on a
  *  mound. `setQuality` comes before `showPip`. `leave` frees what the place made.
+ *  `rest`: a level is up and the canvas is off the page; it gives its picture buffers back until the next
+ *  `resize`.
  *  `update` does ahead what a screen needs, one small step at a time, before anything moves;
  *  `settled` says that everything has come in. */
 /** @typedef {{ showPip(place?: PlaceName, jars?: string[]): void,
  *              showJars(places: () => ({ key: string } & CanvasBox)[]): void,
  *              dance(key?: string): void, setCalm(calm: boolean): void, update(dt: number): void,
- *              setQuality?(choice: 'auto'|QualityPreset): void, leave?(): void,
+ *              setQuality?(choice: 'auto'|QualityPreset): void, leave?(): void, rest?(): void,
  *              resize(room?: CanvasBox|null, name?: CanvasBox|null): void, dispose(): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
 

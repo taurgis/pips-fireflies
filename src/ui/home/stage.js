@@ -116,6 +116,8 @@ export function createStageHost(createView, onSettled) {
     },
     /** The start screen is left: what its place made is freed. */
     leave: () => view?.leave?.(),
+    /** A level is up: the canvas, off the page, gives its buffers back. */
+    rest: () => view?.rest?.(),
     /** A screen without pictures is up: nothing will come in here. */
     none: settle,
     /** @param {string} [key] a jar; without it, Pip */
