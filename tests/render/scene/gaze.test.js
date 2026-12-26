@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Scene, Vector3 } from 'three';
 import { createSession } from '../../../src/core/session.js';
 import { createPipAhead } from '../../../src/render/pip/ahead.js';
-import { pipGeometry } from '../../../src/render/pip/fox/shape.js';
+import { pipGeometry } from 'pips-engine/fox/shape.js';
 import { LEVELS } from '../../../src/levels/index.js';
 import { anchors } from '../../../src/render/places/anchors.js';
 import { placeFor } from '../../../src/render/places/index.js';
