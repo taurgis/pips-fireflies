@@ -26,7 +26,6 @@ const MODULES = {
   'ui/settings/index.js': ['createSettings'],
   'ui/prompts/index.js': ['createPrompts'],
   'audio/index.js': ['createAudio'],
-  'audio/read-aloud.js': ['createReader'],
   'platform/store.js': ['loadStore', 'saveStore', 'exportSave', 'importSave', 'resetProgress', 'storageWorks'],
   'platform/install.js': ['createInstall'],
   'platform/play-limits.js': ['addPlayTime', 'finishLevel', 'grantExtraTime'],

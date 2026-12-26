@@ -7,7 +7,7 @@
 // There is no drum: this is music to think by.
 
 import { TUNES } from './tunes.js';
-import { LAYERS } from './composer.js';
+import { LAYERS } from 'pips-engine/audio/music/composer.js';
 
 const deepFreeze = (value) => {
   if (value && typeof value === 'object') {
