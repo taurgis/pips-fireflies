@@ -8,8 +8,9 @@
 
 /** Flying speed, the same for every light and every level (docs/research/onboarding.md). */
 export const STEPS_PER_SECOND = 1.7;
-/** Seconds the last picture stands before the flight is over. */
+/** Seconds the last picture stands before the flight is over; shorter where the party follows. */
 const LINGER = 0.6;
+const LINGER_WIN = 0.25;
 
 /**
  * @param {Flight} flight
@@ -37,7 +38,7 @@ export function createPlayback(flight, stopAt) {
     advance(dt) {
       if (s < end) s = Math.min(end, s + dt * STEPS_PER_SECOND);
       else rested += dt;
-      return { events: passed(), done: s >= end && rested >= LINGER };
+      return { events: passed(), done: s >= end && rested >= (flight.ok ? LINGER_WIN : LINGER) };
     },
   };
 }

@@ -85,6 +85,7 @@ function setUp({ solved = [], feats = [] } = {}) {
     const count = cards.length;
     draw(stops);
     await callbacks.onGo();
+    game.update(1); // the card comes after the party
     return cards.length > count ? cards.at(-1) : null;
   }
 

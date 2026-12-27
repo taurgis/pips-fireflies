@@ -8,7 +8,7 @@
 import { length } from '../core/path.js';
 import { explain } from '../core/miss.js';
 import { isDrawn } from '../core/session/grab.js';
-import { isOpen, levelAt, LEVELS_PER_PART, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
+import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { goesByItself } from '../ui/play/coach-lines.js';
@@ -17,11 +17,10 @@ import { createStrokeTold } from './stroke-told.js';
 import { createPipShows } from './pip-shows.js';
 import { createKept } from './kept-level.js';
 import { createPlaceAhead } from './place-ahead.js';
+import { createEnding } from './ending.js';
 
 /** How far beside a light a finger may land (docs/architecture.md section 4), in CSS pixels. */
 const FINGER = 28;
-/** The night map's sound comes after the one of the solved level. */
-const MAP_SOUND_MS = 1600;
 
 /** The room the buttons take, and what a card asks for on top of that. */
 function widest(insets, covers) {
@@ -48,6 +47,7 @@ function widest(insets, covers) {
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onMap
  * @param {() => void} [deps.releaseFingers]
+ * @param {(swap: () => void) => void} [deps.pass] makes the next level behind the wave
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
@@ -55,7 +55,7 @@ function widest(insets, covers) {
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded, onSoundOn,
-  known, onKnown, onHome, onMap, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
+  known, onKnown, onHome, onMap, releaseFingers = () => {}, pass = (swap) => swap(), createUi = createPlayUi, insets = readInsets, prepareAhead,
   halfway = { get: () => null, set() {} },
 }) {
   /** @type {import('../contracts.js').Level|null} */
@@ -75,7 +75,6 @@ export function createGame({
   let going = null;
   /** @type {number|null} the light whose line help shows pale */
   let pale = null;
-  let mapSound = 0;
   /** Counts up at every change, so that what was on its way knows that it is over. */
   let run = 0;
 
@@ -83,6 +82,7 @@ export function createGame({
   const told = createStrokeTold(sound);
   const pip = createPipShows({ board, ui: () => ui, sound });
   const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
+  const ending = createEnding({ board, ui: () => ui, sound, live: levels.length, onSolved, solved, restNow });
 
   const ui = createUi(root, {
     onGo: go,
@@ -104,8 +104,8 @@ export function createGame({
     helped: () => session?.helped ?? 0,
     paths: () => session?.paths ?? [],
     onNudge: (fly) => guard(() => board.teach({ idea: level.lesson?.idea ?? 'order', hand: fly })),
-    onNext: () => start(nextLevel(solved(), levels.length)),
-    onOther: () => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length)),
+    onNext: () => pass(() => start(nextLevel(solved(), levels.length))),
+    onOther: () => pass(() => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length))),
     onAgain: () => start(level.id),
     onHome: () => onHome(),
     onMap: () => onMap(),
@@ -145,7 +145,7 @@ export function createGame({
     flying = false;
     going = null;
     pip.reset();
-    globalThis.clearTimeout(mapSound);
+    ending.cancel();
     // Letting go would put the pen of the keyboard away, which is what draws this line.
     if (!drawing) releaseFingers();
     stroke?.cancel();
@@ -240,6 +240,11 @@ export function createGame({
     ui.flying(false);
   }
 
+  /** A finger while the lights fly: the rest goes by quicker. What is new in a level is seen at its own pace once. */
+  function hurry() {
+    if (!pip.demoing && !(level.lesson && !solved().includes(level.id) && session.attempts <= 1)) guard(() => board.hurry());
+  }
+
   async function go() {
     if (!session || flying || done || pip.skip()) return;
     if (!session.ready) {
@@ -270,27 +275,10 @@ export function createGame({
   function finish() {
     done = true;
     guard(() => kept.done(level.id));
-    const count = solved().length;
-    const { isNew, earned } = onSolved(level.id, visit.moments());
-    sound('solved');
-    guard(() => board.party());
-    ui.solved({
-      isNew,
-      earned,
-      rest: restNow(),
-      last: count >= levels.length - 1 && solved().length >= levels.length,
-      other: otherLevel(solved(), levels.length),
-      more: levels.length < LEVELS_PER_PART * PARTS.length,
+    ending.finish(level.id, visit.moments(), () => {
+      fit();
+      guard(() => ahead.ready(level, comingUp()));
     });
-    fit();
-    guard(() => ahead.ready(level, comingUp()));
-    if (!earned) return;
-    if ('feat' in earned) {
-      sound('jar');
-      return;
-    }
-    waited(() => board.goodNight());
-    mapSound = globalThis.setTimeout(() => sound('map'), MAP_SOUND_MS);
   }
 
   return {
@@ -300,6 +288,8 @@ export function createGame({
      * draws. A flight that goes wrong makes way for that; one that wins does not. `piece`: a piece of
      * a line drawn by taps (tap-draw.js), which says itself which line it goes on. */
     down(x, y, moving = false, piece = null) {
+      // A finger during the party brings the card.
+      if (done) ending.skip();
       if (!session || done) return false;
       if (pip.demoing) {
         pip.skip();
@@ -308,6 +298,7 @@ export function createGame({
       const grabbed = () => piece ?? session.grab(board.toGround(x, y), board.unitsFor(FINGER));
       tapped = Boolean(piece);
       if (flying) {
+        if (!moving) hurry();
         if (!moving || !going || going.ok || !grabbed()) return false;
         const missed = explain(level, going);
         cancel({ drawing: true });
@@ -385,12 +376,17 @@ export function createGame({
     timeUp() { // today's time is used up while a level is open: it is finished all the same
       if (session && !done) ui.pipSaysAfter('play.lastOne', 'tired');
     },
-    update: (dt) => ui.update(dt),
+    update(dt) {
+      ui.update(dt);
+      ending.update(dt);
+    },
     /** A level is open and not yet solved: the time that counts as play. */
     get running() { return Boolean(session) && !done; },
     get open() { return session && !done ? { session, level } : null; }, // for the buttons over the board
-    /** The lights are on their way, or Pip shows something. */
-    get busy() { return flying || pip.busy; },
+    /** The lights are on their way, Pip shows something, or the card is coming. */
+    get busy() { return flying || pip.busy || ending.waiting; },
+    /** A tap now is answered by what it skips. */
+    get skippable() { return pip.busy || ending.waiting; },
     get levelId() { return level?.id ?? null; },
     relayout() {
       if (level) fit();

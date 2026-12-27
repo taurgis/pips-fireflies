@@ -4,8 +4,12 @@
 
 import './polyfills.js';
 import './ui/base/index.css';
+import 'pips-engine/feel/passage.css';
+import 'pips-engine/feel/touch.css';
 import { createAudio } from './audio/index.js';
 import { createReader } from 'pips-engine/audio/read-aloud.js';
+import { createPassage } from 'pips-engine/feel/passage.js';
+import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createDrawInput } from './input/DrawInput.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
@@ -17,11 +21,12 @@ import { createEngine } from './render/engine/Engine.js';
 import { placeFor } from './render/places/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
 import { createStage } from './render/stage/StageView.js';
-import { onSystemCalm } from './ui/base/calm.js';
+import { isCalm, onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
 import { guardZoom } from './ui/base/zoom.js';
+import { createAnswer } from './app/answer.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
@@ -66,6 +71,8 @@ function boot() {
   const parts = { audio, board: null };
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
+  const passage = createPassage({ colours: ['#24407a', '#7f9fe0'], calm: isCalm });
+  const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
 
   const openEngine = () => (engine ??= createEngine(canvas, {}));
 
@@ -87,9 +94,10 @@ function boot() {
       onHome: () => leaveGame(),
       onMap: () => leaveGame('map'),
       releaseFingers: () => input.release(),
+      pass: passage.go,
     });
     const taps = createTapDraw({ board, game, sound: (name, detail) => audio.sfx(name, detail) });
-    const input = createDrawInput(canvas, { ...taps.handlers, stops: game.stops });
+    const input = createDrawInput(canvas, { ...createAnswer({ marks, board, game, taps }), stops: game.stops });
     // A level on the screen switches it on.
     input.setEnabled(false);
     applyToBoard(state.save, board);
@@ -151,6 +159,7 @@ function boot() {
     onForget: () => stage?.game.forget(),
     state: () => state,
     playing: () => playing,
+    pass: passage.go,
     onPlay(levelId) {
       warmUp.stop();
       const ready = orExplain(openStage);
@@ -170,6 +179,7 @@ function boot() {
   /** @param {'start'|'map'} [name] */
   function showHome(name) {
     playing = false;
+    passage.drop();
     stage?.input.setEnabled(false);
     loop.cover('home', true);
     audio.scene('menu');
@@ -213,7 +223,7 @@ function boot() {
   attachTestHook({
     screenOf: (what) => stage.board.screenOf(what),
     ground: (x, y) => stage.board.toGround(x, y),
-    busy: () => Boolean(stage?.game.busy),
+    busy: () => Boolean(stage?.game.busy) || passage.busy,
     level: () => stage?.game.levelId ?? null,
     drawn: () => ({ ...openEngine().renderer.info.render, quality: openEngine().preset }),
   });

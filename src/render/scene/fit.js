@@ -4,7 +4,7 @@
  * and back.
  */
 
-import { Raycaster, Vector2, Vector3 } from 'three';
+import { Matrix4, Raycaster, Vector2, Vector3 } from 'three';
 
 /** @typedef {import('../../contracts.js').Engine} Engine */
 /** @typedef {import('../../contracts.js').Insets} Insets */
@@ -24,6 +24,8 @@ export function createFit(engine) {
   const raycaster = new Raycaster();
   const pointer = new Vector2();
   const point = new Vector3();
+  /** The camera as the last fit left it: a lean or a glide over it moves no button. */
+  const rests = new Matrix4();
   let distance = 20;
   /** @type {{ left: number, top: number, width: number, height: number }} */
   let box = { left: 0, top: 0, width: 1, height: 1 };
@@ -74,6 +76,7 @@ export function createFit(engine) {
       const offY = engine.height / 2 - (seen.bottom + seen.top) / 2 - (insets.top + height / 2);
       camera.setViewOffset(engine.width, engine.height, offX, offY, engine.width, engine.height);
       camera.updateMatrixWorld();
+      rests.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       // Read here and not under the finger: it makes the browser lay the page out.
       box = canvas.getBoundingClientRect();
     },
@@ -87,9 +90,9 @@ export function createFit(engine) {
     },
     /** A length in CSS pixels, in world units at the middle of the board. */
     unitsFor: (/** @type {number} */ pixels) => (pixels * distance) / focal(),
-    /** Where a point of the world is on the screen. */
+    /** Where a point of the world is on the screen, once the camera rests. */
     screenOf(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) {
-      point.set(x, y, z).project(camera);
+      point.set(x, y, z).applyMatrix4(rests);
       return { x: box.left + ((point.x + 1) / 2) * box.width, y: box.top + ((1 - point.y) / 2) * box.height };
     },
   };

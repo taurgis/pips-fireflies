@@ -5,7 +5,7 @@
  * camera (`fit.js`), place (`scenery.js`), help, miss and lesson. It decides no rule. Every picture is built once a frame.
  */
 
-import { castSteps, createCast } from '../figures/cast.js';
+import { createCast } from '../figures/cast.js';
 import { createLines } from '../lines/index.js';
 import { anchors } from '../places/anchors.js';
 import { createDrawing, LIGHTS } from './drawing.js';
@@ -16,7 +16,9 @@ import { createHelpShow } from './help.js';
 import { createHost } from './host.js';
 import { IDEAS } from './ideas/index.js';
 import { createMissShow } from './miss.js';
+import { createPartyShow } from './party.js';
 import { createPicture } from './picture.js';
+import { aheadSteps, prepareSteps } from './prepare.js';
 import { createScenery } from './scenery.js';
 import { createTeach } from './teach.js';
 import { createTimeline } from './timeline.js';
@@ -165,12 +167,14 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     },
     stir,
   };
-  const flyer = createFlyer({ picture, pops, host, moment, report });
+  const festive = createPartyShow(scene, engine);
+  const flyer = createFlyer({ picture, pops, host, moment, report, lit: (k) => festive.lit(level, k, calm) });
   const missShow = miss(context);
   const teaching = teach(context);
 
   /** Whether a figure moves that the player of the frames cannot know of. */
-  const moving = () => flyer.on || timeline.busy || stirred > 0 || pops.busy(time) || host.busy || (!calm && help.moving);
+  const moving = () => flyer.on || timeline.busy || stirred > 0 || pops.busy(time) || host.busy || festive.active
+    || (!calm && help.moving);
 
   /** The camera, for this level and these buttons. */
   function frame() {
@@ -183,6 +187,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
   function forget() {
     skips += 1;
     halt();
+    festive.clear();
     timeline.skip();
     help.show(null, time);
     help.hush();
@@ -263,7 +268,11 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       pops.clear();
       finger = null;
       s = 0;
+      festive.leave();
       return flyer.start(level, flight, onCue);
+    },
+    hurry() {
+      flyer.hurry(calm);
     },
     miss(found) {
       if (!found) {
@@ -325,25 +334,11 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     },
     party() {
       host.mood('cheer');
+      if (level) festive.party(level, calm);
       level?.lamps.forEach((_, k) => pops.start(`lamp${k}`, time + 0.15 + k * 0.12));
     },
-    *prepare(next, place) {
-      yield* castSteps(() => cast);
-      yield* place.steps?.(engine.preset) ?? [];
-      yield () => scenery.prepare(next, place, engine.preset);
-      // Its bushes and stones too: of a heavy place they alone take longer than a step may.
-      yield () => scenery.ahead(next, place, engine.preset);
-      yield* host.steps();
-      // Builds the shader programs now, not at the first picture of the level, one part at a time.
-      for (const part of [...scene.children]) yield () => engine.renderer?.compile?.(part, engine.camera, scene);
-      // Shadows, buffers and much of a program are only made at a draw: each mesh once, unseen.
-      yield () => fit.frame(anchors(next.w, next.h).bounds, insets);
-      for (const mesh of scene.getObjectsByProperty('isMesh', true)) yield () => engine.warm?.(mesh);
-    },
-    *ahead(place, next) {
-      if (!next || !scenery.stands(next, engine.preset)) yield* place.steps?.(engine.preset) ?? [];
-      if (next) yield () => scenery.ahead(next, place, engine.preset);
-    },
+    prepare: (next, place) => prepareSteps({ engine, cast, scenery, host, fit, insets: () => insets }, next, place),
+    ahead: (place, next) => aheadSteps({ engine, scenery }, place, next),
     setCalm(next) {
       calm = next;
       host.setCalm(next);
@@ -356,7 +351,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     },
     setInsets(next) {
       insets = next;
-      frame();
+      festive.move(frame);
     },
     pipMood(mood) {
       host.mood(mood);
@@ -371,6 +366,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
         timeline.update(dt);
         watch(dt);
         host.update(dt);
+        festive.update(dt);
         paint(dt);
         if (done) flyer.land();
       } catch (error) {
@@ -394,6 +390,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       cast.dispose();
       lines.dispose();
       host.dispose();
+      festive.dispose();
     },
   };
 }

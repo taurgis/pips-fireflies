@@ -71,6 +71,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   let flying = false;
   let drawing = false;
   let held = false;
+  /** A level is solved and its card is coming: the buttons are away. */
+  let party = false;
   /** After a miss Go is quiet until a line has changed. */
   let missed = false;
   /** The line Pip last said aloud, so that he says it once. */
@@ -101,7 +103,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   };
 
   function placePip() {
-    hud.help.hidden = !pip || Boolean(card);
+    hud.help.hidden = !pip || Boolean(card) || party;
     if (!pip) return;
     const at = size();
     const lights = level.flies.map((_, fly) => callbacks.locate({ fly }));
@@ -159,14 +161,14 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     redo.hidden = !shows.history || !canRedo;
     clear.hidden = !shows.history;
     clear.disabled = busy || !canUndo;
-    bar.hidden = Boolean(card);
+    bar.hidden = Boolean(card) || party;
     help.disabled = busy;
     // Without help a tap on him says the line again, and only a voice makes that "Read to me".
     help.setAttribute('aria-label', t(shows.help || !callbacks.canReadAloud() ? 'play.help' : 'play.readAloud'));
-    sign.hidden = !shows.help;
+    sign.hidden = !shows.help || party;
     sign.classList.toggle('is-glowing', coach.pulse === 'help');
 
-    const next = card ? null : coach.line;
+    const next = card || party ? null : coach.line;
     const read = next ? readLine(next) : null;
     if (!read) said = '';
     // Held and drawn over, a line waits: it is neither seen nor heard.
@@ -247,6 +249,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       flying = false;
       drawing = false;
       held = false;
+      party = false;
       missed = false;
       pip = null;
       soundOffer = createSoundOffer(callbacks);
@@ -313,10 +316,15 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       coach.missed(miss, attempts);
       render();
     },
+    partying(on) {
+      party = on;
+      if (hud) render();
+    },
     solved(result) {
       if (!hud) return;
       removeCard();
       flying = false;
+      party = false;
       const extra = coach.solved(result);
       const jar = result.earned && 'feat' in result.earned ? jarWords(result.earned.feat) : null;
       const words = jar ?? {

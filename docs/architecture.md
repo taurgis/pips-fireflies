@@ -64,7 +64,9 @@ flowchart LR
 | --- | --- |
 | `moment.js` | The figures at one step, forwards and back. No state |
 | `picture.js`, `drawing.js` | One picture: the moment, the ideas, help, miss and lesson, and the lines |
-| `flyer.js`, `playback.js` | The flight at 1.7 steps a second, its cues, its end |
+| `flyer.js`, `playback.js` | The flight at 1.7 steps a second, its cues, its end; three times as fast after a tap (`hurry`) |
+| `party.js` | The stars at the lanterns and the camera that leans in at a win (pips-engine `feel/burst.js`, `feel/camera.js`) |
+| `prepare.js` | What is made before a level is on the screen |
 | `fit.js` | The camera, and finger to ground and back |
 | `scenery.js`, `host.js` | The place, and Pip beside it: his moods, and what he looks at (the line under the finger, else a hand on the board, else for a few seconds what a hint names). To point he stays sitting and lifts a paw, his eyes on that thing but never further round than 1.7 radians, or the child loses sight of his face. He holds his chin up, because the camera looks down on him |
 | `timeline.js`, `effects.js` | What takes time: glide, waits, arriving, good night, jumps |
@@ -80,6 +82,8 @@ The picture is built once a frame, in `update`; `lines` and the other calls only
 **The coach** (`ui/play/coach.js`) decides when Pip speaks and helps ([onboarding.md](onboarding.md) section 5). It reads the lines through `paths`, asks for help through `onHelp`, and for a hand at a light through `onNudge`.
 
 **The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back. An arrow also counts while a plain button of the play screen has the focus, as after Tab: it takes the focus back to the board. Enter and space stay with the button. The pen stays down when the window loses the focus; a finger's line goes back then.
+
+**The end of a level** (`app/ending.js`): the party first, the card a moment later (pips-engine `feel/party.js`). **A touch without an answer** gets a ring and a tick (`app/answer.js`, pips-engine `feel/touch.js`), and `main.js` makes the wave into a level (`feel/passage.js`).
 
 **Drawing by taps** (`app/tap-draw.js`). `DrawInput` calls `onTap` for a finger that came down and up in one place, after giving back what it had taken. What a tap means is in `core/session/tap.js`, without a screen. A piece is drawn as a finger would draw it, through `game.down` (which is told the light and the point of the line, so that no other line is picked up), `move` and `up`.
 
