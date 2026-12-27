@@ -224,3 +224,59 @@ test('a swipe over the board cannot fling: the next tap, on a button too, stays 
   input.dispose();
   assert.equal(page.canvas.fire('touchmove', { cancelable: true }).defaultPrevented, false);
 });
+
+/** As `open`, with a place for taps. */
+function tapping(grabs) {
+  const page = fakePage();
+  const names = [];
+  const input = createDrawInput(/** @type {any} */ (page.canvas), {
+    onDown: () => (names.push('down'), grabs),
+    onMove: () => names.push('move'),
+    onUp: () => names.push('up'),
+    onCancel: () => names.push('cancel'),
+    onTap: (x, y) => names.push(`tap ${x} ${y}`),
+  });
+  const touch = (type, id, x = 0, y = 0, timeStamp = 0) => page.canvas.fire(type, {
+    pointerId: id, pointerType: 'touch', button: 0, clientX: x, clientY: y, timeStamp,
+  });
+  return { page, input, names, touch };
+}
+
+test('a finger that comes down and up in one place has tapped, and draws nothing by itself', () => {
+  const { touch, names } = tapping(true);
+  touch('pointerdown', 1, 40, 50);
+  touch('pointermove', 1, 44, 52, 50);
+  touch('pointerup', 1, 45, 52, 200);
+  assert.deepEqual(names, ['down', 'move', 'cancel', 'tap 40 50']);
+});
+
+test('a tap beside everything counts too', () => {
+  const { touch, names } = tapping(false);
+  touch('pointerdown', 1, 40, 50);
+  touch('pointerup', 1, 40, 50, 200);
+  assert.deepEqual(names, ['down', 'tap 40 50']);
+});
+
+test('a finger that has drawn, rested long or was taken away has not tapped', () => {
+  const drew = tapping(true);
+  drew.touch('pointerdown', 1, 0, 0);
+  drew.touch('pointermove', 1, 30, 0, 50);
+  drew.touch('pointermove', 1, 0, 0, 100);
+  drew.touch('pointerup', 1, 0, 0, 200);
+  assert.equal(drew.names.at(-1), 'up', 'out and back again is drawing');
+  const palm = tapping(false);
+  palm.touch('pointerdown', 1, 0, 0);
+  palm.touch('pointerup', 1, 0, 0, 2000);
+  palm.touch('pointerdown', 2, 0, 0, 3000);
+  palm.touch('pointercancel', 2, 0, 0, 3100);
+  assert.deepEqual(palm.names, ['down', 'down']);
+});
+
+test('a finger beside a resting palm can tap, and the palm that lifts does not', () => {
+  const { touch, names } = tapping(false);
+  touch('pointerdown', 1, 300, 600);
+  touch('pointerdown', 2, 40, 50, 100);
+  touch('pointerup', 2, 40, 50, 200);
+  touch('pointerup', 1, 300, 600, 300);
+  assert.deepEqual(names, ['down', 'down', 'tap 40 50']);
+});

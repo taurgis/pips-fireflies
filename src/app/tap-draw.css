@@ -1,0 +1,12 @@
+/* Around the light that is chosen for drawing by taps (tap-draw.js). Over the board, under the dialogs. */
+.chosen-ring {
+  position: fixed;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: 5px solid var(--sun);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 3px var(--ink), 0 0 18px 6px var(--sun);
+  pointer-events: none;
+}
+.chosen-ring[hidden] { display: none; }

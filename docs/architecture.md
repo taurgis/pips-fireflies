@@ -79,9 +79,11 @@ The picture is built once a frame, in `update`; `lines` and the other calls only
 
 **The coach** (`ui/play/coach.js`) decides when Pip speaks and helps ([onboarding.md](onboarding.md) section 5). It reads the lines through `paths`, asks for help through `onHelp`, and for a hand at a light through `onNudge`.
 
-**The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back. An arrow also counts while a plain button of the play screen has the focus, as after Tab: it takes the focus back to the board. Enter and space stay with the button. The pen stays down when the window loses the focus, as when Tab leaves the page at its end; a finger's line goes back then.
+**The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back. An arrow also counts while a plain button of the play screen has the focus, as after Tab: it takes the focus back to the board. Enter and space stay with the button. The pen stays down when the window loses the focus; a finger's line goes back then.
 
-**The buttons over the board** (`app/board-stops.js`, texts in `ui/play/board-names.js`) are for switches, screen readers and Tab: a real, named button from pips-engine (`ui/board-buttons`) over every light, lantern, flower and hedgehog. A finger goes through them. A press on a light puts the keyboard's pen down there, and a press on a lantern or a flower draws straight on to it. Levels that need a bend cannot be drawn with the buttons alone (yet); Pip's help puts the lines down.
+**Drawing by taps** (`app/tap-draw.js`). `DrawInput` calls `onTap` for a finger that came down and up in one place, after giving back what it had taken. What a tap means is in `core/session/tap.js`, without a screen. A piece is drawn as a finger would draw it, through `game.down` (which is told the light and the point of the line, so that no other line is picked up), `move` and `up`.
+
+**The buttons over the board** (`app/board-stops.js`, texts in `ui/play/board-names.js`) are for switches, screen readers and Tab: a real, named button from pips-engine (`ui/board-buttons`) over every light, lantern, flower and hedgehog, and, while a light is chosen, over a grid of points 1.5 units apart. A finger goes through them. They choose a light and draw pieces through `app/tap-draw.js`.
 
 ### The save
 Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.

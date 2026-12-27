@@ -31,6 +31,7 @@ import { applyToBoard } from './app/preferences.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
+import { createTapDraw } from './app/tap-draw.js';
 import { createBoardStops } from './app/board-stops.js';
 import { attachTestHook } from './app/test-hook.js';
 import { createWarmUp } from './app/warm-up.js';
@@ -54,7 +55,7 @@ function boot() {
   // it then, or the tap on Play if that comes first.
   let engine = null;
   /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createDrawInput>,
-   *   stops: ReturnType<typeof createBoardStops> } | null} */
+   *   taps: ReturnType<typeof createTapDraw>, stops: ReturnType<typeof createBoardStops> } | null} */
   let stage = null;
   const audio = createAudio();
   const reader = createReader({
@@ -87,14 +88,13 @@ function boot() {
       onMap: () => leaveGame('map'),
       releaseFingers: () => input.release(),
     });
-    const input = createDrawInput(canvas, {
-      onDown: game.down, onMove: game.move, onUp: game.up, onCancel: game.cancelStroke, stops: game.stops,
-    });
+    const taps = createTapDraw({ board, game, sound: (name, detail) => audio.sfx(name, detail) });
+    const input = createDrawInput(canvas, { ...taps.handlers, stops: game.stops });
     // A level on the screen switches it on.
     input.setEnabled(false);
     applyToBoard(state.save, board);
     parts.board = board;
-    stage = { board, game, input, stops: createBoardStops({ root, canvas, board, game, pen: input.pen }) };
+    stage = { board, game, input, taps, stops: createBoardStops({ root, canvas, board, game, taps, ring: input.ring }) };
     return stage;
   }
 
@@ -136,6 +136,7 @@ function boot() {
     },
     always(dt) {
       stage?.game.update(dt);
+      stage?.taps.update(dt);
       stage?.stops.update(dt);
       if (playing && stage.game.running && playTime.add(dt)) stage.game.timeUp();
     },

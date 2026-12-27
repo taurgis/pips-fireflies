@@ -15,15 +15,20 @@ import { createKeyboard } from './keyboard.js';
 
 /** So far, in CSS pixels, a finger that took nothing has to go before it counts as drawing. */
 const DRAWS = 10;
+/** A finger that stays within `DRAWS` and is gone within so many milliseconds has tapped. A hand
+ *  that rests longer has not, though a slow hand has the time. */
+const TAP_MS = 1500;
 
 /** @param {HTMLCanvasElement} canvas @param {DrawHandlers} handlers @returns {DrawInput} */
 export function createDrawInput(canvas, handlers) {
-  const { onDown, onMove, onUp, onCancel } = handlers;
+  const { onDown, onMove, onUp, onCancel, onTap } = handlers;
   let enabled = true;
   /** @type {number|null} */
   let finger = null;
   /** @type {{ id: number, x: number, y: number }|null} the last finger that took nothing, and where it came down */
   let early = null;
+  /** @type {{ id: number, x: number, y: number, at: number }|null} the finger that may still turn out to be a tap */
+  let touch = null;
   /** @type {ScreenPoint[]} points that wait for the next frame */
   const waiting = [];
   let frame = 0;
@@ -58,6 +63,7 @@ export function createDrawInput(canvas, handlers) {
   const down = (event) => {
     if (!enabled || finger !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
     keyboard.stop();
+    touch = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp };
     // Not on a light or a line: it may be a palm, and the next finger still counts.
     if (!onDown(event.clientX, event.clientY)) {
       early = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -76,7 +82,10 @@ export function createDrawInput(canvas, handlers) {
       // The pointer is gone already; the line still follows while it is over the canvas.
     }
   }
+  /** Whether this finger has gone too far to be a tap. */
+  const strayed = (event) => Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > DRAWS;
   const move = (event) => {
+    if (touch?.id === event.pointerId && strayed(event)) touch = null;
     if (enabled && finger === null && early?.id === event.pointerId
       && Math.hypot(event.clientX - early.x, event.clientY - early.y) > DRAWS && onDown(early.x, early.y, true)) take(event);
     if (event.pointerId !== finger) return;
@@ -84,10 +93,16 @@ export function createDrawInput(canvas, handlers) {
     push((all?.length ? all : [event]).map((one) => ({ x: one.clientX, y: one.clientY })));
   };
   const up = (event) => {
+    const tap = enabled && onTap && touch?.id === event.pointerId && !strayed(event) && event.timeStamp - touch.at < TAP_MS
+      ? touch : null;
+    if (touch?.id === event.pointerId) touch = null;
     if (event.pointerId === early?.id) early = null;
-    if (event.pointerId === finger) letGo(true);
+    // What a tap had taken is given back first: it draws nothing by itself.
+    if (event.pointerId === finger) letGo(!tap);
+    if (tap) onTap(tap.x, tap.y);
   };
   const lost = (event) => {
+    if (event.pointerId === touch?.id) touch = null;
     if (event.pointerId === early?.id) early = null;
     if (event.pointerId === finger) letGo(false);
   };
@@ -105,6 +120,7 @@ export function createDrawInput(canvas, handlers) {
 
   function lose() {
     early = null;
+    touch = null;
     if (finger !== null) letGo(false);
   }
 
@@ -123,7 +139,7 @@ export function createDrawInput(canvas, handlers) {
   window.addEventListener('blur', away);
 
   return {
-    pen: keyboard.pen,
+    ring: keyboard.ring,
     setEnabled(next) {
       enabled = next;
       if (!next) release();

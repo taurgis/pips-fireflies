@@ -69,6 +69,7 @@ export function createGame({
   let done = false;
   let stroke = /** @type {import('../contracts.js').Stroke|null} */ (null);
   let before = null; // the line under the finger as it was
+  let tapped = false; // that line is a piece of a line drawn by taps
   let flying = false;
   /** @type {import('../contracts.js').Flight|null} the flight of the child's lines that is on its way */
   let going = null;
@@ -187,7 +188,6 @@ export function createGame({
     if (!done) guard(() => kept.note(level, { session, visit }, worked));
   }
 
-  /** The level after this one, and what the solved card can open. */
   const comingUp = () => [level.id + 1, nextLevel(solved(), levels.length), otherLevel(solved(), levels.length)];
 
   /** What the night map can open. */
@@ -295,17 +295,18 @@ export function createGame({
 
   return {
     start,
-    /** For the warm-up behind the start screen. @param {import('../contracts.js').PlaceName} here */
     mapAhead: (here) => ahead.places(here, onTheMap()),
     /** A finger on the board: true when it took a light or a line. `moving`: it came too early, and
-     * draws. A flight that goes wrong makes way for that; one that wins does not. */
-    down(x, y, moving = false) {
+     * draws. A flight that goes wrong makes way for that; one that wins does not. `piece`: a piece of
+     * a line drawn by taps (tap-draw.js), which says itself which line it goes on. */
+    down(x, y, moving = false, piece = null) {
       if (!session || done) return false;
       if (pip.demoing) {
         pip.skip();
         return false;
       }
-      const grabbed = () => session.grab(board.toGround(x, y), board.unitsFor(FINGER));
+      const grabbed = () => piece ?? session.grab(board.toGround(x, y), board.unitsFor(FINGER));
+      tapped = Boolean(piece);
       if (flying) {
         if (!moving || !going || going.ok || !grabbed()) return false;
         const missed = explain(level, going);
@@ -344,8 +345,8 @@ export function createGame({
       const line = session.paths[fly];
       const changed = line !== before;
       worked ||= changed;
-      // Drawn over: the pale line has done its work.
-      if (pale === fly && line && changed) {
+      // Drawn over: the pale line has done its work. By taps it is followed piece by piece and stays.
+      if (pale === fly && line && changed && !tapped) {
         pale = null;
         guard(() => board.help(null));
       }
@@ -372,8 +373,7 @@ export function createGame({
       level = null;
       ui.close();
     },
-    /** Progress was reset or restored: no level goes on where it was. */
-    forget() {
+    forget() { // progress was reset or restored: no level goes on where it was
       kept.clear();
       worked = false;
     },
@@ -382,8 +382,7 @@ export function createGame({
       if (!session || done) return [];
       return level.flies.flatMap((fly, i) => (isDrawn(level, i) && !fly.given ? [board.screenOf({ fly: i })] : []));
     },
-    /** Today's time is used up while a level is open: it is finished all the same. */
-    timeUp() {
+    timeUp() { // today's time is used up while a level is open: it is finished all the same
       if (session && !done) ui.pipSaysAfter('play.lastOne', 'tired');
     },
     update: (dt) => ui.update(dt),
