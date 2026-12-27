@@ -49,11 +49,9 @@ const GLIDE = 0.45;
 const NIGHT = 1.6;
 
 const smooth = (k) => k * k * (3 - 2 * k);
-const later = (error) => {
-  globalThis.setTimeout(() => {
-    throw error;
-  });
-};
+const later = (error) => globalThis.setTimeout(() => {
+  throw error;
+});
 
 /**
  * @param {import('../../contracts.js').Engine} engine
@@ -229,6 +227,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       host.stand(level.w, level.h);
       frame();
       paint();
+      engine.compile?.(); // also what shows later, as the lines do: no program is made in mid-play
       stir();
     },
     lines(nextFlight, live = null, again = []) {

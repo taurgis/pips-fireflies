@@ -7,6 +7,32 @@ import { arrived, busy, draw, key, quiet, shot, solved } from './game.mjs';
 export const PART_ONE = LEVELS.slice(0, 10);
 
 /**
+ * Solve the level on the screen as its plan says, up to its card.
+ * @param {import('playwright').Page} page @param {(typeof LEVELS)[number]} level @param {string} name for the pictures
+ */
+export async function solveLevel(page, level, name) {
+  if (level.lesson?.demo) {
+    // Pip tries first.
+    await busy(page);
+    await shot(page, `${name}-${level.id}-pip-tries`);
+    await quiet(page);
+  }
+  await shot(page, `${name}-${level.id}`);
+  for (const [fly, points] of level.plan.entries()) {
+    // A given line is there, and after his own try all but one of Pip's lines fit already,
+    // unless he took them away again.
+    if (level.flies[fly].given || level.flies[fly].route || level.flies[fly].mirrors !== undefined) continue;
+    if (level.lesson?.demo && !level.lesson.demo.wipe && level.lesson.demo.redo !== fly) continue;
+    await draw(page, fly, points);
+  }
+  await shot(page, `${name}-${level.id}-drawn`);
+  if (!level.lesson?.auto) await page.click(key('go'));
+  // The card of a level has Next; the end of a part asks whether to go on.
+  await page.waitForSelector(level.id % 10 === 0 ? key('enough') : key('next'), { timeout: 90_000 });
+  await shot(page, `${name}-${level.id}-solved`);
+}
+
+/**
  * Press Play on the device as it is kept and solve these levels one after the other.
  *
  * @param {ReturnType<typeof import('./game.mjs').serveGame>} game
@@ -20,25 +46,7 @@ export async function playThrough(game, { name, viewport, levels }) {
   await page.click(key('play'));
   for (const level of levels) {
     await arrived(page, level.id);
-    if (level.lesson?.demo) {
-      // Pip tries first.
-      await busy(page);
-      await shot(page, `${name}-${level.id}-pip-tries`);
-      await quiet(page);
-    }
-    await shot(page, `${name}-${level.id}`);
-    for (const [fly, points] of level.plan.entries()) {
-      // A given line is there, and after his own try all but one of Pip's lines fit already,
-      // unless he took them away again.
-      if (level.flies[fly].given || level.flies[fly].route || level.flies[fly].mirrors !== undefined) continue;
-      if (level.lesson?.demo && !level.lesson.demo.wipe && level.lesson.demo.redo !== fly) continue;
-      await draw(page, fly, points);
-    }
-    await shot(page, `${name}-${level.id}-drawn`);
-    if (!level.lesson?.auto) await page.click(key('go'));
-    // The card of a level has Next; the end of a part asks whether to go on.
-    await page.waitForSelector(level.id % 10 === 0 ? key('enough') : key('next'), { timeout: 90_000 });
-    await shot(page, `${name}-${level.id}-solved`);
+    await solveLevel(page, level, name);
     assert.ok((await solved(page)).includes(level.id), `level ${level.id} is solved`);
     if (level !== levels[levels.length - 1]) await page.click(key('next'));
   }
