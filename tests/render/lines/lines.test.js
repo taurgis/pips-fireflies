@@ -226,10 +226,12 @@ test('signs, marks and glow are one mesh each, filled without new buffers', () =
 test('on snow and sand the light is painted, on dark ground it is added', () => {
   const glow = createGlow();
   const { material } = glow.group;
+  // Premultiplied, so the colour is added in full and `cover` alone says how much ground goes.
+  assert.equal(material.premultipliedAlpha, true);
   glow.setGround(1);
-  const added = material.blending;
+  assert.ok(glow.cover < 0.5);
   glow.setGround(0.5);
-  assert.notEqual(material.blending, added);
+  assert.equal(glow.cover, 1);
   glow.dispose();
 });
 

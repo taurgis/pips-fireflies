@@ -14,7 +14,7 @@ import { SHAPE_OF } from './atlas.js';
 import { createQuads } from './quads.js';
 
 /** A board stands this far down the screen from its lantern. */
-const BOARD = Object.freeze({ z: 1.02, y: 0.16, h: 0.8, step: 0.66, sign: 0.7 });
+const BOARD = Object.freeze({ z: 1.02, y: 0.16, h: 0.86, step: 0.71, sign: 0.76 });
 const BOARD_DARK = '#8fa6c4';
 const BOARD_LIT = '#fff6cf';
 const TICK = '#3fbf6a';
@@ -46,7 +46,7 @@ export function createSigns() {
      * @param {{ x: number, y: number, z: number }} at @param {string} color
      */
     light({ x, y, z }, color) {
-      quads.add(shape(color), { x, y: y + 0.22, z, w: 0.46, face: true });
+      quads.add(shape(color), { x, y: y + 0.24, z, w: 0.52, face: true });
     },
     /**
      * The board under a lantern. `had[k]`: whether light k has been there.

@@ -26,15 +26,19 @@ import { compose, createParts, lightHex } from './shared.js';
 export const FLY_HEIGHT = 0.3;
 /** The middle of the light, behind the middle of the firefly. */
 const TAIL = Object.freeze({ back: 0.34, up: 0.02 });
-const BODY = '#8d82b8';
-const HEAD = '#b9aee2';
+/** Pale, so that a firefly stands out from the night around it, and a little in its light's colour. */
+const BODY = '#efe6ff';
+const HEAD = '#fff4e6';
+/** How much of the light's colour the body and the head take. */
+const GLOWS = Object.freeze({ body: 0.7, head: 0.3 });
 const WOOL = '#fff1f6';
 const TUFTS = 9;
 const OUT = new Color('#57546f');
 
 /** Where the light of a firefly is, for its sign and its glow. @param {FlyItem} item */
-export function tailOf({ x, z, turn = 0, height = 0 }) {
-  return { x: x - Math.sin(turn) * TAIL.back, y: FLY_HEIGHT + height + TAIL.up, z: z - Math.cos(turn) * TAIL.back };
+export function tailOf({ x, z, turn = 0, height = 0, size = 1 }) {
+  const back = TAIL.back * size;
+  return { x: x - Math.sin(turn) * back, y: FLY_HEIGHT + height + TAIL.up, z: z - Math.cos(turn) * back };
 }
 
 const both = (part) => [part(1), part(-1)].flat();
@@ -42,8 +46,8 @@ const both = (part) => [part(1), part(-1)].flat();
 function body(detail) {
   const stalk = soft(BODY);
   return merge([
-    blob({ c: [0, 0, 0.02], r: [0.2, 0.18, 0.2], seg: detail.big }, soft(BODY)),
-    blob({ c: [0, 0.07, 0.27], r: [0.24, 0.21, 0.2], seg: detail.big }, soft(HEAD)),
+    blob({ c: [0, 0, 0.02], r: [0.2, 0.18, 0.2], seg: detail.big }, soft(BODY), GLOWS.body),
+    blob({ c: [0, 0.07, 0.27], r: [0.24, 0.21, 0.2], seg: detail.big }, soft(HEAD), GLOWS.head),
     ...both((s) => {
       const parts = [
         tube({
@@ -73,7 +77,7 @@ function eyesOpen(detail) {
 
 function eyesShut(detail) {
   return merge(both((s) => [
-    blob({ c: [0.105 * s, 0.205, 0.39], r: [0.095, 0.085, 0.065], seg: detail.small }, soft(HEAD)),
+    blob({ c: [0.105 * s, 0.205, 0.39], r: [0.095, 0.085, 0.065], seg: detail.small }, soft(HEAD), GLOWS.head),
     ring({ c: [0.105 * s, 0.262, 0.438], radius: 0.055, tube: 0.018, rot: [-0.75, 0, Math.PI], seg: [3, detail.ring[1] - 2], arc: Math.PI }, INK),
   ]));
 }
@@ -81,7 +85,7 @@ function eyesShut(detail) {
 /** Laughing: the eyes two bows, open below. */
 function eyesLaugh(detail) {
   return merge(both((s) => [
-    blob({ c: [0.105 * s, 0.205, 0.39], r: [0.095, 0.085, 0.065], seg: detail.small }, soft(HEAD)),
+    blob({ c: [0.105 * s, 0.205, 0.39], r: [0.095, 0.085, 0.065], seg: detail.small }, soft(HEAD), GLOWS.head),
     ring({ c: [0.105 * s, 0.215, 0.452], radius: 0.06, tube: 0.021, rot: [-0.75, 0, 0], seg: [3, detail.ring[1] - 2], arc: Math.PI }, INK),
   ]));
 }
@@ -123,8 +127,9 @@ export function createFireflies(max, { preset = 'balanced' } = {}) {
       return {
         body: { geometry: body(detail), material: tintedMaterial, max, shadow: true, ink: true },
         'eyes-open': { geometry: eyesOpen(detail), material: plainMaterial, max },
-        'eyes-shut': { geometry: eyesShut(detail), material: plainMaterial, max },
-        'eyes-laugh': { geometry: eyesLaugh(detail), material: plainMaterial, max },
+        // Their lids are the colour of the head.
+        'eyes-shut': { geometry: eyesShut(detail), material: tintedMaterial, max },
+        'eyes-laugh': { geometry: eyesLaugh(detail), material: tintedMaterial, max },
         collar: { geometry: collar(detail), material: tintedMaterial, max, ink: true },
         tail: { geometry: tail(detail), material: lightMaterial(), max, ink: true },
         wings: { geometry: wing(detail), material: thin, max: max * 2 },
@@ -149,7 +154,7 @@ export function createFireflies(max, { preset = 'balanced' } = {}) {
     compose(matrix, [x, y + hop, z], giggle ? [-0.18 * giggle, turn, shake * 0.24] : turn, size);
     const hex = lightHex(item.color ?? 'yellow');
     parts.add('body', matrix, colour.set(hex));
-    parts.add(asleep ? 'eyes-shut' : giggle > 0 ? 'eyes-laugh' : 'eyes-open', matrix);
+    parts.add(asleep ? 'eyes-shut' : giggle > 0 ? 'eyes-laugh' : 'eyes-open', matrix, colour);
     if (woolly) parts.add('collar', matrix);
     compose(local, [0, TAIL.up, -TAIL.back]);
     parts.add('tail', local.premultiply(matrix), colour.set(hex).lerp(OUT, 1 - light));
