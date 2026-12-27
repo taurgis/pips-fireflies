@@ -301,7 +301,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     unitsFor: fit.unitsFor,
     screenOf(what) {
       if (what === 'pip') return fit.screenOf(...host.head());
-      const [x, z] = 'fly' in what ? level.flies[what.fly].at : level.lamps[what.lamp].at;
+      const [x, z] = 'at' in what ? what.at : 'fly' in what ? level.flies[what.fly].at : level.lamps[what.lamp].at;
       return fit.screenOf(x, 0, z);
     },
     arrive() {

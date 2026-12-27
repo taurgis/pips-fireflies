@@ -3,7 +3,8 @@
  * ring shows where the pen is. Arrows move it, Enter or the space bar puts it
  * down and lifts it, a number chooses a light, Escape takes the line back.
  * Buttons keep their own keys, so Go is reached with Tab; an arrow takes the
- * focus back from one.
+ * focus back from one. The buttons over the board (app/board-stops.js) draw with
+ * this same pen, from one thing straight to the next.
  */
 
 import './keyboard.css';
@@ -14,13 +15,15 @@ import './keyboard.css';
 /** How far one press of an arrow moves the pen, in CSS pixels; with Shift, a finer step. */
 export const PEN_STEP = 22;
 const FINE_STEP = 10;
+/** A straight piece is given to the line in points at most this far apart, in CSS pixels. */
+const PIECE = 8;
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 const clamp = (value, max) => Math.min(max, Math.max(0, value));
 
-/** A plain button of the play screen, not one of a card or a dialog: the arrows may leave it. */
+/** A plain button of the play screen or one over the board, not one of a card or a dialog: the arrows may leave it. */
 function playButton(target) {
-  const button = target?.closest?.('.play button');
+  const button = target?.closest?.('.play button, .board-button');
   return button && !button.getAttribute('role') && !button.closest('[role="dialog"]') ? button : null;
 }
 
@@ -35,17 +38,25 @@ export function createKeyboard(canvas, { onDown, onMove, onUp, onCancel, stops }
   let drawing = false;
   /** @type {HTMLElement|null} */
   let mark = null;
+  /** @type {HTMLElement|null} the ring on the button over the board that has the focus */
+  let ring = null;
+
+  /** A ring at a point of the screen. @param {HTMLElement|null} node @param {ScreenPoint} point */
+  function put(node, point, down = false) {
+    const ringed = node ?? canvas.ownerDocument.createElement('div');
+    if (!node) {
+      ringed.setAttribute('aria-hidden', 'true');
+      canvas.ownerDocument.body.appendChild(ringed);
+    }
+    ringed.className = down ? 'draw-mark draw-mark--down' : 'draw-mark';
+    ringed.style.left = `${point.x}px`;
+    ringed.style.top = `${point.y}px`;
+    ringed.hidden = false;
+    return ringed;
+  }
 
   function show() {
-    if (!mark) {
-      mark = canvas.ownerDocument.createElement('div');
-      mark.setAttribute('aria-hidden', 'true');
-      canvas.ownerDocument.body.appendChild(mark);
-    }
-    mark.className = drawing ? 'draw-mark draw-mark--down' : 'draw-mark';
-    mark.style.left = `${pen.x}px`;
-    mark.style.top = `${pen.y}px`;
-    mark.hidden = false;
+    mark = put(mark, pen, drawing);
   }
 
   /** The first light, or the middle of the board when the lights are not known. */
@@ -61,9 +72,9 @@ export function createKeyboard(canvas, { onDown, onMove, onUp, onCancel, stops }
     else onCancel();
   }
 
-  /** Put the pen away. */
-  function stop() {
-    lift(false);
+  /** Put the pen away. A line that is being drawn goes back, or stays with `keep`. */
+  function stop(keep = false) {
+    lift(keep);
     pen = null;
     if (mark) mark.hidden = true;
   }
@@ -75,14 +86,24 @@ export function createKeyboard(canvas, { onDown, onMove, onUp, onCancel, stops }
     const target = /** @type {any} */ (event.target);
     const doc = canvas.ownerDocument;
     const arrow = ARROWS[event.key];
+    let shown = false;
     if (target && target !== doc.body && target !== doc.documentElement && target !== canvas) {
-      const left = arrow && playButton(target);
-      if (!left) return;
+      const left = playButton(target);
+      const over = Boolean(left?.classList.contains('board-button'));
+      if (!left || !(arrow || (over && event.key === 'Escape'))) return;
+      // From a button over the board the arrows go on from its thing.
+      if (arrow && over && !drawing) {
+        const box = left.getBoundingClientRect();
+        pen = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        shown = true;
+      }
       // So that Enter goes to the pen and not to the button.
       left.blur();
     }
     if (arrow) {
-      if (pen) {
+      if (shown) {
+        // The first press only shows the pen.
+      } else if (pen) {
         const step = event.shiftKey ? FINE_STEP : PEN_STEP;
         const box = canvas.getBoundingClientRect();
         pen = {
@@ -112,11 +133,48 @@ export function createKeyboard(canvas, { onDown, onMove, onUp, onCancel, stops }
 
   window.addEventListener('keydown', key);
 
+  /** @type {import('../contracts.js').Pen} */
+  const buttons = {
+    get drawing() {
+      return drawing;
+    },
+    down(point) {
+      if (!free()) return false;
+      lift(true);
+      pen = { ...point };
+      drawing = onDown(pen.x, pen.y);
+      if (drawing) show();
+      else stop();
+      return drawing;
+    },
+    to(point, done) {
+      if (!drawing) return;
+      const from = pen;
+      const pieces = Math.max(1, Math.ceil(Math.hypot(point.x - from.x, point.y - from.y) / PIECE));
+      onMove(Array.from({ length: pieces }, (_, i) => ({
+        x: from.x + ((point.x - from.x) * (i + 1)) / pieces,
+        y: from.y + ((point.y - from.y) * (i + 1)) / pieces,
+      })));
+      pen = { ...point };
+      if (done) stop(true);
+      else show();
+    },
+    lift() {
+      stop(true);
+    },
+    focus(point) {
+      if (point) ring = put(ring, point);
+      else if (ring) ring.hidden = true;
+    },
+  };
+
   return {
     stop,
+    pen: buttons,
     dispose() {
       stop();
       mark?.remove();
+      ring?.remove();
       window.removeEventListener('keydown', key);
     },
   };

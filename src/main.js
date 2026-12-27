@@ -31,6 +31,7 @@ import { applyToBoard } from './app/preferences.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { createState } from './app/state.js';
+import { createBoardStops } from './app/board-stops.js';
 import { attachTestHook } from './app/test-hook.js';
 import { createWarmUp } from './app/warm-up.js';
 
@@ -52,7 +53,8 @@ function boot() {
   // The 3D side waits until the start screen is on the screen: the warm-up makes
   // it then, or the tap on Play if that comes first.
   let engine = null;
-  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createDrawInput> } | null} */
+  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createDrawInput>,
+   *   stops: ReturnType<typeof createBoardStops> } | null} */
   let stage = null;
   const audio = createAudio();
   const reader = createReader({
@@ -92,7 +94,7 @@ function boot() {
     input.setEnabled(false);
     applyToBoard(state.save, board);
     parts.board = board;
-    stage = { board, game, input };
+    stage = { board, game, input, stops: createBoardStops({ root, canvas, board, game, pen: input.pen }) };
     return stage;
   }
 
@@ -134,6 +136,7 @@ function boot() {
     },
     always(dt) {
       stage?.game.update(dt);
+      stage?.stops.update(dt);
       if (playing && stage.game.running && playTime.add(dt)) stage.game.timeUp();
     },
     onHidden: () => audio.suspend(),

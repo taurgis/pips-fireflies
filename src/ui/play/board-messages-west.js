@@ -1,0 +1,73 @@
+/** German, French, Spanish, Portuguese (Brazil) and Italian for `board-messages.js`. */
+export default {
+  de: {
+    board: 'Spielfeld', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'Oben links', top: 'Oben', topRight: 'Oben rechts', left: 'Links', middle: 'Mitte', right: 'Rechts',
+      bottomLeft: 'Unten links', bottom: 'Unten', bottomRight: 'Unten rechts',
+    },
+    light: { yellow: 'gelbes Licht', blue: 'blaues Licht', red: 'rotes Licht', green: 'grünes Licht' },
+    noLine: 'noch keine Linie', line: 'Linie gezeichnet', given: 'Linie liegt schon da', asleep: 'schläft',
+    mirrors: 'spiegelt: {light}', round: 'fliegt immer dieselbe Runde', lamp: 'Laterne für {lights}',
+    turn: 'Nummer {n}', flower: 'Blume, macht: {light}', nest: 'schlafender Igel',
+    started: 'Linie begonnen: {light}. Wähle eine Laterne.', drawn: 'Linie gezeichnet: {light}.',
+    short: 'Die Linie reicht nicht bis zur Laterne: {light}.', via: 'Die Linie geht bis hier: {light}.',
+    first: 'Wähle zuerst ein Licht.', own: 'Dieses Licht zeichnest du nicht: {light}.',
+  },
+  fr: {
+    board: 'Terrain de jeu', stop: '{where} : {what}', list: ', ',
+    where: {
+      topLeft: 'En haut à gauche', top: 'En haut', topRight: 'En haut à droite', left: 'À gauche', middle: 'Au milieu',
+      right: 'À droite', bottomLeft: 'En bas à gauche', bottom: 'En bas', bottomRight: 'En bas à droite',
+    },
+    light: { yellow: 'lumière jaune', blue: 'lumière bleue', red: 'lumière rouge', green: 'lumière verte' },
+    noLine: 'pas encore de trait', line: 'trait dessiné', given: 'trait déjà là', asleep: 'dort',
+    mirrors: 'en miroir : {light}', round: 'fait toujours le même tour', lamp: 'lanterne pour {lights}',
+    turn: 'numéro {n}', flower: 'fleur, donne : {light}', nest: 'hérisson qui dort',
+    started: 'Trait commencé : {light}. Choisis une lanterne.', drawn: 'Trait dessiné : {light}.',
+    short: 'Le trait n’atteint pas la lanterne : {light}.', via: 'Le trait va jusqu’ici : {light}.',
+    first: 'Choisis d’abord une lumière.', own: 'Celle-ci, tu ne la dessines pas : {light}.',
+  },
+  es: {
+    board: 'Zona de juego', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'Arriba a la izquierda', top: 'Arriba', topRight: 'Arriba a la derecha', left: 'Izquierda', middle: 'Centro',
+      right: 'Derecha', bottomLeft: 'Abajo a la izquierda', bottom: 'Abajo', bottomRight: 'Abajo a la derecha',
+    },
+    light: { yellow: 'luz amarilla', blue: 'luz azul', red: 'luz roja', green: 'luz verde' },
+    noLine: 'aún sin línea', line: 'línea dibujada', given: 'línea ya puesta', asleep: 'duerme',
+    mirrors: 'en espejo: {light}', round: 'vuela siempre la misma vuelta', lamp: 'farolillo para {lights}',
+    turn: 'número {n}', flower: 'flor, da: {light}', nest: 'erizo dormido',
+    started: 'Línea empezada: {light}. Elige un farolillo.', drawn: 'Línea dibujada: {light}.',
+    short: 'La línea no llega al farolillo: {light}.', via: 'La línea llega hasta aquí: {light}.',
+    first: 'Elige primero una luz.', own: 'Esta no la dibujas tú: {light}.',
+  },
+  pt: {
+    board: 'Área de jogo', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'Em cima à esquerda', top: 'Em cima', topRight: 'Em cima à direita', left: 'Esquerda', middle: 'Meio',
+      right: 'Direita', bottomLeft: 'Embaixo à esquerda', bottom: 'Embaixo', bottomRight: 'Embaixo à direita',
+    },
+    light: { yellow: 'luz amarela', blue: 'luz azul', red: 'luz vermelha', green: 'luz verde' },
+    noLine: 'ainda sem linha', line: 'linha desenhada', given: 'linha já pronta', asleep: 'dormindo',
+    mirrors: 'espelha: {light}', round: 'voa sempre a mesma volta', lamp: 'lanterna para {lights}',
+    turn: 'número {n}', flower: 'flor, dá: {light}', nest: 'ouriço dormindo',
+    started: 'Linha começada: {light}. Escolha uma lanterna.', drawn: 'Linha desenhada: {light}.',
+    short: 'A linha não chega até a lanterna: {light}.', via: 'A linha vai até aqui: {light}.',
+    first: 'Escolha uma luz primeiro.', own: 'Esta você não desenha: {light}.',
+  },
+  it: {
+    board: 'Campo da gioco', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'In alto a sinistra', top: 'In alto', topRight: 'In alto a destra', left: 'A sinistra', middle: 'Al centro',
+      right: 'A destra', bottomLeft: 'In basso a sinistra', bottom: 'In basso', bottomRight: 'In basso a destra',
+    },
+    light: { yellow: 'lucina gialla', blue: 'lucina blu', red: 'lucina rossa', green: 'lucina verde' },
+    noLine: 'ancora senza linea', line: 'linea disegnata', given: 'linea già pronta', asleep: 'dorme',
+    mirrors: 'a specchio: {light}', round: 'fa sempre lo stesso giro', lamp: 'lanterna per {lights}',
+    turn: 'numero {n}', flower: 'fiore, dà: {light}', nest: 'riccio che dorme',
+    started: 'Linea iniziata: {light}. Scegli una lanterna.', drawn: 'Linea disegnata: {light}.',
+    short: 'La linea non arriva alla lanterna: {light}.', via: 'La linea arriva fin qui: {light}.',
+    first: 'Scegli prima una lucina.', own: 'Questa non la disegni tu: {light}.',
+  },
+};

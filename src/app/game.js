@@ -18,7 +18,7 @@ import { createPipShows } from './pip-shows.js';
 import { createKept } from './kept-level.js';
 import { createPlaceAhead } from './place-ahead.js';
 
-/** How far beside a light a finger may land, in CSS pixels (docs/architecture.md section 4). */
+/** How far beside a light a finger may land (docs/architecture.md section 4), in CSS pixels. */
 const FINGER = 28;
 /** The night map's sound comes after the one of the solved level. */
 const MAP_SOUND_MS = 1600;
@@ -64,8 +64,7 @@ export function createGame({
   let session = null;
   /** @type {import('./kept-level.js').Play['visit']|null} what counts for a light jar */
   let visit = null;
-  /** Levels that were left half way, so that they go on where they were. */
-  const kept = createKept(halfway);
+  const kept = createKept(halfway); // a level left half way goes on where it was
   let worked = false; // the child has done something on this level
   let done = false;
   let stroke = /** @type {import('../contracts.js').Stroke|null} */ (null);
@@ -390,6 +389,7 @@ export function createGame({
     update: (dt) => ui.update(dt),
     /** A level is open and not yet solved: the time that counts as play. */
     get running() { return Boolean(session) && !done; },
+    get open() { return session && !done ? { session, level } : null; }, // for the buttons over the board
     /** The lights are on their way, or Pip shows something. */
     get busy() { return flying || pip.busy; },
     get levelId() { return level?.id ?? null; },
