@@ -3,8 +3,7 @@
  * ring shows where the pen is. Arrows move it, Enter or the space bar puts it
  * down and lifts it, a number chooses a light, Escape takes the line back.
  * Buttons keep their own keys, so Go is reached with Tab; an arrow takes the
- * focus back from one. The buttons over the board (app/board-stops.js) draw with
- * this same pen, from one thing straight to the next.
+ * focus back from one. The ring of the buttons over the board is drawn here too.
  */
 
 import './keyboard.css';
@@ -15,8 +14,6 @@ import './keyboard.css';
 /** How far one press of an arrow moves the pen, in CSS pixels; with Shift, a finer step. */
 export const PEN_STEP = 22;
 const FINE_STEP = 10;
-/** A straight piece is given to the line in points at most this far apart, in CSS pixels. */
-const PIECE = 8;
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 const clamp = (value, max) => Math.min(max, Math.max(0, value));
@@ -133,44 +130,13 @@ export function createKeyboard(canvas, { onDown, onMove, onUp, onCancel, stops }
 
   window.addEventListener('keydown', key);
 
-  /** @type {import('../contracts.js').Pen} */
-  const buttons = {
-    get drawing() {
-      return drawing;
-    },
-    down(point) {
-      if (!free()) return false;
-      lift(true);
-      pen = { ...point };
-      drawing = onDown(pen.x, pen.y);
-      if (drawing) show();
-      else stop();
-      return drawing;
-    },
-    to(point, done) {
-      if (!drawing) return;
-      const from = pen;
-      const pieces = Math.max(1, Math.ceil(Math.hypot(point.x - from.x, point.y - from.y) / PIECE));
-      onMove(Array.from({ length: pieces }, (_, i) => ({
-        x: from.x + ((point.x - from.x) * (i + 1)) / pieces,
-        y: from.y + ((point.y - from.y) * (i + 1)) / pieces,
-      })));
-      pen = { ...point };
-      if (done) stop(true);
-      else show();
-    },
-    lift() {
-      stop(true);
-    },
-    focus(point) {
+  return {
+    stop,
+    /** The ring of the button over the board that has the focus. @param {ScreenPoint|null} point */
+    ring(point) {
       if (point) ring = put(ring, point);
       else if (ring) ring.hidden = true;
     },
-  };
-
-  return {
-    stop,
-    pen: buttons,
     dispose() {
       stop();
       mark?.remove();

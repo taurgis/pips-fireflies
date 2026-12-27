@@ -1,8 +1,8 @@
 /**
  * @file Real, named buttons over the board (the engine's `ui/board-buttons`), for
- * a switch, a screen reader and Tab. A press on a light begins its line with the
- * pen of the keyboard; a press on a lantern or a flower draws straight on to
- * there. A finger itself never meets them.
+ * a switch, a screen reader and Tab. A press on a light chooses her; then a press
+ * on a lantern, a flower or a point takes her line straight on to there, as a tap
+ * does (tap-draw.js). A finger itself never meets the buttons.
  */
 
 import { createBoardButtons } from 'pips-engine/ui/board-buttons/board-buttons.js';
@@ -24,13 +24,12 @@ const THERE = 0.6;
  * @param {HTMLCanvasElement} deps.canvas
  * @param {Pick<import('../contracts.js').Board, 'screenOf'>} deps.board
  * @param {Pick<ReturnType<typeof import('./game.js').createGame>, 'open'|'busy'>} deps.game
- * @param {import('../contracts.js').Pen} deps.pen
+ * @param {Pick<ReturnType<typeof import('./tap-draw.js').createTapDraw>, 'chosen'|'press'|'piece'>} deps.taps
+ * @param {(point: { x: number, y: number } | null) => void} deps.ring
  */
-export function createBoardStops({ root, canvas, board, game, pen }) {
+export function createBoardStops({ root, canvas, board, game, taps, ring }) {
   /** @type {import('../ui/play/board-names.js').BoardStop[]} */
   let stops = [];
-  /** The light that the last press on a light began. */
-  let from = 0;
   let sentence = '';
   let since = EVERY_S;
 
@@ -38,17 +37,16 @@ export function createBoardStops({ root, canvas, board, game, pen }) {
     const open = game.open;
     if (!open) return [];
     const { session, level } = open;
-    return boardStops({ level, paths: session.paths, at: (what) => board.screenOf(what) });
+    return boardStops({ level, paths: session.paths, at: (what) => board.screenOf(what), grid: taps.chosen !== null });
   }
 
-  /** The line of the light the pen holds is lifted: did it get to this lantern, or to any? */
-  function drawn(/** @type {number} */ lamp) {
+  /** A piece of her line has gone to a lantern: did it get there? */
+  function drawn(/** @type {number} */ fly, /** @type {number} */ lamp) {
     const open = game.open;
     if (!open) return '';
     const { session, level } = open;
-    const end = session.paths[from]?.at(-1);
-    const lamps = lamp < 0 ? level.lamps : [level.lamps[lamp]];
-    return happened(end && lamps.some((one) => dist(end, one.at) < THERE) ? 'drawn' : 'short', level, from);
+    const end = session.paths[fly]?.at(-1);
+    return happened(end && dist(end, level.lamps[lamp].at) < THERE ? 'drawn' : 'short', level, fly);
   }
 
   /** @param {string} id */
@@ -57,30 +55,20 @@ export function createBoardStops({ root, canvas, board, game, pen }) {
     const open = game.open;
     if (!stop || !open) return;
     const { level } = open;
-    const at = { x: stop.x, y: stop.y };
+    const chosen = taps.chosen;
     sentence = '';
     // The ring goes while the press is done; it comes back once the board rests, if its thing is still there.
-    pen.focus(null);
+    ring(null);
     if (stop.kind === 'fly') {
-      // A second press on the same light lifts the pen.
-      if (pen.drawing && from === stop.index) {
-        pen.lift();
-        sentence = drawn(-1);
-      } else if (!isDrawn(level, stop.index) || level.flies[stop.index].given) {
-        sentence = happened('own', level, stop.index);
-      } else if (pen.down(at)) {
-        from = stop.index;
-        sentence = happened('started', level, from);
-      }
-    } else if (!pen.drawing) {
+      if (!isDrawn(level, stop.index) || level.flies[stop.index].given) sentence = happened('own', level, stop.index);
+      else sentence = happened(taps.press(stop.index), level, stop.index);
+    } else if (chosen === null) {
       sentence = happened('first', level);
-    } else if (stop.kind === 'lamp') {
-      pen.to(at, true);
-      sentence = drawn(stop.index);
-    } else {
-      pen.to(at, false);
-      sentence = happened('via', level, from);
+    } else if (taps.piece(stop.to)) {
+      sentence = stop.kind === 'lamp' ? drawn(chosen, stop.index) : happened('via', level, chosen);
     }
+    // The points to draw by come and go with the choice: at once, not at the next look.
+    since = EVERY_S;
   }
 
   /** What the last press did, in one sentence; nothing once the level is solved. */
@@ -95,7 +83,7 @@ export function createBoardStops({ root, canvas, board, game, pen }) {
     surface: canvas,
     label: () => t('board.board'),
     press,
-    ring: (stop) => pen.focus(stop),
+    ring,
     busy: () => game.busy,
     say,
   });

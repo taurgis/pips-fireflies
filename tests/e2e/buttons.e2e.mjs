@@ -2,8 +2,8 @@
  * The buttons over the board in the built game: they are named, a finger goes
  * through them, and Tab and Enter alone bring the first level of every idea to
  * its end. Where straight lines solve a level, the buttons draw them; where it
- * needs a bend, Pip's help puts the lines down. Level 3 is left out: it needs a
- * bend and is new, so Pip has no help there yet.
+ * needs a bend, points carry the line round, and elsewhere Pip's help puts the
+ * lines down. A finger draws by taps too, without dragging.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,8 +18,11 @@ const SLOW = { timeout: 90_000 };
 
 /** The first level of every idea. */
 const LESSONS = [...new Map(LEVELS.filter((level) => level.lesson).reverse().map((level) => [level.lesson.idea, level])).values()]
-  .filter((level) => level.id !== 3)
   .sort((a, b) => a.id - b.id);
+
+/** Level 3 asks for a long way round, and Pip has no help for it yet: a point to draw by takes the
+ *  yellow line far enough. */
+const ROUND = { 3: [{ fly: 0, way: [{ at: [-3, -4.5] }, { lamp: 0 }] }, { fly: 1, way: [{ lamp: 0 }] }] };
 
 /** On a fresh device into this level, as somebody who has solved all before it. */
 async function into(level) {
@@ -34,7 +37,7 @@ async function into(level) {
 
 /** Tab until the focus is where `there` says. */
 async function tabTo(page, there, what) {
-  for (let tabs = 0; tabs < 60; tabs++) {
+  for (let tabs = 0; tabs < 120; tabs++) {
     if (await page.evaluate(there, what)) return;
     await page.keyboard.press('Tab');
   }
@@ -79,7 +82,9 @@ test('the buttons are named, a finger goes through them, and a press is said', {
   await press(page, { lamp: 0 });
   await hears(page, /^Kies eerst een lichtje/);
   await press(page, { fly: 0 });
-  await hears(page, /^Lijn begonnen: geel lichtje/);
+  await hears(page, /^Gekozen: geel lichtje/);
+  assert.equal(await page.locator('.chosen-ring:visible').count(), 1);
+  assert.ok((await page.locator('.board-button[aria-label^="Punt: kolom"]').count()) >= 25, 'points to draw by');
   await shot(page, 'board-button-begun');
   assert.ok((await said(page)).length);
   assert.deepEqual(problems, []);
@@ -87,13 +92,13 @@ test('the buttons are named, a finger goes through them, and a press is said', {
 });
 
 for (const level of LESSONS) {
-  const ways = straightWays(level);
+  const ways = ROUND[level.id] ?? straightWays(level);
   test(`level ${level.id} (${level.lesson.idea}) ends with Tab and Enter alone`, { timeout: 600_000 }, async () => {
     const { context, page, problems } = await into(level);
     if (ways) {
       for (const { fly, way } of ways) {
         await press(page, { fly });
-        for (const step of way) await press(page, 'lamp' in step ? step : { at: level.flowers[step.flower].at });
+        for (const step of way) await press(page, 'flower' in step ? { at: level.flowers[step.flower].at } : step);
       }
     } else {
       for (let step = 0; step < 3; step++) await pressKey(page, 'help');
@@ -109,3 +114,27 @@ for (const level of LESSONS) {
     await context.close();
   });
 }
+
+test('a finger draws by taps: a light, then where her line goes', { timeout: 600_000 }, async () => {
+  const { context, page, problems } = await into(LEVELS[2]);
+  const tap = async (what) => {
+    await quiet(page);
+    const at = await page.evaluate((thing) => window.__pip.screenOf(thing), what);
+    await page.touchscreen.tap(at.x, at.y);
+    await page.waitForTimeout(600);
+  };
+  await tap({ at: [0, 3] });
+  assert.equal(await page.locator('.chosen-ring:visible').count(), 0, 'beside everything: no light is chosen');
+  for (const { fly, way } of ROUND[3]) {
+    await tap({ fly });
+    assert.equal(await page.locator('.chosen-ring:visible').count(), 1);
+    for (const step of way) await tap(step);
+    await shot(page, `tap-drawn-${fly}`);
+  }
+  await quiet(page);
+  await page.locator(key('go')).tap();
+  await page.waitForSelector('.play-card', SLOW);
+  assert.equal(await page.locator('.chosen-ring:visible').count(), 0);
+  assert.deepEqual(problems, []);
+  await context.close();
+});

@@ -26,8 +26,11 @@ test('no two buttons of a level are called alike, and every name is filled in', 
       const all = names(level);
       assert.equal(new Set(all).size, all.length, `${locale} level ${level.id}: ${all.join(' | ')}`);
       for (const name of all) assert.ok(!/[{}]|board\./.test(name), `${locale} level ${level.id}: ${name}`);
+      const more = boardStops({ level, paths: level.flies.map(() => null), at, grid: true }).map((stop) => stop.name);
+      assert.equal(new Set(more).size, more.length, `${locale} level ${level.id} with points`);
+      assert.ok(!/[{}]|board\./.test(more.at(-1)), `${locale} ${more.at(-1)}`);
     }
-    for (const what of ['started', 'drawn', 'short', 'via', 'first', 'own']) {
+    for (const what of ['started', 'done', 'drawn', 'short', 'via', 'first', 'own']) {
       assert.ok(!/[{}]|board\./.test(happened(what, LEVELS[0], what === 'first' ? undefined : 0)), `${locale} ${what}`);
     }
   }
@@ -44,4 +47,25 @@ test('a name says where a thing is, what it is and how its line stands', (t) => 
     'Lower right: blue light, line already there',
   ]);
   assert.ok(names(first, [[[0, 0]], null])[1].endsWith('line drawn'));
+});
+
+test('the points to draw by come after the things, on the board and clear of them', (t) => {
+  const was = getLocale();
+  t.after(() => setLocale(was));
+  setLocale('en');
+  const [first] = LEVELS;
+  const world = ({ fly, lamp, at: spot }) => {
+    const [x, y] = spot ?? (fly === undefined ? first.lamps[lamp] : first.flies[fly]).at;
+    return { x, y };
+  };
+  const stops = boardStops({ level: first, paths: [null, null], at: world, grid: true });
+  const spots = stops.filter((stop) => stop.kind === 'spot');
+  assert.deepEqual(stops.slice(-spots.length), spots);
+  assert.equal(spots[0].name, 'Point: column 1, row 1');
+  for (const spot of spots) {
+    assert.deepEqual([spot.x, spot.y], spot.to);
+    assert.ok(Math.abs(spot.x) <= first.w / 2 - 0.45 && Math.abs(spot.y) <= first.h / 2 - 0.45, spot.name);
+    for (const thing of [...first.flies, ...first.lamps]) assert.ok(Math.hypot(thing.at[0] - spot.x, thing.at[1] - spot.y) >= 0.7, spot.name);
+  }
+  assert.ok(spots.length >= 25 && spots.length <= 35, `${spots.length} points`);
 });

@@ -1,7 +1,7 @@
 # AX3 The board as buttons
 
 ## Status
-Done for names and keys, with a known gap: most levels cannot be drawn with a switch or a screen reader alone. Not tried on a device.
+Done for names and keys. The gap below is closed since AX4 ([AX4.md](AX4.md)). Not tried on a device.
 
 A real, named button lies over every light, lantern, flower and hedgehog on the board, from `ui/board-buttons` of pips-engine (architecture.md). A press on a light puts the keyboard's pen down there; a press on a lantern or a flower draws straight on to it. A child who plays with a finger sees and feels nothing of it.
 

@@ -120,6 +120,9 @@
 
 /** What a finger landed on: a light (`from` 0), the end of a line, or a line halfway. */
 /** @typedef {{ fly: number, from: number }} Grab */
+/** What a tap means (`core/session/tap.js`): choose a light (`on`: to take her line further from its end,
+ *  else to draw it anew), be done with her line, or take it straight on to a point.
+ *  @typedef {{ kind: 'choose', fly: number, on?: boolean } | { kind: 'done' } | { kind: 'piece', fly: number, to: Point }} Tapped */
 
 /**
  * Drawing one line. `to` adds where the finger is now. `spent` is how much of the limited light is
@@ -234,15 +237,13 @@
 /** Made by `input/DrawInput.js`: `createDrawInput(canvas, handlers)`. One finger draws, others are
  *  ignored. `onMove` gets every point between two frames. `onCancel`: the system took the finger.
  *  The keyboard uses the same calls; `stops` gives the lights that can be drawn, so that a number
- *  key can choose one. `moving`: a finger that took nothing when it came down has begun to draw. */
+ *  key can choose one. `moving`: a finger that took nothing when it came down has begun to draw.
+ *  `onTap`: a finger came down and up without moving; what it had taken is given back first. */
 /** @typedef {{ onDown(x: number, y: number, moving?: boolean): boolean, onMove(points: ScreenPoint[]): void,
- *              onUp(): void, onCancel(): void, stops?(): ScreenPoint[] }} DrawHandlers */
-/** `pen`: what the buttons over the board draw with (`app/board-stops.js`), the pen of the keyboard.
- *  `down` puts it on a light, true when a line has begun; `to` draws straight on to a point, and
- *  `done` lifts it there; `focus` shows the ring of the button that has the focus. */
-/** @typedef {{ readonly drawing: boolean, down(point: ScreenPoint): boolean, to(point: ScreenPoint, done: boolean): void,
- *              lift(): void, focus(point: ScreenPoint | null): void }} Pen */
-/** @typedef {{ readonly pen: Pen, setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
+ *              onUp(): void, onCancel(): void, onTap?(x: number, y: number): void, stops?(): ScreenPoint[] }} DrawHandlers */
+/** `ring`: shows where the focus is among the buttons over the board (`app/board-stops.js`); null takes it away. */
+/** @typedef {{ ring(point: ScreenPoint | null): void, setEnabled(enabled: boolean): void, release(): void,
+ *              dispose(): void }} DrawInput */
 
 /** A part of the canvas, in CSS pixels from its upper left corner. */
 /** @typedef {{ x: number, y: number, width: number, height: number }} CanvasBox */
