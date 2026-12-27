@@ -221,7 +221,7 @@
  *   miss(miss: Miss | null): Promise<void>, help(help: Help | null): void,
  *   teach(lesson: Lesson | null): Promise<void>, skip(): void,
  *   toGround(x: number, y: number): Point, unitsFor(pixels: number): number,
- *   screenOf(what: { fly: number } | { lamp: number } | 'pip'): ScreenPoint,
+ *   screenOf(what: { fly: number } | { lamp: number } | { at: Point } | 'pip'): ScreenPoint,
  *   arrive(newPlace?: boolean): Promise<void>, goodNight(): Promise<void>, party(): void,
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead?(place: Place, level?: Level): Iterable<() => unknown>,
@@ -236,7 +236,12 @@
  *  key can choose one. `moving`: a finger that took nothing when it came down has begun to draw. */
 /** @typedef {{ onDown(x: number, y: number, moving?: boolean): boolean, onMove(points: ScreenPoint[]): void,
  *              onUp(): void, onCancel(): void, stops?(): ScreenPoint[] }} DrawHandlers */
-/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
+/** `pen`: what the buttons over the board draw with (`app/board-stops.js`), the pen of the keyboard.
+ *  `down` puts it on a light, true when a line has begun; `to` draws straight on to a point, and
+ *  `done` lifts it there; `focus` shows the ring of the button that has the focus. */
+/** @typedef {{ readonly drawing: boolean, down(point: ScreenPoint): boolean, to(point: ScreenPoint, done: boolean): void,
+ *              lift(): void, focus(point: ScreenPoint | null): void }} Pen */
+/** @typedef {{ readonly pen: Pen, setEnabled(enabled: boolean): void, release(): void, dispose(): void }} DrawInput */
 
 /** A part of the canvas, in CSS pixels from its upper left corner. */
 /** @typedef {{ x: number, y: number, width: number, height: number }} CanvasBox */
