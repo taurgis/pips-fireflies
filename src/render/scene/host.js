@@ -28,6 +28,8 @@ const EYE_HIGH = 1.1;
 /** As far round as he looks for it: further, and the child loses sight of his face. */
 const POINT_MOST = 1.7;
 const MIDDLE = Object.freeze({ x: 0, z: 0 });
+/** A finger this near the middle of his head is on him, in world units. */
+const REACH = 0.9;
 
 /**
  * @param {any} scene a Three.js scene
@@ -50,6 +52,9 @@ export function createHost(scene, preset, timeline) {
   let hinted = 0;
   /** @type {[number, number, number]|null} where he looks while he points, so that he does not move after every step of a hand */
   let aimed = null;
+  /** The middle of his head. */
+  function head() { return /** @type {const} */ ([spot.x, 0.9, spot.z]); }
+
   function place() {
     pip?.group.position.set(spot.x, spot.y, spot.z);
     if (pip) pip.group.rotation.y = spot.turn;
@@ -125,6 +130,8 @@ export function createHost(scene, preset, timeline) {
      * @param {Spot|null} drawn @param {Spot|null} hand @param {number} dt seconds
      */
     follow(drawn, hand, dt) {
+      // While the child draws he starts nothing by himself.
+      pip?.hush(Boolean(drawn));
       if (drawn) hint = null;
       else if (hint && (hinted -= dt) <= 0) hint = null;
       const to = drawn ?? hand ?? hint;
@@ -138,6 +145,14 @@ export function createHost(scene, preset, timeline) {
       else pip?.look([to.x, Math.max(0, spot.z - to.z) * RISE, spot.z + BEFORE]);
     },
     perk: () => pip?.perk(),
+    /** A finger near the middle of his head: he answers it. Says whether it was him.
+     * @param {Pick<ReturnType<typeof import('./fit.js').createFit>, 'screenOf'|'unitsFor'>} fit */
+    poke(fit, x, y) {
+      const at = fit.screenOf(...head());
+      if (Math.hypot(x - at.x, y - at.y) * fit.unitsFor(1) > REACH) return false;
+      pip?.poke();
+      return true;
+    },
     /** Built again for another quality, on the same spot. @param {QualityPreset} next */
     rebuild(next) {
       const stood = Boolean(pip);
@@ -152,8 +167,7 @@ export function createHost(scene, preset, timeline) {
     update: (/** @type {number} */ dt) => pip?.update(dt),
     /** A leap, the start of a pose or a calm fade: worth every frame. */
     get busy() { return Boolean(pip?.busy); },
-    /** The middle of his head. */
-    head: () => /** @type {const} */ ([spot.x, 0.9, spot.z]),
+    head,
     dispose: drop,
   };
 }

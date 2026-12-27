@@ -168,21 +168,23 @@
 /** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `nextLevel` is the one
  *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate.
  *  `warm(part)` draws one child of the scene into a single pixel, so that the first real picture
- *  of it does not wait for its programs, shadows and buffers. `compile()`: all programs of the scene. */
+ *  of it does not wait for its programs, shadows and buffers. `compile()`: all programs of the scene.
+ *  `setPlace`: what a place asks of the picture, so that the board stands out; null for none. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   readonly beat: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, warm?(part: any): void, compile?(): Promise<unknown>, render(lively?: boolean): void, dispose(): void }} Engine */
+ *   setBackground(color: number): void, setPlace?(place: PlaceLook | null): void, warm?(part: any): void, compile?(): Promise<unknown>, render(lively?: boolean): void, dispose(): void }} Engine */
 
 /**
  * The scenery of one part of the night (`render/places/<name>.js`). `build` gives everything that
  * stays from level to level, in at most two meshes. `rocks` gives the obstacles of one level, one
  * mesh. `glow`: how strongly light shows on this ground, 1 in the cave and under 0.7 on snow and
  * sand, where light is painted and not added. `steps` does ahead what `build` needs, in small
- * pieces, for a warm-up; `build` works without it.
+ * pieces, for a warm-up; `build` works without it. `look`: how the board stands out from it.
  */
-/** @typedef {{ background: number, glow: number, build(preset: QualityPreset): any,
+/** @typedef {import('pips-engine/look/place.js').Place} PlaceLook */
+/** @typedef {{ background: number, glow: number, look?: PlaceLook, build(preset: QualityPreset): any,
  *              rocks(rocks: Rock[], preset: QualityPreset): any,
  *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
 
@@ -207,7 +209,8 @@
  * draws Pip's lines, and resolves when they are there; the game then lets them fly as always. Null
  * takes the hand away. `skip` ends a held picture or a demonstration at once.
  * `toGround` turns a screen point into a point of the board; `unitsFor` a length in CSS pixels
- * into world units, for the size of a fingertip.
+ * into world units, for the size of a fingertip. `poke`: a finger on Pip is answered; true if it
+ * was on him.
  * `arrive` brings the figures of a new level in, within 0.45 s. `goodNight` ends a finished part.
  * `ask` makes these lights call for a moment: Go was tapped while they have no line.
  * `hurry` makes the rest of the flight go by three times as fast. `party` cheers, bursts stars from
@@ -227,6 +230,7 @@
  *   miss(miss: Miss | null): Promise<void>, help(help: Help | null): void,
  *   teach(lesson: Lesson | null): Promise<void>, skip(): void,
  *   toGround(x: number, y: number): Point, unitsFor(pixels: number): number,
+ *   poke?(x: number, y: number): boolean,
  *   screenOf(what: { fly: number } | { lamp: number } | { at: Point } | 'pip'): ScreenPoint,
  *   arrive(newPlace?: boolean): Promise<void>, goodNight(): Promise<void>, party(): void,
  *   hurry(): void,

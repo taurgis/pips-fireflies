@@ -17,7 +17,7 @@ import { IDEAS } from './ideas/index.js';
 
 /** @typedef {import('../../contracts.js').Miss} Miss */
 /** @typedef {import('../../contracts.js').Path} Path */
-/** @typedef {import('./BoardScene.js').BoardContext} BoardContext */
+/** @typedef {import('./context.js').BoardContext} BoardContext */
 /** @typedef {import('./moment.js').Moment} Moment */
 /** @typedef {import('../figures/cast.js').CastState} CastState */
 /** @typedef {(cast: CastState, moment: Moment, k: number) => void} MissDress */

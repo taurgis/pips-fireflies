@@ -36,19 +36,24 @@ export function fullCast(preset) {
 }
 
 /**
- * Draw calls and triangles of these objects, with the shadow and ink passes.
- * @param {any[]} roots @param {{ shadows: boolean, actorInk: boolean, sceneInk: boolean }} settings
+ * Draw calls and triangles of these objects, with the shadow and ink passes. The
+ * engine is `fresh`, so figures keep their line at every quality, and on a dark
+ * floor the light edge round them is one more draw of it: counted here as such,
+ * which is the most a level can take.
+ * @param {any[]} roots @param {{ shadows: boolean, sceneInk: boolean }} settings
  */
-export function workload(roots, { shadows, actorInk: actors, sceneInk: scenery }) {
+export function workload(roots, { shadows, sceneInk: scenery }) {
   let calls = 0;
   let triangles = 0;
   const visit = (object) => {
     if (!object.visible) return;
     if (object.isMesh) {
       const count = object.isInstancedMesh ? object.count : 1;
-      const inked = object.material === actorInk ? actors : object.material === sceneInk && scenery;
+      const figure = object.material === actorInk;
+      const inked = figure || (object.material === sceneInk && scenery);
       if (count > 0 && (!object.userData.ink || inked)) {
-        const passes = !object.userData.ink && object.castShadow && shadows ? 2 : 1;
+        const edged = figure && object.userData.edge !== false;
+        const passes = edged || (!object.userData.ink && object.castShadow && shadows) ? 2 : 1;
         const geometry = object.geometry;
         const drawn = Math.min(geometry.drawRange.count, geometry.index?.count ?? geometry.attributes.position.count);
         calls += passes;

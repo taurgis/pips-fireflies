@@ -262,6 +262,8 @@ for (const [width, height, insets, least] of [[375, 667, UPRIGHT, 330], [320, 56
     assert.ok(fingertip > 0.3 && fingertip < 1.6, `${fingertip}`);
     const pip = board.screenOf('pip');
     assert.ok(pip.y > 0 && pip.y < height);
+    assert.ok(board.poke(pip.x, pip.y), 'a finger on Pip');
+    assert.ok(!board.poke(points[1].x, points[1].y), 'a finger on a lantern');
     board.dispose();
   });
 }

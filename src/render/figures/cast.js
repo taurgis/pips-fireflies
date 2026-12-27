@@ -75,7 +75,9 @@ function perch(flies, lamps) {
  */
 export function* castSteps(cast) {
   yield* atlasSteps();
-  for (const kind of ['fireflies', 'lanterns', 'hedgehogs', 'flowers']) yield () => cast()[kind].prepare();
+  for (const kind of ['fireflies', 'lanterns']) yield () => cast()[kind].prepare();
+  yield* cast().hedgehogs.steps();
+  yield () => cast().flowers.prepare();
 }
 
 /** @param {{ preset?: import('../../contracts.js').QualityPreset }} [options] */

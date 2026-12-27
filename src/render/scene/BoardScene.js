@@ -8,6 +8,7 @@
 import { createCast } from '../figures/cast.js';
 import { createLines } from '../lines/index.js';
 import { anchors } from '../places/anchors.js';
+import { lookOf } from '../places/index.js';
 import { createDrawing, LIGHTS } from './drawing.js';
 import { ARRIVE, createPops } from './effects.js';
 import { createFit } from './fit.js';
@@ -29,21 +30,7 @@ import { createTimeline } from './timeline.js';
 /** @typedef {import('../figures/cast.js').CastState} CastState */
 /** @typedef {import('./moment.js').Moment} Moment */
 /** @typedef {import('./drawing.js').Trace} Trace */
-
-/**
- * What `miss.js` and `teach.js` work with. `show` puts the flight at a step at once, `glide` moves
- * there, forwards or back. `dress` adds figures or marks to every picture until it is given null.
- * `trace` shows a line of its own for light `i`, `rest` the white piece a light still had to fly.
- * `token` gives a function that says false once the board has moved on (a skip or a new level).
- * @typedef {{
- *   level: () => Level, flight: () => Flight, readonly step: number, readonly calm: boolean,
- *   show: (s: number) => void, glide: (s: number, seconds: number) => Promise<void>,
- *   wait: (seconds: number) => Promise<void>, tween: (seconds: number, step: (k: number) => void) => Promise<void>,
- *   dress: (name: string, change: ((cast: CastState, moment: Moment) => void) | null) => void,
- *   trace: (i: number, trace: Trace | null) => void, rest: (path: import('../../contracts.js').Path | null) => void,
- *   token: () => () => boolean, stir: (seconds?: number) => void
- * }} BoardContext
- */
+/** @typedef {import('./context.js').BoardContext} BoardContext */
 
 /** Seconds the lights take to glide home under a lifted finger. */
 const GLIDE = 0.45;
@@ -225,6 +212,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       flight = nextFlight;
       scenery.show(level, place, preset);
       engine.setBackground(place.background);
+      engine.setPlace?.(lookOf(place, level));
       cast.setGround(place.glow);
       lines.setGround(place.glow);
       lines.setFenced(level.apart ? level.lamps.map((lamp) => lamp.at) : null);
@@ -308,6 +296,11 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     },
     toGround: fit.toGround,
     unitsFor: fit.unitsFor,
+    poke(x, y) {
+      const hit = host.poke(fit, x, y);
+      if (hit) stir(1.5);
+      return hit;
+    },
     screenOf(what) {
       if (what === 'pip') return fit.screenOf(...host.head());
       const [x, z] = 'at' in what ? what.at : 'fly' in what ? level.flies[what.fly].at : level.lamps[what.lamp].at;
@@ -384,6 +377,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     pictured: picture.pictured,
     dispose() {
       forget();
+      engine.setPlace?.(null);
       picture.dispose(scene);
       scenery.dispose();
       scene.remove(cast.group, lines.group);

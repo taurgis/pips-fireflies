@@ -14,7 +14,7 @@
 
 import { OrthographicCamera, Scene } from 'three';
 import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
+import { installFreshLook, installToonShading } from '../engine/materials.js';
 import { FLY_HEIGHT } from '../figures/firefly.js';
 import { lightHex } from '../figures/shared.js';
 import { jarColour } from '../../shared/jar-colours.js';
@@ -24,6 +24,7 @@ import { BESIDE, FLIGHTS, jarLayout, orbit, pipLayout, standAside, TILT } from '
 import { createMound, disposeMound, figureSteps, MOUNDS } from './make.js';
 
 installToonShading();
+installFreshLook();
 
 /** Both leaps and the bow after each: so long the fireflies stay out of his way. */
 const JUMP_S = 3.4;

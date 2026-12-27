@@ -176,6 +176,7 @@ function edgeMark(d, rnd) {
 export default createPlace({
   background: 0x23594f,
   glow: 0.85,
+  look: { floor: 'dark', mist: { color: '#10342f', strength: 0.35, grey: 0.15 } },
   // Dusk: dark around, a little lighter where the lights fly, so that they shine.
   ground: { around: ['#215a4d', '#2a6850'], board: ['#47905f', '#509964'] },
   // The last of the low sun lies across the upper right, the blue of the night opposite.

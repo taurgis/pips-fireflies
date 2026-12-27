@@ -20,5 +20,5 @@ export { describeDevice, rest } from 'pips-engine/look/Engine.js';
  * @returns {import('../../contracts.js').Engine & { nextLevel(): void }}
  */
 export function createEngine(canvas, { quality } = {}) {
-  return engine(canvas, { quality, pace: 'auto', tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk } });
+  return engine(canvas, { quality, pace: 'auto', tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk }, fresh: true });
 }

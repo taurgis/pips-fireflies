@@ -267,6 +267,7 @@ function edgeMark(d, rnd) {
 export default createPlace({
   background: 0x9fb4de,
   glow: 0.45,
+  look: { floor: 'dark', mist: { color: '#c6d4f2', strength: 0.35, grey: 0.15 } },
   // White all around, and the blue of the night lying where the lights fly.
   ground: { around: ['#8ea6d4', '#abbfe4'], board: ['#6884b6', '#6e8abb'] },
   paint: aurora,

@@ -234,6 +234,7 @@ function edgeMark(d, rnd) {
 export default createPlace({
   background: 0xc98fbe,
   glow: 0.5,
+  look: { floor: 'light', mist: { color: '#eccbe4', strength: 0.35, grey: 0.15 } },
   // Sky between the clouds around, rose where the lights fly.
   ground: { around: ['#cf8cb6', '#dd9cb8'], board: ['#de95ae', '#e39cb1'] },
   paint: dawn,

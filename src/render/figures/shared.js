@@ -64,8 +64,9 @@ export function compose(out, [x, y, z], turn = 0, size = 1) {
  * @param {Object} options
  * @param {QualityPreset} options.preset
  * @param {(detail: typeof DETAIL.balanced) => Record<string, { geometry: import('three').BufferGeometry,
- *   material: import('three').Material, max: number, shadow?: boolean, ink?: boolean }>} options.build
- *   `material` is shared and never disposed here, unless it is marked `userData.own`
+ *   material: import('three').Material, max: number, shadow?: boolean, ink?: boolean, edge?: boolean }>} options.build
+ *   `material` is shared and never disposed here, unless it is marked `userData.own`. `edge: false`:
+ *   no light edge round it on a dark floor
  */
 export function createParts({ preset, build }) {
   const group = new Group();
@@ -78,7 +79,7 @@ export function createParts({ preset, build }) {
     if (made) return;
     made = true;
     for (const [name, spec] of Object.entries(build(DETAIL[quality]))) {
-      const { geometry, material, max, shadow = false, ink = false } = spec;
+      const { geometry, material, max, shadow = false, ink = false, edge = true } = spec;
       const tint = material === tintedMaterial ? new InstancedBufferAttribute(new Float32Array(max * 3), 3) : null;
       if (tint) geometry.setAttribute('instanceTint', tint);
       const mesh = new InstancedMesh(geometry, material, max);
@@ -97,6 +98,7 @@ export function createParts({ preset, build }) {
         hull.instanceMatrix = mesh.instanceMatrix;
         hull.name = `${name} ink`;
         hull.userData.ink = true;
+        if (!edge) hull.userData.edge = false;
         hull.frustumCulled = false;
         hull.count = 0;
         hull.visible = false;
