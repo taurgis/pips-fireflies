@@ -40,7 +40,7 @@ flowchart LR
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, and passes on `describeDevice` and `rest` |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/engine/warm.js` | `warmDraw`: one part drawn unseen into one pixel, behind the start screen |
-| `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → an instanced set with per-item values, no board logic. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
+| `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → a set with per-item values, instanced but for the hedgehog, no board logic. The hedgehog is the one of every Pip game (pips-engine `creatures/`), in this game's own nest. `createCast()` draws all of them with their signs, shades, circles and light from one plain description; `castSteps` makes what it needs ahead |
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them; `guide` lays one pale line beneath them, for help. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light. Each of those three is one mesh, and they share one picture, worked out in code |
 | `render/places/index.js` | `placeFor(name)` → `Place`, and `freeScenery(object)` for what a place made. A place is a recipe for `kit.js`, which says what it holds; `garden.js` shows one. `steps(preset)` does the work of `build` ahead, in small pieces |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
@@ -159,23 +159,25 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | --- | --- | --- | --- | --- | --- |
 | High | 80 | 200,000 | 3,000 / 3,000 | up to 2 | both |
 | Balanced | 60 | 100,000 | 1,500 / 1,500 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on figures and Pip only |
-| Battery saver | 40 | 40,000 | 700 / 700 | up to 1, at most 0.8 million pixels | neither |
+| Battery saver | 40 | 40,000 | 700 / 700 | up to 1, at most 0.8 million pixels | no shadows; ink on figures and Pip only |
 
-The counts include the shadow and ink passes, for the fullest level: 4 lights, 4 lanterns, 1 hedgehog, 1 flower, 6 bushes or hedges and 4 lines of full length. The first sketch of this game used 87 to 143 calls, because every figure and bush was a mesh of its own. How to get below it:
+The counts include the shadow and ink passes and the light edge (below), for the fullest level: 4 lights, 4 lanterns, 1 hedgehog, 1 flower, 6 bushes or hedges and 4 lines of full length. The first sketch of this game used 87 to 143 calls, because every figure and bush was a mesh of its own. How to get below it:
 
 | Part | Calls at most (High, with shadow and ink) |
 | --- | --- |
 | Place: ground, standing scenery | 5 |
 | Bushes or stones of the level | 3 |
-| Fireflies: body, tail, wings | 8 |
+| Fireflies: body, tail, wings, eyes, collar; the light edge draws three of them once more | 10 |
 | Lanterns: stump and frame, two or three panes | 8 |
 | Hedgehogs and flowers | 8 |
 | Pip | 6 |
 | Lines and their glow, signs, pools of light, marks | 10 |
 
+**The board stands out** (R3 of pips-engine's `docs/plan.md`). The engine is `fresh`: colours turn into shade and stay their own, each line takes the hue of its figure, and figures keep their line on Battery saver; `installFreshLook()` does the same for the start screen, which may draw first. Each place says in `look` how its board stands out, and `lookOf` (`render/places/index.js`) hands it to `engine.setPlace` as a level loads. On every ground but the clouds (`floor: 'dark'`) a cream edge goes round the figures, one more draw of each; on the clouds (`'light'`) their line is darker and thicker. Only the scenery takes the mist (`withMist(sceneryMaterial)`): beyond the board and Pip it goes towards a darker night, or a paler one where the place is pale. The z's of a sleeper and the hedgehog have no edge (`userData.edge = false`): round small flat parts and spikes it fills the gaps.
+
 Of the triangles of a frame, the place and the obstacles of a level take at most 60,000 on High, 30,000 on Balanced and 14,000 on Battery saver, shadow and ink passes included. To stay there, only the obstacles cast a shadow; what stands around the board has its shadow painted on the ground. `tests/render/places/` holds every place to this.
 
-The start screen takes at most 16 draw calls and 40,000 triangles on Balanced, counting everything in it, also what is drawn once (`tests/render/stage/start.test.js`). Pip is made finer there only on High. Its still part is kept as a picture, so a frame draws Pip, the fireflies, what moves far off and that picture: under 60% of the frame time of level 21.
+The start screen takes at most 16 draw calls and 48,000 triangles on Balanced (40,000 until the rounder Pip of engine 0.9.0, who has about twice the triangles; the triangles went to him and not out of the scenery), counting everything in it, also what is drawn once (`tests/render/stage/start.test.js`). Pip is made finer there only on High. Its still part is kept as a picture, so a frame draws Pip, the fireflies, what moves far off and that picture: under 60% of the frame time of level 21.
 
 **Quality "Auto"** starts at Balanced on phones and tablets, High on a strong computer. A device that cannot keep the pace of its screen first gets 30 even pictures a second at full sharpness, then ×0.89, ×0.79 and ×0.63 of the pixels, and only then Battery saver (pips-engine `look/steady.js`, asked for with `pace: 'auto'`; the loop holds to `engine.beat`). A screen of 120 Hz is drawn at 60. It climbs only at a level load. An old device never climbs above Balanced.
 
@@ -216,7 +218,7 @@ Take Pip's Wind-Ups at the newest commit of its branch `main`. This list was mad
 | `package.json`, lock file, `vite.config.js`, `.oxlintrc.json`, `.fallowrc.json`, `.githooks/`, `.github/workflows/deploy.yml`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses}.mjs`, `public/unsupported.js`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed |
 | `src/i18n/`, `src/ui/base/`, `src/shared/{pace,play-time,settings}.js` | As it is |
 | `src/render/engine/` | As it is. `tone.js` and the highlight on shiny things may have become better in the meantime |
-| `src/render/pip/`, `tools/pip-fox/` | Since 2026-12-26 the fox on four legs is not copied: he comes from [pips-engine](https://github.com/taurgis/pips-engine) (`pips-engine/fox/`), pinned to a commit in `package.json`, as do the model shapes and the soft-toy look (`render/engine/geo.js` and `materials.js` pass them on). A change to him is made in the engine, with its tests and `npm run pip`. `render/pip/Pip.js` and `ahead.js` pass him on. How he moves like a real fox, 2026-12-25, is the same in every game: [research/fox-motion.md](research/fox-motion.md) |
+| `src/render/pip/`, `tools/pip-fox/` | Since 2026-12-26 the fox on four legs is not copied: he comes from [pips-engine](https://github.com/taurgis/pips-engine) (`pips-engine/fox/`), pinned to a commit in `package.json`, as do the model shapes and the soft-toy look (`render/engine/geo.js` and `materials.js` pass them on). A change to him is made in the engine, with its tests and `npm run pip`. `render/pip/Pip.js` and `ahead.js` pass him on, asking for `steady`: he moves in equal small steps, the same on a slow device. He starts nothing by himself while the child draws (`hush`), and answers a finger on him (`poke`, `Board.poke`). The flat Pip on the icon and the drawings is the engine's too (`pips-engine/ui/pip-face/`, used by `tools/brand/art.mjs`). How he moves like a real fox, 2026-12-25, is the same in every game: [research/fox-motion.md](research/fox-motion.md) |
 | `src/platform/`, `src/app/{loop,warm-up,merge-saves,preferences,recovery,crash,play-time,evening,button-sound,startup-error,test-hook}.js` | Nearly as it is |
 | `src/app/{state,game,menus}.js` | The shape. The contents follow this game's rules |
 | `src/audio/` | The engine, without the part that made up a tune, since every theme has a written one; tunes and themes from `reference/music/`; own effects. Since 2026-12-26 the engine part is not a copy any more: it comes from [pips-engine](https://github.com/taurgis/pips-engine), at the commit in `package.json` |
