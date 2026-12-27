@@ -24,6 +24,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {readonly import('../contracts.js').Level[]} deps.levels
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {(levelId: number) => void} deps.onPlay
+ * @param {(swap: () => void) => void} [deps.pass] makes the level behind the wave
  * @param {() => boolean} deps.playing a level is on the screen
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettled the start screen is all there: heavy work may begin
@@ -33,7 +34,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {typeof SCREENS} [deps.screens]
  */
 export function createMenus({
-  root, back, reader, install, levels, state, onPlay, playing, onUpdate, onSettled, onForget, sfx, createStage,
+  root, back, reader, install, levels, state, onPlay, pass = (swap) => swap(), playing, onUpdate, onSettled, onForget, sfx, createStage,
   screens = SCREENS,
 }) {
   let updateReady = false;
@@ -102,8 +103,10 @@ export function createMenus({
       prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
       return;
     }
-    home.close();
-    onPlay(levelId);
+    pass(() => {
+      home.close();
+      onPlay(levelId);
+    });
   }
 
   const home = screens.createHome(root, {

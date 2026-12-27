@@ -39,6 +39,7 @@ const LIMITS = {
   undo: [0.65, 0.2, 0.35],
   redo: [0.65, 0.2, 0.35],
   button: [0.4, 0.14, 0.27],
+  tick: [0.25, 0.01, 0.2],
 };
 
 const themes = Object.values(THEMES);
@@ -84,7 +85,8 @@ test('at the default volumes no effect comes near clipping, and none is lost', (
   assert.equal(gain.master, MASTER_GAIN);
   for (const name of SOUND_NAMES) {
     const out = measure(name, THEMES.garden, detailsFor(name)[0]).peak * gain.sfx * gain.master;
-    assert.ok(out > 0.02 && out < 0.35, `${name}: ${out.toFixed(3)}`);
+    // The tick of a touch without an answer is meant to be hardly there.
+    assert.ok(out > (name === 'tick' ? 0.005 : 0.02) && out < 0.35, `${name}: ${out.toFixed(3)}`);
   }
 });
 

@@ -15,7 +15,7 @@ import { note, noise, pop, glide, whoosh } from 'pips-engine/audio/steps.js';
 /** @type {ReadonlyArray<import('../contracts-sound.js').SoundName>} */
 export const SOUND_NAMES = Object.freeze([
   'pick', 'ready', 'empty', 'leave', 'glow', 'lit', 'out', 'paint', 'up', 'wake', 'bump', 'block', 'late', 'solved', 'map', 'jar',
-  'undo', 'redo', 'button',
+  'undo', 'redo', 'button', 'tick',
 ]);
 
 /** Each colour of light has a note of its own, so it can be told by ear too. */
@@ -150,6 +150,11 @@ const RECIPES = {
   button: (k, rng) => [
     note(rng() < 0.5 ? 'marimba' : 'kalimba', k([0, 1, 2][Math.floor(rng() * 3)]), 0, 0.1, 0.34, rng),
   ],
+  // A finger that nothing else answers: a very small tick.
+  tick: (k, rng) => [
+    note('marimba', k(5, 0), 0, 0.04, 0.3, rng),
+    noise(0, 0.02, 3200, 0.05),
+  ],
 };
 
 /**
@@ -181,6 +186,7 @@ const HOW = Object.freeze({
   undo: { trim: 0.72 },
   redo: { trim: 0.72 },
   button: { trim: 1 },
+  tick: { trim: 0.34, gap: 0.09 },
 });
 
 /** Every sound there is, by name. */

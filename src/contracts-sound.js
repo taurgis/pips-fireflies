@@ -9,7 +9,7 @@
 
 /* ---------------------------------------------------------------- sound */
 
-/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'bump'|'block'|'late'|'solved'|'map'|'jar'|'undo'|'redo'|'button'} SoundName */
+/** @typedef {'pick'|'ready'|'empty'|'leave'|'glow'|'lit'|'out'|'paint'|'up'|'wake'|'bump'|'block'|'late'|'solved'|'map'|'jar'|'undo'|'redo'|'button'|'tick'} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. For `lit`, `nth` of `of` lanterns: together they play

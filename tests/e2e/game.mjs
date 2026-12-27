@@ -99,9 +99,10 @@ export async function draw(page, fly, points) {
   await page.mouse.up();
 }
 
-/** Wait until the level is on the screen and its figures are in. */
+/** Wait until the level is on the screen, the wave has left it and its figures are in. */
 export async function arrived(page, level) {
-  await page.waitForFunction((id) => window.__pip.level() === id, level);
+  await page.waitForFunction((id) => window.__pip.level() === id && !document.querySelector('.pip-wave:is(.is-in, .is-out)'),
+    level, { timeout: 60_000 });
   await page.waitForTimeout(600);
 }
 
