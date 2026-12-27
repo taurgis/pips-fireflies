@@ -8,8 +8,8 @@ import { blob, cyl, ring, slab, soft } from '../engine/geo.js';
 import { createPlace } from './kit.js';
 import { blossom, circle, disc, grouped, layer, polygon, random, stalk, stone, tuft } from './shapes.js';
 
-const GRASS = '#1f6a52';
-const LEAF = ['#104f3a', '#1b5833', '#0c4642'];
+const GRASS = '#185760';
+const LEAF = ['#0b3a3d', '#113f3c', '#093445'];
 const PETAL = ['#ff8fb0', '#ffffff', '#c9a2ff'];
 const HEART = '#ffd23e';
 const WOOD = '#e0a566';
@@ -174,13 +174,13 @@ function edgeMark(d, rnd) {
 }
 
 export default createPlace({
-  background: 0x23594f,
+  background: 0x173c4c,
   glow: 0.85,
-  look: { floor: 'dark', mist: { color: '#10342f', strength: 0.35, grey: 0.15 } },
-  // Dusk: dark around, a little lighter where the lights fly, so that they shine.
-  ground: { around: ['#215a4d', '#2a6850'], board: ['#47905f', '#509964'] },
-  // The last of the low sun lies across the upper right, the blue of the night opposite.
-  pools: [[4.5, -5.5, 7, '#b4c862', 0.22], [-5, 7, 6, '#24506a', 0.35]],
+  look: { floor: 'dark', mist: { color: '#0b2133', strength: 0.4, grey: 0.15 } },
+  // Night after the rain: dark and blue around, a little lighter where the lights fly, so that they shine.
+  ground: { around: ['#17424f', '#1c4c55'], board: ['#2f7066', '#36796b'] },
+  // A last glimmer across the upper right, the blue of the night opposite.
+  pools: [[4.5, -5.5, 7, '#7fb08a', 0.16], [-5, 7, 6, '#1a3566', 0.4]],
   edge: { gap: 0.62, make: edgeMark },
   flat: (d) => [...puddles(), ...litter(d)],
   home: { dim: 0.82, litter: { make: daisies, shade: 0.3 } },

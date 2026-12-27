@@ -32,8 +32,15 @@ import { lightHex, mixOf } from './shared.js';
 
 const MOST = Object.freeze({ flies: 4, lamps: 4, sleepers: 2, flowers: 2 });
 
+/** A firefly on the board is larger than its model: a child has to see who is who. */
+const FLY_SIZE = 1.22;
+
+/** The light of a firefly: a pool on the ground and a halo round its tail. */
+const POOL = Object.freeze({ radius: 1.35, alpha: 0.5 });
+const HALO = Object.freeze({ radius: 0.68, alpha: 0.42 });
+
 /** A light this far from a lantern begins to rise, and this close it is on top of it. */
-const RISE = Object.freeze({ from: 1.05, to: 0.3, height: 1.2, apart: 0.34 });
+const RISE = Object.freeze({ from: 1.05, to: 0.3, height: 1.26, apart: 0.4 });
 
 const smooth = (edge0, edge1, x) => {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
@@ -138,10 +145,15 @@ export function createCast({ preset = 'balanced' } = {}) {
       const light = fly.light ?? 1;
       marks.shade(fly.x, fly.z, 0.32);
       if (light > 0) {
-        glow.pool({ x: tail.x, z: tail.z, radius: 0.85, color: lightHex(color), alpha: 0.5 * light });
-        glow.halo({ ...tail, radius: 0.55, color: lightHex(color), alpha: 0.45 * light });
+        glow.pool({ x: tail.x, z: tail.z, radius: POOL.radius, color: lightHex(color), alpha: POOL.alpha * light });
+        glow.halo({ ...tail, radius: HALO.radius, color: lightHex(color), alpha: HALO.alpha * light });
       }
-      if (fly.ask) marks.circle({ x: fly.x, z: fly.z, radius: 0.66 + 0.1 * fly.ask, color, alpha: Math.min(1, 0.5 + 0.5 * fly.ask) });
+      // Quieter than the firefly in it. Only one that calls loudly (above 1) gets the heavy ring.
+      if (fly.ask) {
+        const loud = fly.ask > 1;
+        const alpha = loud ? 1 : 0.45 + 0.45 * fly.ask;
+        marks.circle({ x: fly.x, z: fly.z, radius: 0.74 + 0.1 * fly.ask, color, alpha, quiet: !loud });
+      }
       signs.light(tail, color);
       if (fly.giggle) signs.giggle(fly, now, still);
     }
@@ -161,7 +173,8 @@ export function createCast({ preset = 'balanced' } = {}) {
     /** @param {CastState} next */
     set(next) {
       state = next;
-      flying = perch(next.flies ?? [], next.lamps ?? []);
+      flying = perch(next.flies ?? [], next.lamps ?? [])
+        .map((fly) => fly && { ...fly, size: (fly.size ?? 1) * FLY_SIZE });
       figure(fireflies, flying);
       figure(lanterns, next.lamps);
       figure(hedgehogs, next.sleepers);

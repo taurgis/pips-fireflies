@@ -64,8 +64,9 @@ export function compose(out, [x, y, z], turn = 0, size = 1) {
  * @param {Object} options
  * @param {QualityPreset} options.preset
  * @param {(detail: typeof DETAIL.balanced) => Record<string, { geometry: import('three').BufferGeometry,
- *   material: import('three').Material, max: number, shadow?: boolean, ink?: boolean, edge?: boolean }>} options.build
- *   `material` is shared and never disposed here, unless it is marked `userData.own`. `edge: false`:
+ *   material: import('three').Material, max: number, shadow?: boolean, ink?: boolean, edge?: boolean,
+ *   extra?: Record<string, number> }>} options.build
+ *   `extra`: more values per instance, by attribute name and how many numbers. `material` is shared and never disposed here, unless it is marked `userData.own`. `edge: false`:
  *   no light edge round it on a dark floor
  */
 export function createParts({ preset, build }) {
@@ -79,9 +80,14 @@ export function createParts({ preset, build }) {
     if (made) return;
     made = true;
     for (const [name, spec] of Object.entries(build(DETAIL[quality]))) {
-      const { geometry, material, max, shadow = false, ink = false, edge = true } = spec;
+      const { geometry, material, max, shadow = false, ink = false, edge = true, extra = {} } = spec;
       const tint = material === tintedMaterial ? new InstancedBufferAttribute(new Float32Array(max * 3), 3) : null;
       if (tint) geometry.setAttribute('instanceTint', tint);
+      const more = Object.entries(extra).map(([at, size]) => {
+        const attribute = new InstancedBufferAttribute(new Float32Array(max * size), size);
+        geometry.setAttribute(at, attribute);
+        return { at, attribute };
+      });
       const mesh = new InstancedMesh(geometry, material, max);
       mesh.name = name;
       mesh.castShadow = shadow;
@@ -104,7 +110,7 @@ export function createParts({ preset, build }) {
         hull.visible = false;
         group.add(hull);
       }
-      pools[name] = { mesh, hull, tint, coloured };
+      pools[name] = { mesh, hull, tint, coloured, more };
     }
   }
 
@@ -127,21 +133,26 @@ export function createParts({ preset, build }) {
     begin() {
       for (const { mesh } of Object.values(pools)) mesh.count = 0;
     },
-    /** @param {string} name @param {Matrix4} matrix @param {Color} [colour] */
-    add(name, matrix, colour) {
+    /**
+     * @param {string} name @param {Matrix4} matrix @param {Color} [colour]
+     * @param {Record<string, number[]>} [values] for the `extra` attributes
+     */
+    add(name, matrix, colour, values) {
       make();
-      const { mesh, tint, coloured } = pools[name];
+      const { mesh, tint, coloured, more } = pools[name];
       const i = mesh.count++;
       mesh.setMatrixAt(i, matrix);
       if (colour && tint) colour.toArray(tint.array, i * 3);
       if (colour && coloured) mesh.setColorAt(i, colour);
+      for (const { at, attribute } of more) if (values?.[at]) attribute.array.set(values[at], i * attribute.itemSize);
     },
     end() {
-      for (const { mesh, hull, tint, coloured } of Object.values(pools)) {
+      for (const { mesh, hull, tint, coloured, more } of Object.values(pools)) {
         mesh.visible = mesh.count > 0;
         mesh.instanceMatrix.needsUpdate = true;
         if (tint) tint.needsUpdate = true;
         if (coloured) mesh.instanceColor.needsUpdate = true;
+        for (const { attribute } of more) attribute.needsUpdate = true;
         if (hull) {
           hull.count = mesh.count;
           hull.visible = mesh.visible;

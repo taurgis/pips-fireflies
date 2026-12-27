@@ -6,16 +6,19 @@
  * around it while its glow runs out.
  *
  * The glass is cut in as many wedges as `needs` has entries, so a third pane is
- * a matter of data and of one more shape below. The shapes of the colours and
- * the tick are signs (`render/lines/signs.js`).
+ * a matter of data and of one more shape below. Each pane wears the shape of its
+ * light (`glass.js`), hollow while wanted and full once that light has been
+ * there, as on the little board under the lantern (`render/lines/signs.js`,
+ * which also draws the tick).
  */
 
 import { BufferAttribute, CircleGeometry, Color, Matrix4, RingGeometry, SphereGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cyl, merge, ring, soft } from '../engine/geo.js';
 import { plainMaterial } from '../engine/materials.js';
-import { lightMaterial } from './glass.js';
-import { compose, createParts, lightHex, mixOf } from './shared.js';
+import { CELLS, SHAPE_OF } from '../lines/atlas.js';
+import { glassMaterial, lightMaterial } from './glass.js';
+import { compose, createParts, lightHex, lightName, mixOf } from './shared.js';
 import { addDie, dieParts } from './turn.js';
 
 /**
@@ -40,7 +43,14 @@ const GAP = 0.16;
  * the camera, which looks down at 58 degrees: three equal parts, upper left, below, upper right.
  */
 const LEAN = Object.freeze({ axis: Math.atan2(0.53, 0.848), first: -Math.PI / 6 });
-const DUSK = new Color('#4d5a86');
+const DUSK = new Color('#3d5a9a');
+/** How much of its own light a pane shows while it waits for it. */
+const WAITING = 0.42;
+/**
+ * Where the shape of a light stands on a pane, in radii of the glass: two halves, three panes.
+ * The halves' shapes stand a little high and well out, beside the die face of a numbered one.
+ */
+const MARK = Object.freeze({ halves: { from: 0.57, size: 0.45, lift: 0.08 }, thirds: { from: 0.58, size: 0.36, lift: 0 } });
 const WHITE = new Color('#ffffff');
 /** The ring around a lantern: its radius when the glow has just begun, and when it ends. */
 const RING = Object.freeze({ full: 1.15, empty: 0.6, width: 0.13, y: 0.07 });
@@ -57,14 +67,13 @@ function stand(detail) {
   ]);
 }
 
-/** Glass is brighter on top and has a shine, without any light on it. */
+/** Glass is brighter on top, without any light on it. Its shine is in `glass.js`. */
 function shine(geometry) {
   const at = geometry.attributes.position;
   const colors = new Float32Array(at.count * 3);
   for (let i = 0; i < at.count; i++) {
     const y = at.getY(i) / GLASS;
-    const spot = Math.max(0, 1 - Math.hypot(at.getX(i) / GLASS + 0.42, y - 0.62, at.getZ(i) / GLASS - 0.42) * 1.7);
-    const value = 0.72 + 0.28 * Math.min(1, Math.max(0, (y + 0.7) / 1.4)) + spot * 0.9;
+    const value = 0.72 + 0.28 * Math.min(1, Math.max(0, (y + 0.7) / 1.4));
     colors.set([value, value, value], i * 3);
   }
   geometry.setAttribute('color', new BufferAttribute(colors, 3));
@@ -75,8 +84,9 @@ function shine(geometry) {
 /** One closed wedge of the glass ball, around the direction -x. */
 function pane(detail, count) {
   const arc = (Math.PI * 2) / count - GAP;
-  const across = Math.max(3, Math.round(detail.big[0] / count));
-  const down = detail.big[1];
+  // Rounder than the other figures: a glass ball with corners does not look like glass.
+  const across = Math.max(3, Math.round((detail.big[0] * (detail.level ? 1.5 : 1)) / count));
+  const down = detail.big[1] + detail.level * 2;
   const round = new SphereGeometry(GLASS, across, down, -arc / 2, arc);
   const list = [round, ...sides(arc, down)];
   return merge([shine(mergeGeometries(list.map((g) => {
@@ -123,8 +133,14 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
     preset,
     build: (detail) => ({
       stand: { geometry: stand(detail), material: plainMaterial, max, shadow: true, ink: true },
-      halves: { geometry: pane(detail, 2), material: lightMaterial(), max: max * 2, ink: true },
-      thirds: { geometry: pane(detail, 3), material: lightMaterial(), max: max * 3, ink: true },
+      halves: {
+        geometry: pane(detail, 2), material: glassMaterial({ radius: GLASS, ...MARK.halves }),
+        max: max * 2, ink: true, extra: { aMark: 4 },
+      },
+      thirds: {
+        geometry: pane(detail, 3), material: glassMaterial({ radius: GLASS, ...MARK.thirds }),
+        max: max * 3, ink: true, extra: { aMark: 4 },
+      },
       rings: { geometry: flatRing(detail), material: lightMaterial(), max },
       ...dieParts(detail, max),
     }),
@@ -138,11 +154,22 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
     const needs = item.needs;
     if (!needs) return colour.set(item.color ?? '#4d5a86');
     const own = lightHex(needs[k]);
-    colour.copy(DUSK).lerp(other.set(own), 0.26);
+    colour.copy(DUSK).lerp(other.set(own), WAITING);
     colour.lerp(other.set(own), Math.min(1, had?.[k] ?? 0));
     colour.lerp(WHITE, Math.min(1, blink?.[k] ?? 0));
     if (lit > 0) colour.lerp(other.set(mixOf(needs)).lerp(WHITE, 0.3), Math.min(1, lit));
     return colour;
+  }
+
+  /** The shape a pane wears: hollow and in the light's colour while wanted, white and full after. */
+  function mark(item, k) {
+    const { needs, had, lit = 0 } = item;
+    if (!needs) return [0, 0, 0, -1];
+    const shape = SHAPE_OF[lightName(needs[k])] ?? 'star';
+    const full = lit > 0.5 || (had?.[k] ?? 0) > 0.05;
+    other.set(full ? '#ffffff' : lightHex(needs[k]));
+    if (!full) other.lerp(WHITE, 0.35);
+    return [other.r, other.g, other.b, CELLS[full ? shape : `${shape}-hollow`]];
   }
 
   function addLamp(item) {
@@ -157,7 +184,7 @@ export function createLanterns(max, { preset = 'balanced' } = {}) {
         matrix.makeRotationX(LEAN.axis).multiply(spin.makeRotationY(LEAN.first + turn));
         matrix.scale(scaling.setScalar(size)).setPosition(x, LANTERN_HEIGHT * size, z);
       } else compose(matrix, [x, LANTERN_HEIGHT * size, z], turn, size);
-      parts.add(panes === 3 ? 'thirds' : 'halves', matrix, glass(item, k));
+      parts.add(panes === 3 ? 'thirds' : 'halves', matrix, glass(item, k), { aMark: mark(item, k) });
     }
     if (item.dots) addDie(parts, { x, z, size, dots: item.dots, call: item.call });
     const glow = item.ring;

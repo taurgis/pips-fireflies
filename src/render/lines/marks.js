@@ -29,10 +29,13 @@ export function createMarks() {
     shade(x, z, radius) {
       quads.add('soft', { x, y: 0.016, z, w: radius * 2.6, color: INK, alpha: 0.75 });
     },
-    /** A circle: white for where a late light was, a light's colour under one that has no line. */
-    circle({ x, z, radius = 0.55, color = '#ffffff', alpha = 1 }) {
+    /**
+     * A circle: white for where a late light was, a light's colour under one that has no line.
+     * `quiet`: a thinner one.
+     */
+    circle({ x, z, radius = 0.55, color = '#ffffff', alpha = 1, quiet = false }) {
       const hex = lightHex(color);
-      ring(x, z, radius, PALE_RING[hex] ?? hex, alpha, 0.075);
+      ring(x, z, radius, PALE_RING[hex] ?? hex, alpha, 0.075, quiet ? 'ring-quiet' : 'ring');
     },
     /** Where the hedgehog sleeps; it turns red when it wakes. */
     nest({ x, z, radius, awake = 0 }) {

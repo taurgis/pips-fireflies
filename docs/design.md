@@ -131,7 +131,7 @@ Never a cross, a buzzer, "wrong" or a count of tries.
 
 | Place | `place` | Levels | Colour and light | What stands there | Theme |
 | --- | --- | --- | --- | --- | --- |
-| Garden after the rain | `garden` | 1-20 | Green, warm evening light | Bushes, flowers, puddles | `garden` |
+| Garden after the rain | `garden` | 1-20 | Deep green and blue, nightfall | Bushes, flowers, puddles | `garden` |
 | Pond | `pond` | 21-50 | Turquoise, moonlight on water | Water lilies, reed, Pip on a raft | `pond` |
 | Mushroom wood | `forest` | 51-70 | Purple, glowing caps | Giant mushrooms | `forest` |
 | Beach by moonlight | `beach` | 71-100 | Sand, glowing surf | The sea, palms, shells, rocks, parasols, a sandcastle, crabs | `pond`, until it has a tune |
@@ -188,10 +188,10 @@ A play-time limit never stops a level. A break is only a nudge.
 ## 9. Look and sound
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
-- Light is painted, not real: glow is a soft disc, one mesh for all. On snow and sand it is painted over the ground, because added light vanishes there.
+- Light is painted, not real: glow is a soft disc, one mesh for all. On a dark place most of it is added to the ground and a little of the ground is covered, so that yellow stays yellow on grass; on snow and sand it is painted over the ground, because added light vanishes there. Every firefly has a pool of light on the ground and a halo round its tail. Both stay gentle: a bright ground behind a figure makes its edge harder to see.
 - A line is a glowing ribbon. It starts narrow at its firefly, grows to its full width and runs out into a round knob, where a finger takes it further. The line of the old firefly cannot be taken, so it ends without one. The shape of its light (star, drop, heart, square) stands on the knob and at every step of flying, so lines can be told apart without colour and steps can be counted. A slow wave of light runs to the end and shows the direction, and in the flight a line lights up behind its firefly. At a crossing the later line lies on top, in a loop the later part. A line of the help is thin, pale and dashed, without shapes or knob. The owner chose this look out of four on 2026-12-22: [research/lines.md](research/lines.md).
-- A lantern shows in colour and shape what it wants: glass in two halves, one of each colour (for three colours three panes, leaning towards the camera so that all are seen), and under it a small board with the two shapes, hollow while wanted and filled when that light has been there. A burning lantern has a pale board with a tick.
-- Fireflies have a face at the front and the light at the back, with the shape of their colour on it. A firefly that comes to a lantern rises over it, so that it stays in sight.
+- A lantern shows in colour and shape what it wants: a glass ball in two halves, one of each colour (for three colours three panes, leaning towards the camera so that all are seen), each with the shape of its light on the glass, and under it a small board with the same shapes. Shapes are hollow while wanted and full when that light has been there, so the halves differ also without colour. A burning lantern has a pale board with a tick. The shapes on the board are at least 14 px on a phone 375 px wide (16 px and more as drawn now).
+- Fireflies have a face at the front and the light at the back, with the shape of their colour on it. They are pale, their body a little in the colour of their light, so that they stand out from the night. A light that still has no line stands in a thin ring of its colour; only one that calls for attention gets a heavy ring. A firefly that comes to a lantern rises over it, so that it stays in sight.
 - The lit lanterns of a level play the next notes of one tune that ends on the octave.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
 - Calm motion (the system's setting or the game's own switch) stops bobbing, wings, shaking, the wave of light in a line, the stars and the camera's lean. The card comes after 0.3 seconds, the wave over the screen is a short fade, a ring only fades, and a tap makes a flight three times as fast at once. The flight itself stays, because it shows what happens.
