@@ -165,11 +165,11 @@
 /** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `nextLevel` is the one
  *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate.
  *  `warm(part)` draws one child of the scene into a single pixel, so that the first real picture
- *  of it does not wait for its programs, shadows and buffers. */
+ *  of it does not wait for its programs, shadows and buffers. `compile()`: all programs of the scene. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, warm?(part: any): void, render(lively?: boolean): void, dispose(): void }} Engine */
+ *   setBackground(color: number): void, warm?(part: any): void, compile?(): Promise<unknown>, render(lively?: boolean): void, dispose(): void }} Engine */
 
 /**
  * The scenery of one part of the night (`render/places/<name>.js`). `build` gives everything that
