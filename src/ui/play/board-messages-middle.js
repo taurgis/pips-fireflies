@@ -1,0 +1,73 @@
+/** Polish, Turkish, Indonesian, Russian and Arabic for `board-messages.js`, as `messages-middle.js`. */
+export default {
+  pl: {
+    board: 'Pole gry', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'Lewy górny róg', top: 'U góry', topRight: 'Prawy górny róg', left: 'Po lewej', middle: 'Pośrodku',
+      right: 'Po prawej', bottomLeft: 'Lewy dolny róg', bottom: 'Na dole', bottomRight: 'Prawy dolny róg',
+    },
+    light: { yellow: 'żółte światełko', blue: 'niebieskie światełko', red: 'czerwone światełko', green: 'zielone światełko' },
+    noLine: 'jeszcze bez linii', line: 'linia narysowana', given: 'linia już jest', asleep: 'śpi',
+    mirrors: 'lustro: {light}', round: 'lata zawsze w kółko tak samo', lamp: 'lampion: {lights}',
+    turn: 'numer {n}', flower: 'kwiat, daje: {light}', nest: 'śpiący jeż',
+    started: 'Linia zaczęta: {light}. Wybierz lampion.', drawn: 'Linia narysowana: {light}.',
+    short: 'Linia nie sięga lampionu: {light}.', via: 'Linia dochodzi dotąd: {light}.',
+    first: 'Najpierw wybierz światełko.', own: 'Tego nie rysujesz: {light}.',
+  },
+  tr: {
+    board: 'Oyun alanı', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'Sol üst', top: 'Üst', topRight: 'Sağ üst', left: 'Sol', middle: 'Orta',
+      right: 'Sağ', bottomLeft: 'Sol alt', bottom: 'Alt', bottomRight: 'Sağ alt',
+    },
+    light: { yellow: 'sarı ışık', blue: 'mavi ışık', red: 'kırmızı ışık', green: 'yeşil ışık' },
+    noLine: 'henüz çizgi yok', line: 'çizgi çizildi', given: 'çizgi hazır', asleep: 'uyuyor',
+    mirrors: 'aynası: {light}', round: 'hep aynı turu uçar', lamp: 'fener: {lights}',
+    turn: '{n} numara', flower: 'çiçek, verir: {light}', nest: 'uyuyan kirpi',
+    started: 'Çizgi başladı: {light}. Bir fener seç.', drawn: 'Çizgi çizildi: {light}.',
+    short: 'Çizgi fenere ulaşmıyor: {light}.', via: 'Çizgi buraya kadar: {light}.',
+    first: 'Önce bir ışık seç.', own: 'Bunu sen çizmiyorsun: {light}.',
+  },
+  id: {
+    board: 'Arena bermain', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'Kiri atas', top: 'Atas', topRight: 'Kanan atas', left: 'Kiri', middle: 'Tengah',
+      right: 'Kanan', bottomLeft: 'Kiri bawah', bottom: 'Bawah', bottomRight: 'Kanan bawah',
+    },
+    light: { yellow: 'cahaya kuning', blue: 'cahaya biru', red: 'cahaya merah', green: 'cahaya hijau' },
+    noLine: 'belum ada garis', line: 'garis sudah digambar', given: 'garis sudah ada', asleep: 'tidur',
+    mirrors: 'cermin dari: {light}', round: 'selalu terbang berputar sama', lamp: 'lentera untuk {lights}',
+    turn: 'nomor {n}', flower: 'bunga, memberi: {light}', nest: 'landak tidur',
+    started: 'Garis dimulai: {light}. Pilih lentera.', drawn: 'Garis digambar: {light}.',
+    short: 'Garis tidak sampai ke lentera: {light}.', via: 'Garis sampai sini: {light}.',
+    first: 'Pilih cahaya dulu.', own: 'Yang ini tidak kamu gambar: {light}.',
+  },
+  ru: {
+    board: 'Игровое поле', stop: '{where}: {what}', list: ', ',
+    where: {
+      topLeft: 'Вверху слева', top: 'Вверху', topRight: 'Вверху справа', left: 'Слева', middle: 'В середине',
+      right: 'Справа', bottomLeft: 'Внизу слева', bottom: 'Внизу', bottomRight: 'Внизу справа',
+    },
+    light: { yellow: 'жёлтый огонёк', blue: 'синий огонёк', red: 'красный огонёк', green: 'зелёный огонёк' },
+    noLine: 'линии ещё нет', line: 'линия нарисована', given: 'линия уже есть', asleep: 'спит',
+    mirrors: 'зеркало: {light}', round: 'всегда летает по одному кругу', lamp: 'фонарик: {lights}',
+    turn: 'номер {n}', flower: 'цветок, даёт: {light}', nest: 'спящий ёжик',
+    started: 'Линия начата: {light}. Выбери фонарик.', drawn: 'Линия нарисована: {light}.',
+    short: 'Линия не достаёт до фонарика: {light}.', via: 'Линия доходит сюда: {light}.',
+    first: 'Сначала выбери огонёк.', own: 'Этот ты не рисуешь: {light}.',
+  },
+  ar: {
+    board: 'ساحة اللعب', stop: '{where}: {what}', list: '، ',
+    where: {
+      topLeft: 'أعلى اليسار', top: 'أعلى', topRight: 'أعلى اليمين', left: 'اليسار', middle: 'الوسط',
+      right: 'اليمين', bottomLeft: 'أسفل اليسار', bottom: 'أسفل', bottomRight: 'أسفل اليمين',
+    },
+    light: { yellow: 'ضوء أصفر', blue: 'ضوء أزرق', red: 'ضوء أحمر', green: 'ضوء أخضر' },
+    noLine: 'لا خط بعد', line: 'الخط مرسوم', given: 'الخط جاهز', asleep: 'نائم',
+    mirrors: 'مرآة: {light}', round: 'يطير دائمًا في الدورة نفسها', lamp: 'فانوس: {lights}',
+    turn: 'رقم {n}', flower: 'زهرة، تعطي: {light}', nest: 'قنفذ نائم',
+    started: 'بدأ الخط: {light}. اختر فانوسًا.', drawn: 'رُسم الخط: {light}.',
+    short: 'الخط لا يصل إلى الفانوس: {light}.', via: 'يصل الخط إلى هنا: {light}.',
+    first: 'اختر ضوءًا أولًا.', own: 'هذا لا ترسمه: {light}.',
+  },
+};

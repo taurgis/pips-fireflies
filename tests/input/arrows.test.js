@@ -7,10 +7,11 @@ import { createKeyboard } from '../../src/input/keyboard.js';
 function button({ play = true, dialog = false, role = null } = {}) {
   const node = {
     blurred: 0,
+    classList: { contains: () => false },
     blur() { node.blurred += 1; },
     getAttribute: () => role,
     closest: (selector) => {
-      if (selector === '.play button') return play ? node : null;
+      if (selector === '.play button, .board-button') return play ? node : null;
       return dialog ? {} : null;
     },
   };

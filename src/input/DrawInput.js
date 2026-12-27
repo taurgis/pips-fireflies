@@ -93,7 +93,8 @@ export function createDrawInput(canvas, handlers) {
   };
   // A long press must not open a menu over the line.
   const menu = (event) => event.preventDefault();
-  const away = () => release();
+  // A finger is gone with the window. The pen of the keyboard stays: Tab leaves the page at its end.
+  const away = () => lose();
   // A quick swipe must not fling: `touch-action: none` does not stop a browser from
   // using the next tap, on a button too, to end the fling.
   // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
@@ -102,9 +103,13 @@ export function createDrawInput(canvas, handlers) {
     if (event.cancelable !== false && !isZoomed(window)) event.preventDefault();
   };
 
-  function release() {
+  function lose() {
     early = null;
     if (finger !== null) letGo(false);
+  }
+
+  function release() {
+    lose();
     keyboard.stop();
   }
 
@@ -118,6 +123,7 @@ export function createDrawInput(canvas, handlers) {
   window.addEventListener('blur', away);
 
   return {
+    pen: keyboard.pen,
     setEnabled(next) {
       enabled = next;
       if (!next) release();
