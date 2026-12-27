@@ -88,7 +88,7 @@ export function createBeds(max, { preset = 'balanced' } = {}) {
     preset,
     build: (detail) => ({
       leaf: { geometry: leaf(detail), material: tintedMaterial, max, ink: true },
-      zzz: { geometry: letter(), material: lightMaterial(), max: max * 3, ink: true },
+      zzz: { geometry: letter(), material: lightMaterial(), max: max * 3, ink: true, edge: false },
     }),
   });
 

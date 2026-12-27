@@ -233,6 +233,7 @@ function edgeMark(d, rnd) {
 export default createPlace({
   background: 0x10163a,
   glow: 1,
+  look: { floor: 'dark', mist: { color: '#090d24', strength: 0.35, grey: 0.15 } },
   // Black-blue rock around, a floor of deep blue where the lights fly.
   ground: { around: ['#121a40', '#182250'], board: ['#263f72', '#2b477c'] },
   // What the crystals and the water throw on the floor.

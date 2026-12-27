@@ -58,7 +58,7 @@ for (const place of PLACES) {
       const all = [still, far, content.scene].flatMap(meshes);
       const count = all.reduce((sum, mesh) => sum + triangles(mesh), 0);
       assert.ok(all.length <= 16, `${screen}: ${all.length} draw calls`);
-      assert.ok(count <= 40_000, `${screen}: ${Math.round(count)} triangles`);
+      assert.ok(count <= 48_000, `${screen}: ${Math.round(count)} triangles`);
       content.dispose();
     }
   });

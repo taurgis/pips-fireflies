@@ -301,6 +301,7 @@ function edgeMark(d, rnd) {
 export default createPlace({
   background: 0x0b4558,
   glow: 0.9,
+  look: { floor: 'dark', mist: { color: '#062a38', strength: 0.35, grey: 0.15 } },
   // Deep water around, turquoise where the lights fly.
   ground: { around: ['#0e566b', '#116176'], board: ['#187385', '#1b7b8b'], scale: 3.2 },
   // Moonlight from behind the board, on the water around it.

@@ -202,6 +202,7 @@ const pools = GIANTS.slice(0, 10).map(([x, z, scale], i) => [x * 0.93, z * 0.93,
 export default createPlace({
   background: 0x1d1140,
   glow: 1,
+  look: { floor: 'dark', mist: { color: '#120a2b', strength: 0.35, grey: 0.15 } },
   ground: { around: ['#2b1a52', '#362260'], board: ['#4b3479', '#553c84'] },
   pools,
   edge: { gap: 0.62, make: edgeMark },

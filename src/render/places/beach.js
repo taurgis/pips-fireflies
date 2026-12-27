@@ -253,6 +253,7 @@ function edgeMark(d, rnd) {
 export default createPlace({
   background: 0x1c4574,
   glow: 0.55,
+  look: { floor: 'dark', mist: { color: '#122b4e', strength: 0.35, grey: 0.15 } },
   // Moonlit sand, firmer and deeper where the lights fly, so that white stays white.
   ground: { around: ['#ab948c', '#b69f94'], board: ['#8f7a7c', '#978283'] },
   paint: paintShore,

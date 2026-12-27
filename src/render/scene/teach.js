@@ -13,7 +13,7 @@ import { PALE } from './picture.js';
 /** @typedef {import('../../contracts.js').Lesson} Lesson */
 /** @typedef {import('../../contracts.js').Path} Path */
 /** @typedef {import('../../contracts.js').Point} Point */
-/** @typedef {import('./BoardScene.js').BoardContext} BoardContext */
+/** @typedef {import('./context.js').BoardContext} BoardContext */
 
 /** Seconds Pip takes for one line, and between two. */
 export const TEACH = Object.freeze({ line: 1, between: 0.25 });

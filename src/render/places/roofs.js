@@ -293,6 +293,7 @@ function edgeMark(d, rnd) {
 export default createPlace({
   background: 0x2b2450,
   glow: 0.85,
+  look: { floor: 'dark', mist: { color: '#19152f', strength: 0.35, grey: 0.15 } },
   // Dark streets around, the warm red of the roof the lights fly over.
   ground: { around: ['#2b2450', '#332b5c'], board: ['#73303c', '#7d363f'] },
   // Light from the street lamps, and the last red of evening over the big roof.

@@ -8,11 +8,11 @@ const level = LEVELS[0];
 /** A point of the ground far from everything. */
 const FAR = 90;
 
-function setUp({ open = true, busy = false, skippable = false, chosen = null, took = false } = {}) {
+function setUp({ open = true, busy = false, skippable = false, chosen = null, took = false, pip = false } = {}) {
   const said = [];
   const handlers = createAnswer({
     marks: { ring: (x, y) => said.push(['ring', x, y]), tick: () => said.push(['tick']) },
-    board: { toGround: (x, y) => [x, y], unitsFor: () => 0.6 },
+    board: { toGround: (x, y) => [x, y], unitsFor: () => 0.6, poke: () => pip },
     game: { open: open ? { level, session: { paths: level.flies.map(() => null) } } : null, busy, skippable },
     taps: { chosen, handlers: { onDown: () => took, onTap() {} } },
   });
@@ -32,6 +32,10 @@ test('a finger on empty ground gets a ring and a tick', () => {
 test('so does one while the lights fly, and one behind the card', () => {
   assert.deepEqual(rung({ busy: true }), ['ring', 'tick']);
   assert.deepEqual(rung({ open: false }), ['ring', 'tick']);
+});
+
+test('on Pip he is the answer: a tick and no ring', () => {
+  assert.deepEqual(rung({ pip: true }), ['tick']);
 });
 
 test('a touch with an answer of its own has no ring', () => {

@@ -10,6 +10,10 @@
  *   background  colour beyond the ground
  *   glow        how strongly light shows on this ground: 1 in the dark, under
  *               0.7 on snow and sand (contracts.js, `Place`)
+ *   look        how the board stands out from it (pips-engine `look/place.js`):
+ *               `floor` 'dark' puts a light edge round the figures, 'light' gives
+ *               them a darker line; `mist` is what the surroundings go towards,
+ *               darker than the night, paler on a pale place
  *   ground      { around: [a, b], board: [a, b], scale? }: blotches of two
  *               colours outside the board and in the clearing where lights fly
  *   paint?      (x, z, colour, inside) => glow. Its own pattern in the ground,
@@ -32,7 +36,7 @@
 import { Color, Group, Matrix4, Mesh, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DETAIL, merge, ramp } from '../engine/geo.js';
-import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
+import { actorInk, plainMaterial, sceneInk, tintedMaterial, withMist } from '../engine/materials.js';
 import { BOARD } from './anchors.js';
 import { contactShadow, flatMesh, GROUND, random } from './shapes.js';
 
@@ -60,6 +64,8 @@ sceneryMaterial.onBeforeCompile = (shader) => {
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += vColor.rgb * vGlow;');
 };
 sceneryMaterial.customProgramCacheKey = () => 'pip-place';
+// It steps back with the surroundings when the engine is told of a place (`look`).
+withMist(sceneryMaterial);
 
 const turning = new Matrix4();
 const SHARED = new Set([sceneryMaterial, plainMaterial, tintedMaterial, actorInk, sceneInk]);
@@ -318,6 +324,7 @@ export function createPlace(recipe) {
   const place = {
     background: recipe.background,
     glow: recipe.glow,
+    look: recipe.look,
     *steps(preset) {
       const job = jobFor(preset);
       for (let left = job.todo.length; left > 0; left--) yield () => job.todo.shift()?.();
