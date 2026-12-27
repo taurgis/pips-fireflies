@@ -129,6 +129,7 @@ function boot() {
 
   const loop = createLoop({
     motion: () => stage?.board ?? {},
+    beat: () => engine?.beat ?? 0,
     board(dt, lively) {
       if (!playing) return;
       stage.board.update(dt);
