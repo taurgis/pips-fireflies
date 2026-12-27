@@ -23,6 +23,7 @@ import { createBoard } from './render/scene/BoardScene.js';
 import { createStage } from './render/stage/StageView.js';
 import { isCalm, onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { watchTurn } from './ui/base/turn.js';
 import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
 import { guardZoom } from './ui/base/zoom.js';
@@ -30,6 +31,7 @@ import { createAnswer } from './app/answer.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { createLoop } from './app/loop.js';
+import { onNewSize } from './app/on-new-size.js';
 import { createMenus } from './app/menus.js';
 import { createPlayTime } from './app/play-time.js';
 import { applyToBoard } from './app/preferences.js';
@@ -203,7 +205,7 @@ function boot() {
       stage?.board.stir();
     },
   });
-  window.addEventListener('resize', () => {
+  onNewSize(canvas, () => {
     engine?.resize();
     stage?.game.relayout();
   });
@@ -216,6 +218,8 @@ function boot() {
   state.apply();
   showHome();
   loop.start();
+  // On a phone on its side the game waits, after the language of the save is set.
+  watchTurn({ hold: loop.hold, reader });
   // It fades away, except with calm motion (index.html, ui/base/base.css).
   document.getElementById('loading')?.classList.add('is-done');
   // Should the start screen never say that it is done, the level is prepared all the same.
