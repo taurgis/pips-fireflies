@@ -171,6 +171,7 @@
  *  of it does not wait for its programs, shadows and buffers. `compile()`: all programs of the scene. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
+ *   readonly beat: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
  *   setBackground(color: number): void, warm?(part: any): void, compile?(): Promise<unknown>, render(lively?: boolean): void, dispose(): void }} Engine */
 
