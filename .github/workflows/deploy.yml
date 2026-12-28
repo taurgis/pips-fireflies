@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   game:
-    uses: taurgis/pips-engine/.github/workflows/game.yml@cb7e26d33c4d9f16f8039f48ee4c9c0686e649c3
+    uses: taurgis/pips-engine/.github/workflows/game.yml@dda82d1696d4075a1956974ad0da6b8a7f00c23b
     # The most that a job there can have; each takes only what it needs.
     permissions:
       contents: read
@@ -31,3 +31,6 @@ jobs:
       # runs then missed their waits.
       e2e-parts: '[1, 2, 3, 4, 5, 6, 7, 8]'
       e2e: npm run build && node --import ./tests/helpers/register.mjs --test --test-concurrency=1 --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
+      # The start screen, map, jars, settings and a level on a phone and a tablet, in Chromium and
+      # WebKit (tools/screens.mjs).
+      screens: true
