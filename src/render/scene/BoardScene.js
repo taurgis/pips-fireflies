@@ -337,6 +337,11 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
       host.setCalm(next);
       stir();
     },
+    setExtraClear(on) {
+      engine.setExtraClear?.(on);
+      festive.setExtraClear(on);
+      stir();
+    },
     setQuality(next) {
       engine.setQuality(next);
       follow();

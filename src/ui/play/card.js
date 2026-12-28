@@ -53,7 +53,7 @@ export function createCard(result, words, callbacks, onChange = () => {}, takes 
     else primary = button('next', icon('next', 'play'), t('play.next'), () => callbacks.onNext(), 'btn--primary play-main');
     const choices = [primary];
     if (rest !== 'limit') {
-      choices.unshift(button('again', icon('restart', 'play'), t('play.again'), () => callbacks.onAgain(), 'play-small'));
+      choices.unshift(button('again', icon('again', 'play'), t('play.again'), () => callbacks.onAgain(), 'play-small'));
       // The other level that is open: one that does not appeal never closes the game.
       if (!result.last && result.other !== null) {
         choices.push(button('other', icon('chevronNext', 'play'), t('play.level', { n: result.other }), () => callbacks.onOther(), 'play-small'));
