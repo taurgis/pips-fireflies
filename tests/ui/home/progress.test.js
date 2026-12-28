@@ -1,7 +1,8 @@
 /** What the screens show for nothing, half and everything solved (docs/plan.md, H1). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jarsBeside, partsOf, stretches, waitingLevel } from '../../../src/ui/home/progress.js';
+import { stretches } from 'pips-engine/ui/walk/progress.js';
+import { jarsBeside, partsOf, waitingLevel } from '../../../src/ui/home/progress.js';
 import { levels, upTo } from './harness.js';
 
 test('the child is at the first level that waits, and nowhere when all are solved', () => {
@@ -13,7 +14,7 @@ test('the child is at the first level that waits, and nowhere when all are solve
 });
 
 test('parts: nothing solved, half solved and everything solved', () => {
-  const flags = (solved) => partsOf(levels(40), solved).map((part) => [part.reached, part.lit]);
+  const flags = (solved) => partsOf(levels(40), solved).map((part) => [part.reached, part.finished]);
   assert.deepEqual(flags([]), [[true, false], [false, false], [false, false], [false, false]]);
   assert.deepEqual(flags(upTo(20)), [[true, true], [true, true], [true, false], [false, false]]);
   assert.deepEqual(flags(upTo(40)), [[true, true], [true, true], [true, true], [true, true]]);
@@ -25,7 +26,7 @@ test('parts: nothing solved, half solved and everything solved', () => {
 
 test('a part with fewer than ten live levels is not lit yet', () => {
   const parts = partsOf(levels(15), upTo(15));
-  assert.deepEqual(parts.map((part) => part.lit), [true, false]);
+  assert.deepEqual(parts.map((part) => part.finished), [true, false]);
   assert.equal(parts[1].slots.length, 5);
 });
 

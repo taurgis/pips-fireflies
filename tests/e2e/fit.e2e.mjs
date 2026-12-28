@@ -197,7 +197,7 @@ test('on a low screen a part of the map opens with the level whose turn it is in
     await page.click(key('map'));
     await page.click(key('part-10'));
     const seen = await page.evaluate(() => {
-      const night = document.querySelector('.home-night').getBoundingClientRect();
+      const night = document.querySelector('.home-field').getBoundingClientRect();
       const whole = (node) => {
         const box = node.getBoundingClientRect();
         return box.top >= night.top - 0.5 && box.bottom <= Math.min(night.bottom, window.innerHeight) + 0.5;

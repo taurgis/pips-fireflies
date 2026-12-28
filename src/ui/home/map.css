@@ -1,17 +1,11 @@
-/* The night map: a winding road through the places, the first part at the bottom. Its places are pictures (walk.css). */
-.home.home--map, .home.home--jars { overflow: hidden; gap: var(--space-2); }
+/* What is of this game on the map of the engine (ui/walk/map.css): the road through the night, the lanterns, a low screen. */
+.home.home--jars { overflow: hidden; gap: var(--space-2); }
 /* What stands round a clearing is what tells a place: less wide than the walk's own, so that a phone sees it. */
 .home--map .walk-field { --walk-wide: max(640px, 100% + 120px); }
-/* The places reach the edges of the screen; the head keeps its room. */
-.home.home--map { padding-right: 0; padding-bottom: 0; padding-left: 0; }
-.home--map .home-head { padding-right: max(var(--space-3), var(--safe-right)); padding-left: max(var(--space-3), var(--safe-left)); }
-.home > .home-night { flex: 1 1 0; width: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-/* Upward: the night goes from the garden to the sunrise. With little to show it stands on the ground. */
-.home-road { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 100%; }
 /* A moon and stars over where the road ends: the night goes on. */
-.home-road::before, .home-road::after { content: ''; position: absolute; z-index: 25; pointer-events: none; }
-.home-road::before { top: 22px; right: 14%; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset -13px 9px 0 #ffe9a8; }
-.home-road::after {
+.home-way::before, .home-way::after { content: ''; position: absolute; z-index: 25; pointer-events: none; }
+.home-way::before { top: 22px; right: 14%; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset -13px 9px 0 #ffe9a8; }
+.home-way::after {
   top: 0;
   left: 0;
   width: 46%;
@@ -21,50 +15,19 @@
     radial-gradient(1.5px 1.5px at 110px 85px, #fffbf1 60%, transparent),
     radial-gradient(1px 1px at 70px 100px, #fffbf1 60%, transparent);
 }
-.home-stretch {
-  display: flex;
-  flex: none;
-  flex-direction: column-reverse;
-  align-items: center;
-}
-/* The last stretch reaches the top, the first stands on the bottom. */
-.home-stretch:last-child { flex-grow: 1; }
-.home-row { flex: none; width: 100%; max-width: 1024px; height: 116px; }
-.home-path { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + 1px); }
 .home-path-edge { stroke: #24485a; stroke-width: 26px; }
 .home-path-middle { stroke: #6f8c96; stroke-width: 4px; stroke-linecap: round; stroke-dasharray: 1 13; }
-.home-row.is-lit { background: radial-gradient(60% 60% at 50% 50%, rgba(255, 210, 62, 0.22), transparent); }
+.home-row.is-done { background: radial-gradient(60% 60% at 50% 50%, rgba(255, 210, 62, 0.22), transparent); }
 .home-path.is-lit .home-path-middle { stroke: #ffd23e; stroke-width: 10px; stroke-linecap: butt; stroke-dasharray: none; }
 
-/* A lantern on the road, its range below it. */
-.home-spot { position: absolute; top: 50%; width: 88px; height: 100px; margin: -50px 0 0 -44px; }
-.home-spot .btn { flex-direction: column; gap: 0; width: 88px; min-width: 88px; height: 100px; padding: var(--space-1) 0 0; font-family: var(--display); font-size: 16px; }
+/* A lantern on the road. */
 .home-lantern { flex: none; width: 46px; height: 58px; }
 .home-glass { fill: #8fa3c9; }
-.home-stop.btn.is-lit { background: var(--sun); box-shadow: 0 4px 0 var(--ink), 0 0 26px 8px rgba(255, 210, 62, 0.55); }
-.home-stop.is-lit .home-glass { fill: #fff4bf; }
+.home-stop.btn.is-done { box-shadow: 0 4px 0 var(--ink), 0 0 26px 8px rgba(255, 210, 62, 0.55); }
+.home-stop.is-done .home-glass { fill: #fff4bf; }
 .home-stop.is-here .home-glass, .home-stop.is-new .home-glass { fill: #ffd23e; }
-.home-stop.btn.is-here { border-width: 5px; }
-.home-stop.is-new { animation: home-glow 0.9s ease-in-out infinite alternate; }
-@keyframes home-glow { to { transform: scale(1.07); } }
-/* Pip waits beside the lantern he is at. */
-.home-pip { position: absolute; top: 50%; width: 76px; height: 106px; margin-top: -60px; }
-.home-pip--right { margin-left: 42px; }
-.home-pip--left { margin-left: -118px; }
-
-/* The levels of one part. */
-.home-stretch.home-inside { --walk-room: 96px; flex-direction: column; gap: var(--space-3); padding-right: var(--space-3); padding-bottom: var(--space-3); padding-left: var(--space-3); }
-/* In the middle when it fits, from the top when it does not. */
-.home-inside > :first-child { margin-top: auto; }
-.home-inside > :last-child { margin-bottom: auto; }
-.home-inside > * { flex: none; }
-.home-inside .home-range { padding: 0 var(--space-3); border: var(--edge); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--display); font-size: 24px; font-weight: 800; }
-.home-levels { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-2); max-width: 480px; }
-.home-levels .btn { flex-direction: column; gap: 0; width: 80px; min-width: 80px; height: 88px; padding: 0; font-family: var(--display); font-size: 28px; }
 .home-level .home-lantern { width: 30px; height: 38px; }
-.home-levels .btn.is-done { background: var(--mint); }
 .home-level.is-done .home-glass { fill: #ffd23e; }
-.home-levels .btn.is-open { background: var(--sun); font-size: 36px; }
 
 /* A low screen: with less sky, the levels of a part stand higher. On a phone
  * on its side the range stands beside the name too. */
@@ -73,18 +36,11 @@
   .home-stretch.home-inside { --walk-room: 16px; --walk-lift: 16px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  .home-stretch.home-inside { --walk-room: 8px; --walk-lift: 8px; }
   .home-inside .home-range { display: none; }
   .home-levels { margin-top: auto; }
   .home-head-range { display: inline; margin-inline-start: var(--space-1); white-space: nowrap; }
 }
 
 @media (min-width: 700px) and (min-height: 600px) {
-  .home-row { height: 140px; }
-  .home-pip { width: 100px; height: 140px; margin-top: -80px; }
-  .home-pip--left { margin-left: -142px; }
-  .home-levels { max-width: 640px; gap: var(--space-4); }
-  .home-levels .btn { width: 104px; min-width: 104px; height: 112px; font-size: 38px; }
-  .home-levels .btn.is-open { font-size: 48px; }
   .home-level .home-lantern { width: 38px; height: 48px; }
 }

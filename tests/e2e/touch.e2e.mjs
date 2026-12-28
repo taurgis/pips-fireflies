@@ -108,9 +108,9 @@ test('the night map, settings and grown-ups still scroll; the corner and privacy
   const scrolled = (selector) => page.evaluate((css) => document.querySelector(css).scrollTop, selector);
 
   await page.click(key('map'));
-  const before = await scrolled('.home-night');
+  const before = await scrolled('.home-field');
   await swipe({ x: 160, y: 150 }, -150);
-  assert.ok(await scrolled('.home-night') < before, 'the night map scrolls under a finger');
+  assert.ok(await scrolled('.home-field') < before, 'the night map scrolls under a finger');
   await page.click(key('back'));
 
   await page.click(key('settings'));
