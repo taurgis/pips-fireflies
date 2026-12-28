@@ -28,6 +28,9 @@
  *   round       (d, radius, rnd) => shapes: a bush, stone or snowman
  *   hedge       (d, length, half, rnd) => shapes: along x, centred
  *
+ * A prop with `large`, and the obstacles of a recipe with `largeRocks`, get the
+ * `LARGE_DETAIL`, so that they show no corners.
+ *
  * `d` is the detail of the quality (`DETAIL` of geo.js) with `rich`, false on
  * Battery saver, where a recipe may leave small things out. `home` is what the
  * place needs on the start screen, where around.js lays it out around Pip.
@@ -37,7 +40,7 @@ import { Color, Group, Matrix4, Mesh, MeshStandardMaterial } from 'three';
 import { inSteps, freeScenery as free } from 'pips-engine/world/place.js';
 import { noise } from 'pips-engine/world/random.js';
 import { glue } from 'pips-engine/world/shapes.js';
-import { DETAIL, merge, ramp } from '../engine/geo.js';
+import { DETAIL, LARGE_DETAIL, merge, ramp } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, tintedMaterial, withMist } from '../engine/materials.js';
 import { BOARD } from './anchors.js';
 import { contactShadow, flatMesh, GROUND, random } from './shapes.js';
@@ -147,9 +150,9 @@ function gridLines(reach, near, cell) {
   return lines;
 }
 
-function groundGrid(preset, colourAt) {
-  const xs = gridLines(REACH.x, NEAR.x, CELL[preset]);
-  const zs = gridLines(REACH.z, NEAR.z, CELL[preset]);
+function groundGrid(preset, colourAt, cell = CELL[preset]) {
+  const xs = gridLines(REACH.x, NEAR.x, cell);
+  const zs = gridLines(REACH.z, NEAR.z, cell);
   const points = [];
   const colours = [];
   const glows = [];
@@ -207,7 +210,8 @@ export function standingMesh(geometry, name, castShadow) {
   return mesh;
 }
 
-export const detailFor = (preset) => ({ ...DETAIL[preset], rich: preset !== 'saver' });
+/** `large`: for what is large and shows its corners (the engine's `LARGE_DETAIL`). */
+export const detailFor = (preset, large = false) => ({ ...(large ? LARGE_DETAIL : DETAIL)[preset], rich: preset !== 'saver', large: large && preset !== 'saver' });
 /** What stands this far out is small on the screen, and drawn a step coarser. */
 const isFar = (spot) => Math.abs(spot.x) > 7 || Math.abs(spot.z) > 9;
 const COARSER = { high: 'balanced', balanced: 'saver', saver: 'saver' };
@@ -220,6 +224,25 @@ function groundGeometry(recipe, preset, grid) {
     ? edgePoints(recipe.edge.gap).flatMap(([x, z]) => recipe.edge.make(d, rnd).map((g) => g.translate(x, 0, z)))
     : [];
   return glue([grid, ...(recipe.flat?.(d, random(17)) ?? []), ...marks]);
+}
+
+/**
+ * Leaves out the faces that lie wholly under the ground: the undersides of sunk bushes and
+ * stones, which nobody sees. It pays for the corners of the large things.
+ */
+function aboveGround(geometry) {
+  const { position: at, normal } = geometry.attributes;
+  const index = geometry.index.array;
+  const kept = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const face = [index[i], index[i + 1], index[i + 2]];
+    const under = face.every((corner) => at.getY(corner) < GROUND - 1e-4);
+    // Lying flat on the ground and facing down: the foot of a stalk or a post.
+    const foot = face.every((corner) => at.getY(corner) < 0.002 && normal.getY(corner) < -0.99);
+    if (!under && !foot) kept.push(...face);
+  }
+  geometry.setIndex(kept);
+  return geometry;
 }
 
 /** A copy of a merged shape on its spot. Its ink directions turn with it. */
@@ -241,8 +264,10 @@ export function drawKind(spots, preset, seed) {
   const shapes = new Map();
   for (const spot of spots) {
     if (shapes.has(keyOf(spot))) continue;
-    const d = detailFor(isFar(spot) ? COARSER[preset] : preset);
-    shapes.set(keyOf(spot), merge(spot.prop.make(d, random(spot.variant * 97 + seed), spot.variant)));
+    // On a tablet the far bushes are seen as well as the near ones, so a large thing stays round out there.
+    const { large } = spot.prop;
+    const d = isFar(spot) ? detailFor(large ? (preset === 'high' ? 'balanced' : preset) : COARSER[preset], large) : detailFor(preset, large);
+    shapes.set(keyOf(spot), aboveGround(merge(spot.prop.make(d, random(spot.variant * 97 + seed), spot.variant))));
   }
   return shapes;
 }
@@ -283,7 +308,7 @@ export function createPlace(recipe) {
     let grid;
     const job = { ground: null, standing: null, todo: [] };
     job.todo.push(
-      () => { grid = groundGrid(preset, colourAt); },
+      () => { grid = groundGrid(preset, colourAt, recipe.cell?.[preset]); },
       () => { job.ground = groundGeometry(recipe, preset, grid); },
       ...[...new Set(wanted.map((spot) => spot.prop))].map((prop, n) => () => {
         drawn.set(prop, drawKind(wanted.filter((spot) => spot.prop === prop), preset, n));
@@ -312,8 +337,8 @@ export function createPlace(recipe) {
     },
     rocks(rocks, preset) {
       if (!rocks.length) return new Group();
-      const d = detailFor(preset);
-      return standingMesh(merge(rocks.flatMap((rock) => obstacle(recipe, rock, d, colourAt))), 'obstacles', true);
+      const d = detailFor(preset, recipe.largeRocks);
+      return standingMesh(aboveGround(merge(rocks.flatMap((rock) => obstacle(recipe, rock, d, colourAt)))), 'obstacles', true);
     },
   };
   drawnFrom.set(place, { recipe, spots });

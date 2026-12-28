@@ -187,7 +187,7 @@ export default createPlace({
   props: [
     { make: fence, shade: 0.45, at: [-6.05, -4.84, -3.63, -2.42, -1.21, 0, 1.21, 2.42, 3.63, 4.84, 6.05].map((x) => [x, -7.5]) },
     {
-      make: bush, variants: 3, shade: 1.15, at: [
+      make: bush, variants: 3, large: true, shade: 1.15, at: [
         [-5.5, -6.3, 1.15], [5.6, -5.6, 1], [-5.6, -2.5, 0.95], [5.7, 0.5, 1], [-5.7, 3.3, 1.05], [5.8, 5.2, 1.05],
         [-8.4, -4.6, 1.4], [8.6, -1.6, 1.3], [-8.6, 2.4, 1.35], [8, 7.6, 1.25], [-7.9, 7.3, 1.2],
         [-5.2, -9.5, 1.45], [1.2, -9.8, 1.5], [7, -8.8, 1.4],
@@ -201,4 +201,7 @@ export default createPlace({
   ],
   round,
   hedge,
+  largeRocks: true,
+  // Its ground is one dark green, so a slightly coarser grid does not show; it pays for round bushes.
+  cell: { balanced: 0.47 },
 });
