@@ -54,6 +54,7 @@ flowchart LR
 | `app/visit.js` | `createRewardVisit(level, replay)`: the visit of `core/feats.js` as the game keeps it. It stays with the lines of a level left half way; on a replay nothing is "the first time" |
 | `app/kept-level.js` | `createKept(store)`: a level left half way goes on where it was, in memory or out of the save (`halfway`), also after the page was dropped or reloaded |
 | `ui/base/slid-taps.js`, `ui/base/ghost-taps.js` (from pips-engine) | A tap that slides up to 30 px still counts; a second quick tap on the same place does not press what has just come there |
+| `ui/home/places/` | The pictures of the map: each place without its sky, Pip, and `places.css`. Made by `npm run map -- <this checkout>` in pips-engine from `tools/map-scenes.js`; `walk.css` of pips-engine lays them on the walk. Make them again when a place or Pip changes. Loaded with the map, kept offline |
 | `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: the redo drawing, `own-messages.js`, the emblem of a notice and the look. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }` |
 | `i18n/index.js` (from pips-engine) | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
@@ -140,7 +141,7 @@ docs/reference/         tested rules, the tunes, the first sketch of the picture
 Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
 - `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
-- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
+- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all of them are together in `core/flight.js`, `core/flight/` and `core/apart.js`, because they act on each other.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.

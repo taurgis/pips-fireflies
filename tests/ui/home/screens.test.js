@@ -137,8 +137,8 @@ test('the road is lit up to the last finished part and no further', () => {
   const at = open({ solved: upTo(20) });
   at.home.open('map');
   const lit = at.byClass('home-path').map((path) => path.classList.contains('is-lit'));
-  // Two pieces a row, the last row only up to its lantern.
-  assert.deepEqual(lit, [true, true, true, true, true, false, false]);
+  // The piece that comes in from below, then two pieces a row, the last row only up to its lantern.
+  assert.deepEqual(lit, [true, true, true, true, true, true, false, false]);
 });
 
 test('a jar says what it was for, and a tap on the words reads them', () => {
