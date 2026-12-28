@@ -18,9 +18,10 @@
  */
 
 import { Box3, Color, Group, Matrix4, Mesh, Vector3 } from 'three';
+import { glue } from 'pips-engine/world/shapes.js';
 import { merge, ramp } from '../engine/geo.js';
 import { BOARD } from './anchors.js';
-import { detailFor, drawKind, keyOf, mergeParts, painter, sceneryMaterial, shadeFrom, standingMesh, standingThings, drawnFrom } from './kit.js';
+import { detailFor, drawKind, keyOf, painter, sceneryMaterial, shadeFrom, standingMesh, standingThings, drawnFrom } from './kit.js';
 import { contactShadow, flatMesh, GROUND, random } from './shapes.js';
 
 /** The far edge of the ground, where the land behind begins. */
@@ -220,7 +221,7 @@ export function aroundSteps(place, preset, view) {
         return shape.boundingBox.min.z >= BACK;
       });
     },
-    () => { ground = dimmed(mergeParts([grid, ...level, ...own]), dim); },
+    () => { ground = dimmed(glue([grid, ...level, ...own]), dim); },
   ];
 
   const fromLevel = () => spotsOf(recipe.props ?? [], (x, z) => ({ x: mapX(x), z: mapZ(z) }));
@@ -269,7 +270,7 @@ export function aroundSteps(place, preset, view) {
         ...(extra.length ? [merge(extra)] : []),
       ];
       if (!stay.length) for (const shapes of drawn.values()) for (const shape of shapes.values()) shape.dispose();
-      standing = parts.length ? mergeParts(parts) : null;
+      standing = parts.length ? glue(parts) : null;
     },
     () => { if (standing) dimmed(standing, dim); },
   ];
