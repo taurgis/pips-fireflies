@@ -13,7 +13,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | Start screen, night map, jars | `src/ui/home/`, `src/ui/base/` | `tests/ui/home/` |
 | The place behind the start screen | `src/render/land/` (what lies far off), `src/render/places/around.js` and `home` in a place's recipe (ground and things round Pip), `src/render/stage/{garden,print}.js` | `tests/render/stage/`, `tests/e2e/start.e2e.mjs` (the name stays readable). Look at all eight, on a tablet and a phone |
 | A new place | a recipe in `src/render/places/` with its `home` and `look` (how the board stands out: architecture.md section 4), one line in `places/index.js`, and a land in `src/render/land/recipes.js` | `tests/render/`, `tests/e2e/start.e2e.mjs` |
-| Settings and the grown-ups corner | `src/ui/settings/` | `tests/ui/settings/` |
+| Settings, the grown-ups corner, the dialog, the sum, the cards, languages | Mostly pips-engine's (`ui/`, `i18n/`): a change there is a change of the engine. Here: what this game says its own way (`own-messages.js`), the look (`ui/settings/{settings,corner,volume}.css`) and what `src/ui/` hands the engine | `tests/ui/`; a new engine version: `npm run compare:screens` in the engine |
 | What happens in a level | `src/app/game.js`, `src/input/` | `tests/app/`, `tests/input/` |
 | The privacy page | `tools/privacy/`: who is responsible in `page.html`, the texts in `west.html`, `middle.html` and `asia.html`. A change of what is kept or sent changes all 16 and the date | `tests/tooling/privacy-page.test.js`, `tests/e2e/privacy.e2e.mjs` |
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/store.test.js`. A save of before has to load |
