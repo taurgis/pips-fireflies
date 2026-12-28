@@ -135,7 +135,7 @@ src/shared/             facts that more than one part needs
 src/render/{engine,pip,figures,lines,places,scene,stage,land}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts}/
-tools/                  levels, brand, privacy, licences, lint rules, meters
+tools/                  levels, brand, privacy, licences, lint rules, meters, screens
 docs/reference/         tested rules, the tunes, the first sketch of the picture
 ```
 
@@ -219,7 +219,7 @@ Take Pip's Wind-Ups at the newest commit of its branch `main`. This list was mad
 
 | From Wind-Ups | Use |
 | --- | --- |
-| `package.json`, lock file, `vite.config.js`, `.oxlintrc.json`, `.fallowrc.json`, `.githooks/`, `.github/workflows/deploy.yml`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses}.mjs`, `public/unsupported.js`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. Since 2026-12-28 the jobs of the workflow are pips-engine's (`.github/workflows/game.yml`), and `deploy.yml` calls them |
+| `package.json`, lock file, `vite.config.js`, `.oxlintrc.json`, `.fallowrc.json`, `.githooks/`, `.github/workflows/deploy.yml`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses}.mjs`, `public/unsupported.js`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. Since 2026-12-28 the jobs of the workflow are pips-engine's (`.github/workflows/game.yml`), and `deploy.yml` calls them. Since 2026-12-28 the workflow's jobs and the checks in `tools/` are pips-engine's (`.github/workflows/game.yml`, `tools/check/`): what stays here names them |
 | `src/i18n/`, `src/ui/base/`, `src/shared/{pace,play-time,settings}.js` | As it is |
 | `src/render/engine/` | As it is. `tone.js` and the highlight on shiny things may have become better in the meantime |
 | `src/render/pip/`, `tools/pip-fox/` | Since 2026-12-26 the fox on four legs is not copied: he comes from [pips-engine](https://github.com/taurgis/pips-engine) (`pips-engine/fox/`), pinned to a commit in `package.json`, as do the model shapes and the soft-toy look (`render/engine/geo.js` and `materials.js` pass them on). A change to him is made in the engine, with its tests and `npm run pip`. `render/pip/Pip.js` and `ahead.js` pass him on, asking for `steady`: he moves in equal small steps, the same on a slow device. He starts nothing by himself while the child draws (`hush`), and answers a finger on him (`poke`, `Board.poke`). The flat Pip on the icon and the drawings is the engine's too (`pips-engine/ui/pip-face/`, used by `tools/brand/art.mjs`). How he moves like a real fox, 2026-12-25, is the same in every game: [research/fox-motion.md](research/fox-motion.md) |
