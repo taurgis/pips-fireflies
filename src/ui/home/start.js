@@ -13,6 +13,7 @@ import { icon } from '../base/icons.js';
 import { jarSign, mapSign, placeSign } from './art.js';
 import { nextLevel } from '../../shared/campaign.js';
 import { jarsBeside } from './progress.js';
+import { updateBanner } from 'pips-engine/ui/update/index.js';
 
 /**
  * @param {Object} deps
@@ -79,11 +80,6 @@ export function createStart({ callbacks, go }) {
   }, [icon('settings', 'home')]);
 
   const actions = [play, el('div', { class: 'home-places' }, [places.map, places.jars])];
-  if (updateReady) {
-    actions.push(el('button', { class: 'btn btn--small home-update', 'data-key': 'update', onClick: () => callbacks.onUpdate() }, [
-      icon('restart', 'home'), el('span', { text: t('home.update') }),
-    ]));
-  }
 
   const stage = el('div', { class: 'home-stage' });
   // The whole screen, behind all the rest: the canvas with Pip and his place.
@@ -97,6 +93,7 @@ export function createStart({ callbacks, go }) {
     el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), name]),
     stage,
     el('div', { class: 'home-actions' }, actions),
+    ...(updateReady ? [updateBanner({ onUpdate: () => callbacks.onUpdate() })] : []),
   ]);
   return {
     node,
