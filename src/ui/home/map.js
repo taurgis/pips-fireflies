@@ -3,14 +3,17 @@
  * every part of ten that can be played, lit when all of it is solved. A tap on a
  * lantern shows the levels of that part. Nothing shows what is missing: no lock,
  * no empty place and no count; further on the road just runs into the night.
+ * Each stretch wears the picture of its place, made by `npm run map` of
+ * pips-engine from tools/map-scenes.js.
  */
 
+import 'pips-engine/ui/walk/walk.css';
+import './places/places.css';
 import './map.css';
 import { t } from '../../i18n/index.js';
 import { LEVELS_PER_PART, levelAt, partOf } from '../../shared/campaign.js';
 import { el } from '../base/dom.js';
-import { pipEmblem } from '../base/brand.js';
-import { lantern, placeSign, road } from './art.js';
+import { lantern, road } from './art.js';
 import { partsOf, stretches, waitingLevel } from './progress.js';
 
 /** Where the road is, 0 to 100 from the left, `s` parts from its start: it passes
@@ -18,6 +21,8 @@ import { partsOf, stretches, waitingLevel } from './progress.js';
 const bend = (s) => 50 + 23 * Math.sin((s * Math.PI) / 2);
 /** Steps of the road in one row. */
 const STEPS = 12;
+/** The road's places across one row, the `i`-th from the bottom. */
+const acrossRow = (i) => Array.from({ length: STEPS + 3 }, (_, k) => bend(i - 0.5 + (k - 1) / STEPS));
 
 /** "11–20", the same in every language and direction. */
 const range = (part) => `${levelAt(part, 1)}–${levelAt(part, LEVELS_PER_PART)}`;
@@ -63,20 +68,16 @@ export function createMap({ callbacks, back }) {
     stops.clear();
     let index = 0;
     const sections = stretches(parts).map((stretch) => {
-      const rows = stretch.parts.map((part, n) => {
+      const rows = stretch.parts.map((part) => {
         const i = index++;
         const at = bend(i);
-        const across = Array.from({ length: STEPS + 3 }, (_, k) => bend(i - 0.5 + (k - 1) / STEPS));
+        const across = acrossRow(i);
         // The road is lit from a finished lantern on to the next one, so it changes
         // under a lantern. Past the last part there is nothing: it ends there.
         const middle = STEPS / 2 + 1;
-        const row = el('div', { class: `home-row${part.lit ? ' is-lit' : ''}` },
+        const row = el('div', { class: `home-row walk-over${part.lit ? ' is-lit' : ''}` },
           [road(across, { to: middle, lit: (parts[i - 1] ?? part).lit })]);
         if (i < parts.length - 1) row.append(road(across, { from: middle, lit: part.lit }));
-        // Something of the place grows where the road is not, at both ends of the stretch.
-        if (n === 0 || n === stretch.parts.length - 1) {
-          row.append(placeSign(stretch.place, at >= 50 - 1e-6 ? 'home-grows--left' : 'home-grows--right'));
-        }
         if (part.reached) {
           const spot = el('div', { class: 'home-spot' }, [stop(part)]);
           spot.style.left = `${at}%`;
@@ -84,17 +85,22 @@ export function createMap({ callbacks, back }) {
           if (part.part === here) {
             // On the side with the most room.
             const side = at > 51 ? 'left' : 'right';
-            const pip = el('span', { class: `home-pip home-pip--${side}`, 'aria-hidden': 'true' }, [pipEmblem()]);
+            const pip = el('span', { class: `home-pip home-pip--${side} walk-pip`, 'aria-hidden': 'true' });
             pip.style.left = `${at}%`;
             row.append(pip);
           }
         }
         return row;
       });
-      return el('section', { class: `home-stretch home-at--${stretch.place}`, 'aria-label': t(`home.place.${stretch.place}`) }, rows);
+      // The road comes in from below, so that the child sees something of the first place.
+      if (index === rows.length) rows.unshift(el('div', { class: `home-row walk-over${parts[0].lit ? ' is-lit' : ''}` }, [road(acrossRow(-1), { lit: parts[0].lit })]));
+      return el('section', { class: `home-stretch walk-place walk-at--${stretch.place}`, 'aria-label': t(`home.place.${stretch.place}`) }, rows);
     });
-    return el('div', { class: 'home-night' }, [el('div', { class: 'home-road' }, sections)]);
+    return field(sections);
   }
+
+  /** What scrolls, with the stretches in it from the bottom up. @param {HTMLElement[]} sections */
+  const field = (sections) => el('div', { class: 'home-night walk-field' }, [el('div', { class: 'home-road walk-way' }, sections)]);
 
   function levelButton({ id, state }) {
     const done = state === 'done';
@@ -110,11 +116,10 @@ export function createMap({ callbacks, back }) {
     const shown = part.slots.filter((slot) => slot.state !== 'ahead');
     const buttons = shown.map(levelButton);
     turn = buttons[shown.findIndex((slot) => slot.state === 'open')] ?? null;
-    return el('div', { class: `home-night home-inside home-at--${part.place}` }, [
-      placeSign(part.place, 'home-grows--top'),
-      el('p', { class: 'home-range', dir: 'ltr', text: range(part.part) }),
-      el('div', { class: 'home-levels' }, buttons),
-    ]);
+    return field([el('div', { class: `home-stretch home-inside walk-place walk-at--${part.place}` }, [
+      el('p', { class: 'home-range walk-over', dir: 'ltr', text: range(part.part) }),
+      el('div', { class: 'home-levels walk-over' }, buttons),
+    ])]);
   }
 
   function put(page) {

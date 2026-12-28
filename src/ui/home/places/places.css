@@ -1,0 +1,19 @@
+/* Made by `npm run map` of pips-engine; run it again instead of editing.
+ * The pictures of this game's places, for pips-engine/ui/walk/walk.css. */
+.walk-at--garden { --walk-shape: 896 / 576; --walk-ground: #004f5a; --walk-sky: #173c4c; --walk-behind: #173c4c; }
+.walk-at--garden::before { background-image: url('./garden.webp'); }
+.walk-at--pond { --walk-shape: 896 / 582; --walk-ground: #007084; --walk-sky: #0b4558; --walk-behind: #0b4558; }
+.walk-at--pond::before { background-image: url('./pond.webp'); }
+.walk-at--forest { --walk-shape: 896 / 604; --walk-ground: #4f1a7c; --walk-sky: #1d1140; --walk-behind: #1d1140; }
+.walk-at--forest::before { background-image: url('./forest.webp'); }
+.walk-at--beach { --walk-shape: 896 / 547; --walk-ground: #c4a592; --walk-sky: #1c4574; --walk-behind: #1c4574; }
+.walk-at--beach::before { background-image: url('./beach.webp'); }
+.walk-at--snow { --walk-shape: 896 / 569; --walk-ground: #a8bbd3; --walk-sky: #9fb4de; --walk-behind: #9fb4de; }
+.walk-at--snow::before { background-image: url('./snow.webp'); }
+.walk-at--roofs { --walk-shape: 896 / 598; --walk-ground: #86334f; --walk-sky: #2b2450; --walk-behind: #2b2450; }
+.walk-at--roofs::before { background-image: url('./roofs.webp'); }
+.walk-at--cave { --walk-shape: 896 / 587; --walk-ground: #00327c; --walk-sky: #10163a; --walk-behind: #10163a; }
+.walk-at--cave::before { background-image: url('./cave.webp'); }
+.walk-at--clouds { --walk-shape: 896 / 534; --walk-ground: #eddbca; --walk-sky: #c98fbe; --walk-behind: #c98fbe; }
+.walk-at--clouds::before { background-image: url('./clouds.webp'); }
+.walk-pip { background-image: url('./pip.webp'); }
