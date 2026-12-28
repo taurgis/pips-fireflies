@@ -174,7 +174,7 @@
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   readonly beat: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, setPlace?(place: PlaceLook | null): void, warm?(part: any): void, compile?(): Promise<unknown>, render(lively?: boolean): void, dispose(): void }} Engine */
+ *   setBackground(color: number): void, setPlace?(place: PlaceLook | null): void, setExtraClear?(on: boolean): void, warm?(part: any): void, compile?(): Promise<unknown>, render(lively?: boolean): void, dispose(): void }} Engine */
 
 /**
  * The scenery of one part of the night (`render/places/<name>.js`). `build` gives everything that
@@ -236,7 +236,7 @@
  *   hurry(): void,
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead?(place: Place, level?: Level): Iterable<() => unknown>,
- *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
+ *   setCalm(calm: boolean): void, setExtraClear(on: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
  *   pipMood(mood: PipMood): void, ask?(flies: readonly number[]): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */

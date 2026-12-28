@@ -30,7 +30,7 @@ const WRONG = [[[0, 0], [0, -3]], [[3, -1]]];
 function setUp({ solved = [], feats = [] } = {}) {
   installBrowser();
   const state = createState(
-    { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setQuality() {} } },
+    { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setExtraClear() {}, setQuality() {} } },
     { onApplied() {}, onCrash() {} },
   );
   state.change({ solved, feats });
@@ -166,7 +166,7 @@ test('after Pip has helped, it is not "without help"', async () => {
 test('two tabs keep both their jars', async () => {
   const at = setUp();
   const other = createState(
-    { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setQuality() {} } },
+    { audio: { setVolumes() {}, setMuted() {} }, board: { setCalm() {}, setExtraClear() {}, setQuality() {} } },
     { onApplied() {}, onCrash() {} },
   );
   other.solved(20, ['crowd']);

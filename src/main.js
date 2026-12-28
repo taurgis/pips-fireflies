@@ -21,6 +21,7 @@ import { createEngine } from './render/engine/Engine.js';
 import { placeFor } from './render/places/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
 import { createStage } from './render/stage/StageView.js';
+import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
 import { isCalm, onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { watchTurn } from './ui/base/turn.js';
@@ -214,6 +215,7 @@ function boot() {
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });
   onSystemCalm(() => state.apply());
+  onSystemContrast(() => state.apply());
 
   state.apply();
   showHome();

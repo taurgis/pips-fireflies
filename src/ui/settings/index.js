@@ -19,4 +19,4 @@ registerMessages('settings', messages);
  * @param {Parameters<typeof shared>[1]} callbacks
  * @returns {ReturnType<typeof shared>}
  */
-export const createSettings = (root, callbacks) => shared(root, callbacks, { overlayClass: 'settings-modal' });
+export const createSettings = (root, callbacks) => shared(root, callbacks, { overlayClass: 'settings-modal', extraClear: true });
