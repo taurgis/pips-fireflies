@@ -35,7 +35,7 @@ flowchart LR
 | `core/feats.js` | `FEATS`, `createVisit(level)` → `{ launched(flight), helped(step), moments() }`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
-| `shared/{play-time,pace,settings}.js` | As in Wind-Ups; `pace.js` is pips-engine's |
+| `shared/{play-time,pace,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the steady pace, the choices of the settings |
 | `shared/jar-colours.js` | The firefly of each light jar, for the shelf and the card |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, and passes on `describeDevice` and `rest` |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
@@ -53,9 +53,10 @@ flowchart LR
 | `platform/` | `store.js`, `install.js`, `play-limits.js`, `crash-reports.js`, `back-navigation.js`, `pwa.js`, as in Wind-Ups |
 | `app/visit.js` | `createRewardVisit(level, replay)`: the visit of `core/feats.js` as the game keeps it. It stays with the lines of a level left half way; on a replay nothing is "the first time" |
 | `app/kept-level.js` | `createKept(store)`: a level left half way goes on where it was, in memory or out of the save (`halfway`), also after the page was dropped or reloaded |
-| `ui/base/slid-taps.js`, `ui/base/ghost-taps.js` | A tap that slides up to 30 px still counts; a second quick tap on the same place does not press what has just come there. As in Burrow |
+| `ui/base/slid-taps.js`, `ui/base/ghost-taps.js` (from pips-engine) | A tap that slides up to 30 px still counts; a second quick tap on the same place does not press what has just come there |
+| `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: the redo drawing, `own-messages.js`, the emblem of a notice and the look. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 | `app/state.js` | `createState(parts, hooks)` → `{ save, apply(), change(patch), solved(levelId, moments), keep(patch), store(), replace(save) }` |
-| `i18n/index.js` | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
+| `i18n/index.js` (from pips-engine) | `t(key, vars?)`, `setLocale(id)`, `detectLocale()`, `registerMessages(namespace, byLocale)`, `onLocale(fn)` |
 
 ### The board
 `render/scene/BoardScene.js` holds which step of which Flight is on the screen, and moves that step: with the finger, with the flight, with a glide. Everything else is a part of its own:
@@ -145,9 +146,9 @@ Checked by a test from A0:
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
-**Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach's: `coach-messages-*.js`). A test refuses a text that is missing or extra in any of the sixteen, or that fills in other names than the English one.
+**Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach's: `coach-messages-*.js`). A test refuses a text that is missing or extra in any of the sixteen, or that fills in other names than the English one. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`.
 
-**Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
+**Styles.** Each feature has its own CSS file. The shared variables are in `ui/base/`; the style sheets of buttons, dialogs, the sum, focus and the turn screen are pips-engine's, imported there.
 
 **Browser tests** find buttons through `data-key`, never through text or class names.
 

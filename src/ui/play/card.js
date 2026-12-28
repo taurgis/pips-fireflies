@@ -37,6 +37,7 @@ export function createCard(result, words, callbacks, onChange = () => {}, takes 
   /** What the card holds. It changes when a grown-up adds time. */
   function content(rest, added) {
     // A used-up day needs no cheer: "Pip is tired" is the heading then, so that the card stays low.
+    /** @type {HTMLElement[]} */
     const nodes = rest === 'limit' ? [] : [el('h2', { text: words.title })];
     // A jar is told even on a used-up day: it was earned just now.
     if (words.line && (rest !== 'limit' || words.art)) nodes.push(createText(words.line, callbacks, words.art ? [words.art()] : [], 'play-said'));
