@@ -8,6 +8,7 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { random } from 'pips-engine/world/random.js';
 import { blob, cyl } from '../engine/geo.js';
 
 /** Height of the ground. It lies just under y = 0, so that lines and pools of light lie on it. */
@@ -15,16 +16,7 @@ export const GROUND = -0.02;
 /** Height of flat layer `n`, 0 to 2: a higher one lies on top. Layer 3 is for contact shadows. */
 export const layer = (n) => GROUND + 0.004 * (n + 1);
 
-/** Numbers that are the same on every visit, from 0 up to 1. */
-export function random(seed) {
-  let a = Math.floor(seed * 1000) | 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { random };
 
 /** An indexed flat mesh that faces up, from `points` [x, z] with a colour each. */
 export function flatMesh(points, colours, index, y, glow = 0) {

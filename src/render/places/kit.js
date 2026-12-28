@@ -34,7 +34,9 @@
  */
 
 import { Color, Group, Matrix4, Mesh, MeshStandardMaterial } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { inSteps, freeScenery as free } from 'pips-engine/world/place.js';
+import { noise } from 'pips-engine/world/random.js';
+import { glue } from 'pips-engine/world/shapes.js';
 import { DETAIL, merge, ramp } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, tintedMaterial, withMist } from '../engine/materials.js';
 import { BOARD } from './anchors.js';
@@ -69,23 +71,6 @@ withMist(sceneryMaterial);
 
 const turning = new Matrix4();
 const SHARED = new Set([sceneryMaterial, plainMaterial, tintedMaterial, actorInk, sceneInk]);
-
-function hash(i, j) {
-  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-
-/** Smooth noise from 0 to 1, one lump per unit. */
-function noise(x, z) {
-  const i = Math.floor(x);
-  const j = Math.floor(z);
-  const u = ramp(0, 1, x - i);
-  const v = ramp(0, 1, z - j);
-  const top = hash(i, j) * (1 - u) + hash(i + 1, j) * u;
-  const bottom = hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u;
-  return top * (1 - v) + bottom * v;
-}
 
 /** 1 on the board, 0 outside, with a soft step at its rounded edge. */
 function onBoard(x, z) {
@@ -222,14 +207,6 @@ export function standingMesh(geometry, name, castShadow) {
   return mesh;
 }
 
-/** Glues shapes that need no more work: flat ones, or ones that have their ink directions. */
-export function mergeParts(parts) {
-  const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
-  const merged = mergeGeometries(list, false);
-  for (const part of list) part.dispose();
-  return merged;
-}
-
 export const detailFor = (preset) => ({ ...DETAIL[preset], rich: preset !== 'saver' });
 /** What stands this far out is small on the screen, and drawn a step coarser. */
 const isFar = (spot) => Math.abs(spot.x) > 7 || Math.abs(spot.z) > 9;
@@ -242,7 +219,7 @@ function groundGeometry(recipe, preset, grid) {
   const marks = recipe.edge
     ? edgePoints(recipe.edge.gap).flatMap(([x, z]) => recipe.edge.make(d, rnd).map((g) => g.translate(x, 0, z)))
     : [];
-  return mergeParts([grid, ...(recipe.flat?.(d, random(17)) ?? []), ...marks]);
+  return glue([grid, ...(recipe.flat?.(d, random(17)) ?? []), ...marks]);
 }
 
 /** A copy of a merged shape on its spot. Its ink directions turn with it. */
@@ -274,7 +251,7 @@ export function drawKind(spots, preset, seed) {
 export function standingThings(spots, drawn) {
   const parts = spots.map((spot) => copyTo(drawn.get(spot.prop).get(keyOf(spot)), spot));
   for (const shapes of drawn.values()) for (const shape of shapes.values()) shape.dispose();
-  return mergeParts(parts);
+  return glue(parts);
 }
 
 /** The shapes of one obstacle, on its place, and its shadow. */
@@ -300,15 +277,11 @@ export function createPlace(recipe) {
   const spots = spotsOf(recipe.props ?? []);
   const colourAt = painter(recipe, spots);
   /** Scenery being made, per quality: what is still to do and what came out. */
-  const jobs = new Map();
-
-  function jobFor(preset) {
-    let job = jobs.get(preset);
-    if (job) return job;
+  const jobs = inSteps((preset) => {
     const wanted = spots.filter((spot) => !(preset === 'saver' && spot.prop.extra));
     const drawn = new Map();
     let grid;
-    job = { ground: null, standing: null, todo: [] };
+    const job = { ground: null, standing: null, todo: [] };
     job.todo.push(
       () => { grid = groundGrid(preset, colourAt); },
       () => { job.ground = groundGeometry(recipe, preset, grid); },
@@ -317,22 +290,16 @@ export function createPlace(recipe) {
       }),
     );
     if (wanted.length) job.todo.push(() => { job.standing = standingThings(wanted, drawn); });
-    jobs.set(preset, job);
     return job;
-  }
+  });
 
   const place = {
     background: recipe.background,
     glow: recipe.glow,
     look: recipe.look,
-    *steps(preset) {
-      const job = jobFor(preset);
-      for (let left = job.todo.length; left > 0; left--) yield () => job.todo.shift()?.();
-    },
+    steps: jobs.steps,
     build(preset) {
-      const job = jobFor(preset);
-      while (job.todo.length) job.todo.shift()();
-      jobs.delete(preset);
+      const job = jobs.finish(preset);
       const group = new Group();
       group.name = 'place';
       const ground = new Mesh(job.ground, sceneryMaterial);
@@ -359,19 +326,4 @@ export function createPlace(recipe) {
  *
  * @param {import('three').Object3D} object
  */
-export function freeScenery(object) {
-  const geometries = new Set();
-  const materials = new Set();
-  object.traverse((node) => {
-    const mesh = /** @type {any} */ (node);
-    if (mesh.geometry) geometries.add(mesh.geometry);
-    if (mesh.material && !SHARED.has(mesh.material)) materials.add(mesh.material);
-    if (mesh.isInstancedMesh) mesh.dispose();
-  });
-  for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) {
-    material.map?.dispose();
-    material.dispose();
-  }
-  object.removeFromParent();
-}
+export const freeScenery = (object) => free(object, SHARED);
