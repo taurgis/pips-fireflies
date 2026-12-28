@@ -2,7 +2,7 @@
  * Every live level, solved by drawing. It takes a quarter of an hour, so it is
  * not part of `npm run e2e`; start it by hand after `npm run build`:
  *
- *   node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs
+ *   node --import pips-engine/testing/register.mjs --test tests/e2e/every-level.hand.mjs
  *
  * PIP_FROM and PIP_TO choose the levels, PIP_SIDE=1 turns the screen on its side.
  */

@@ -16,6 +16,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | Settings, the grown-ups corner, the dialog, the sum, the cards, languages | Mostly pips-engine's (`ui/`, `i18n/`): a change there is a change of the engine. Here: what this game says its own way (`own-messages.js`), the look (`ui/settings/{settings,corner,volume}.css`) and what `src/ui/` hands the engine | `tests/ui/`; a new engine version: `npm run compare:screens` in the engine |
 | What happens in a level | `src/app/game.js`, `src/input/` | `tests/app/`, `tests/input/` |
 | The privacy page | `tools/privacy/`: who is responsible in `page.html`, the texts in `west.html`, `middle.html` and `asia.html`. A change of what is kept or sent changes all 16 and the date | `tests/tooling/privacy-page.test.js`, `tests/e2e/privacy.e2e.mjs` |
+| What the games share to test and to build a page: fakes, rules, browser tests, the script for old browsers, the manifest, icons, pictures and the sound meter | Not here: pips-engine (`testing/`, `page/`, `brand/`, `sound/`). Here: what this game says about itself, in `tests/`, `vite.config.js` and `tools/` | `npm run verify`, `npm run e2e`; a new engine version: `npm run try` in the engine |
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/store.test.js`. A save of before has to load |
 | Figures and places | `src/render/figures/`, `src/render/places/`; see them in `tools/gallery.html` and `tools/places.html` | `tests/render/`, which holds the budgets |
 | Pip | Pip himself, the model shapes and the soft-toy look are not here but in [pips-engine](https://github.com/taurgis/pips-engine): change them there, then the commit in `package.json`, and run `npm install`. Where he sits and what he turns to is `render/places/anchors.js` and `render/scene/host.js` | `tests/render/scene/gaze.test.js`. Look at him on the board and on the start screen |
@@ -30,5 +31,5 @@ After a change of a screen, the board or `app/`: `npm run verify`, `npm run e2e`
 
 ```bash
 npm run build
-node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs
+node --import pips-engine/testing/register.mjs --test tests/e2e/every-level.hand.mjs
 ```
