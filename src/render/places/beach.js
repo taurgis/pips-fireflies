@@ -109,17 +109,18 @@ function castle(d) {
 }
 
 /** A cone of `count` flat segments, its colours taking turns. */
-function canopy(radius, height, y, count, colours) {
+function canopy(radius, height, y, count, colours, split = 1) {
   const position = [];
   const normal = [];
   const color = [];
   const tops = new Vector3(0, y + height, 0);
-  for (let i = 0; i < count; i++) {
+  // `split`: how many faces each stripe has, for a rounder rim.
+  for (let i = 0; i < count * split; i++) {
     const [a, b] = [i, i + 1].map((n) => {
-      const angle = (n / count) * Math.PI * 2;
+      const angle = (n / (count * split)) * Math.PI * 2;
       return new Vector3(Math.cos(angle) * radius, y, -Math.sin(angle) * radius);
     });
-    const shade = new Color(colours[i % colours.length]);
+    const shade = new Color(colours[Math.floor(i / split) % colours.length]);
     // Above and below, so that the underside is not see-through.
     for (const corners of [[tops, a, b], [new Vector3(0, y + height * 0.55, 0), b, a]]) {
       const face = corners[1].clone().sub(corners[0]).cross(corners[2].clone().sub(corners[0])).normalize();
@@ -142,7 +143,7 @@ function parasol(d, rnd, variant) {
   const stripe = [['#ff7a6b', '#fff4e4'], ['#38b7c9', '#fff4e4']][variant];
   return [
     cyl({ c: [0, 0.65, 0], r: 0.05, len: 1.3, sides: 5 }, soft('#c9925e')),
-    canopy(1.05, 0.42, 1.1, d.rich ? 12 : 8, stripe),
+    canopy(1.05, 0.42, 1.1, d.rich ? 12 : 8, stripe, d.large ? 2 : 1),
     blob({ c: [0, 1.54, 0], r: [0.09, 0.09, 0.09], seg: d.tiny }, stripe[0]),
   ];
 }
@@ -269,14 +270,14 @@ export default createPlace({
     props: [
       { make: palm, variants: 3, shade: 0.55, at: [[-3.4, -2.3, 1.05], [3.5, -2.9, 0.95, 2.6], [-6.4, 0.4, 1.1, 0.4], [6.6, -0.6, 1.05, 0.8]] },
       { make: boat, shade: 1, at: [[-5.6, -3.4, 0.9, 0.25]] },
-      { make: parasol, variants: 2, shade: 0.6, at: [[5.2, -2.2, 0.85]] },
+      { make: parasol, variants: 2, large: true, shade: 0.6, at: [[5.2, -2.2, 0.85]] },
       { make: castle, shade: 0.85, at: [[3.1, 1.5, 0.8, -0.2]] },
       { make: bucket, shade: 0.35, at: [[-2.9, 1.6, 0.8, 0.2]] },
       { make: beachBall, shade: 0.4, at: [[-3.3, 3.4, 0.9], [5.3, 1.2, 1]] },
       { make: crab, shade: 0.35, at: [[-3.0, -0.6, 0.75, 0.3], [4.4, -3.9, 0.9, -0.6]] },
       { make: rocks, shade: 0.55, spin: true, at: [[2.9, 5.6, 0.9], [-5.0, -1.4, 1], [5.7, 3.2, 0.8]] },
       { make: duneGrass, variants: 2, extra: true, at: [[-4.4, -2.9], [-4.6, 2.4], [4.6, -0.8, 1.2], [4.6, 4.4, 1.1], [-4.4, 6.5]] },
-      { make: buoy, extra: true, at: [[-2.2, -4.2, 0.8], [7.6, -4.1, 1]] },
+      { make: buoy, large: true, extra: true, at: [[-2.2, -4.2, 0.8], [7.6, -4.1, 1]] },
     ],
   },
   props: [
@@ -287,9 +288,9 @@ export default createPlace({
     { make: bucket, shade: 0.35, at: [[0.4, 6.35, 0.8, 0.2]] },
     { make: beachBall, shade: 0.4, extra: true, at: [[5.3, 1, 1], [-3.2, 8, 0.9]] },
     { make: crab, shade: 0.35, at: [[-2.3, -5.75, 0.75, 0.3], [4.95, -5, 0.9, -0.6]] },
-    { make: parasol, variants: 2, shade: 0.6, at: [[-5.9, -0.4, 1], [6, -3.1, 0.85]] },
+    { make: parasol, variants: 2, large: true, shade: 0.6, at: [[-5.9, -0.4, 1], [6, -3.1, 0.85]] },
     { make: boat, shade: 1, at: [[-6.6, -6.5, 1.05, 0.25]] },
-    { make: buoy, extra: true, at: [[-2.4, -7.6, 0.8], [9.4, -0.6, 1.1]] },
+    { make: buoy, large: true, extra: true, at: [[-2.4, -7.6, 0.8], [9.4, -0.6, 1.1]] },
     { make: duneGrass, variants: 2, extra: true, at: [[-5.4, -2.6], [-5.2, 4], [-7, 5.6, 1.3], [-8.4, -2.8, 1.4], [-6.8, 10, 1.4], [5.6, 8.6, 1.1], [-4.9, -4], [-4.9, 8.9]] },
   ],
   round,

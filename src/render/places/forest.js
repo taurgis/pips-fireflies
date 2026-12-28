@@ -23,7 +23,10 @@ const dome = (v, u) => {
 };
 
 /** A cap is seen from above: more corners around and fewer rings make it round for the same price. */
-const capSeg = (d, seg) => (d.rich ? [seg[0] + 3, seg[1] - 2 > 4 ? seg[1] - 2 : 4] : seg);
+const capSeg = (d, seg) => {
+  if (d.large) return seg === d.big ? [seg[0], 6] : seg;
+  return d.rich ? [seg[0] + 3, seg[1] - 2 > 4 ? seg[1] - 2 : 4] : seg;
+};
 
 /** Spots on a cap of radius `r` and height `tall` whose rim is at height `at`. */
 function spots(d, [x, at, z], r, tall, list, colour, glow) {
@@ -191,7 +194,7 @@ function edgeMark(d, rnd) {
 
 /** [x, z, scale] of the giants: a ring around the board, more for a wide screen. */
 const GIANTS = [
-  [-3.9, -7.1, 1.05], [-0.9, -8.4, 1.3], [1.7, -7.7, 0.8], [5.2, -6.7, 1.15], [-6.1, -4.3, 1.3], [5.9, -2.2, 1.05],
+  [-3.9, -7.1, 1.05], [-0.9, -8.4, 1.3], [1.7, -7.7, 0.8], [5.28, -6.72, 1.15], [-6.1, -4.3, 1.3], [5.9, -2.2, 1.05],
   [-5.75, 1.2, 0.95], [5.85, 3.9, 1.2], [-6.3, 5.5, 1.1], [5.6, 8.4, 1.05],
   [-8.8, -0.8, 1.5], [8.9, 0.8, 1.45], [-8.4, -7.8, 1.5], [8.6, -6.2, 1.35], [-8.8, 6.8, 1.3], [8.8, 6.6, 1.3],
 ];
@@ -210,7 +213,7 @@ export default createPlace({
   home: { dim: 0.72, litter: { make: cluster, variants: 4, shade: 0.45 } },
   props: [
     // One variant per colour: the number of a giant is its place in GIANTS.
-    { make: giant, variants: 4, shade: 0.9, at: GIANTS },
+    { make: giant, variants: 4, large: true, shade: 0.9, at: GIANTS },
     {
       make: cluster, variants: 4, shade: 0.55, spin: true, at: [
         [-4.75, -3.9], [4.75, -4.2], [-4.75, -0.9, 0.9], [4.75, 1.9], [-4.8, 4.5, 0.85], [4.7, 6, 1.05],
@@ -222,4 +225,5 @@ export default createPlace({
   ],
   round,
   hedge,
+  largeRocks: true,
 });
