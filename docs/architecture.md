@@ -51,7 +51,7 @@ flowchart LR
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
 | pips-engine `platform/`, `app/` | What all Pip games do alike: the loop, the guard against throwing parts, a lost or refused picture, preferences, play time and its limits, the button sounds, installing, updates, the back button, crash reports and the test hook. `pips-engine/platform/shell.js` is the seam: the web's version, or with the export condition `app` the one for an app, which has no installing, no updates and no crash reports |
-| `platform/` | `store.js`: the save. `pwa.js` and `crash-reports.js`, with `app/{crash,recovery,startup-error,button-sound}.js`, hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons |
+| `platform/` | `store.js`: what the save holds and its key; the storage, with the backup copy, export and restore, is pips-engine's (`platform/store.js`, `save-fields.js`). `pwa.js` and `crash-reports.js`, with `app/{crash,recovery,startup-error,button-sound}.js`, hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons |
 | `app/visit.js` | `createRewardVisit(level, replay)`: the visit of `core/feats.js` as the game keeps it. It stays with the lines of a level left half way; on a replay nothing is "the first time" |
 | `app/kept-level.js` | `createKept(store)`: a level left half way goes on where it was, in memory or out of the save (`halfway`), also after the page was dropped or reloaded |
 | `ui/base/slid-taps.js`, `ui/base/ghost-taps.js` (from pips-engine) | A tap that slides up to 30 px still counts; a second quick tap on the same place does not press what has just come there |
@@ -105,7 +105,8 @@ Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 5) |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in Wind-Ups |
 
-- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. A test says so. Nobody changes the save object in place.
+- **Who keeps what.** `platform/store.js` says which fields there are, in which order, and checks the half-played level. pips-engine reads and writes: `createStore` for the key, the backup, export and restore, `createFields` for the fields that every Pip game has. The order of the fields is part of the checksum: never sort them.
+- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by the store itself. A test says so. Nobody changes the save object in place.
 - **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
 - **Only its own copy.** The text that is stored or copied names the game, and the name is part of its checksum. So a copy of another Pip game is not restored here, and one of this game not there.
 - **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version. A new format gets a new key.
@@ -146,7 +147,7 @@ Checked by a test from A0:
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all of them are together in `core/flight.js`, `core/flight/` and `core/apart.js`, because they act on each other.
 - Only `main.js` and `app/` import everything.
-- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- Only the save that `platform/store.js` sets up touches `localStorage` (through pips-engine's `platform/store.js`), and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
 **Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach's: `coach-messages-*.js`). A test refuses a text that is missing or extra in any of the sixteen, or that fills in other names than the English one. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`.
