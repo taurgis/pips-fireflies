@@ -38,7 +38,7 @@ flowchart LR
 | `shared/{play-time,pace,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the steady pace, the choices of the settings |
 | `shared/jar-colours.js` | The firefly of each light jar, for the shelf and the card |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, and passes on `describeDevice` and `rest` |
-| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
+| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` (pips-engine's, with Pip above the words) asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/engine/warm.js` | `warmDraw`: one part drawn unseen into one pixel, behind the start screen |
 | `render/figures/` | Fireflies, lanterns, hedgehog, flower, each `createX(max, { preset })` → a set with per-item values, instanced but for the hedgehog, no board logic. The hedgehog is the one of every Pip game (pips-engine `creatures/`), in this game's own nest. `createCast()` draws all of them with their signs, shades, circles and light from one plain description (a firefly 1.22 times the size of its model); `castSteps` makes what it needs ahead. `glass.js` has the materials for what gives light: the panes of a lantern are glass with a shine worked out from the way they face, and wear the shape of their light from the same picture as the signs, with no draw call of its own |
 | `render/lines/` | `createLines(maxLights)`: every line in two meshes, the ribbons and the soft light around them; `guide` lays one pale line beneath them, for help. `ribbon.js` works out their picture in the shader, `style.js` holds the sizes ([why](research/lines.md)). `createSigns()`: the shapes at lanterns and lights; `createMarks()`: circles and shades on the ground; `createGlow()`: painted light, premultiplied, where one number says how much of the ground it covers (less on a dark place, all on snow and sand). Each of those three is one mesh, and they share one picture, worked out in code |
@@ -47,10 +47,11 @@ flowchart LR
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. While a level is up its canvas gives the picture buffers back (`rest`). On the start screen the canvas is the whole screen: Pip has his part of it (`resize(room, name)`), `garden.js` puts the place around him, and `print.js` draws what stands still once and lays it under him from then on. His fireflies dart aside while he leaps, so that none flies through him (`layout.js`) |
 | `render/land/index.js` | `landSteps(name, half)`: the painted land behind a place, one drawing without a lamp. `recipes.js` says what lies there; the triangles and the things are pips-engine's `world/paint.js` and `world/things.js` |
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
-| `ui/base/zoom.js`, `shared/zoom.js` | `guardZoom()` keeps Safari from zooming under a pinch; `isZoomed(window)` is what the finger handlers and `base.css` go by. As in Wind-Ups |
+| pips-engine `ui/base/zoom.js`, `platform/zoom.js` | `guardZoom()` keeps Safari from zooming under a pinch; `isZoomed(window)` is what the finger handlers and `base.css` go by. As in Wind-Ups |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
-| `platform/` | `store.js`, `install.js`, `play-limits.js`, `crash-reports.js`, `back-navigation.js`, `pwa.js`, as in Wind-Ups |
+| pips-engine `platform/`, `app/` | What all Pip games do alike: the loop, the guard against throwing parts, a lost or refused picture, preferences, play time and its limits, the button sounds, installing, updates, the back button, crash reports and the test hook. `pips-engine/platform/shell.js` is the seam: the web's version, or with the export condition `app` the one for an app, which has no installing, no updates and no crash reports |
+| `platform/` | `store.js`: what the save holds and its key; the storage, with the backup copy, export and restore, is pips-engine's (`platform/store.js`, `save-fields.js`). `pwa.js` and `crash-reports.js`, with `app/{crash,recovery,startup-error,button-sound}.js`, hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons |
 | `app/visit.js` | `createRewardVisit(level, replay)`: the visit of `core/feats.js` as the game keeps it. It stays with the lines of a level left half way; on a replay nothing is "the first time" |
 | `app/kept-level.js` | `createKept(store)`: a level left half way goes on where it was, in memory or out of the save (`halfway`), also after the page was dropped or reloaded |
 | `ui/base/slid-taps.js`, `ui/base/ghost-taps.js` (from pips-engine) | A tap that slides up to 30 px still counts; a second quick tap on the same place does not press what has just come there |
@@ -104,7 +105,8 @@ Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 5) |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in Wind-Ups |
 
-- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. A test says so. Nobody changes the save object in place.
+- **Who keeps what.** `platform/store.js` says which fields there are, in which order, and checks the half-played level. pips-engine reads and writes: `createStore` for the key, the backup, export and restore, `createFields` for the fields that every Pip game has. The order of the fields is part of the checksum: never sort them.
+- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by the store itself. A test says so. Nobody changes the save object in place.
 - **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
 - **Only its own copy.** The text that is stored or copied names the game, and the name is part of its checksum. So a copy of another Pip game is not restored here, and one of this game not there.
 - **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version. A new format gets a new key.
@@ -128,7 +130,7 @@ Which package owns which file is in [plan.md](plan.md), one line per package. Te
 src/contracts.js        the types
 src/contracts-sound.js  the types of the sound
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, visit, pip-shows, place-ahead, guard, state, menus, loop, warm-up
+src/app/                game, visit, pip-shows, place-ahead, state, menus, warm-up, and what passes this game's own to pips-engine
 src/core/               rules, session, solver, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
@@ -141,11 +143,11 @@ docs/reference/         tested rules, the tunes, the first sketch of the picture
 
 Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
-- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `platform/` also uses the shared engine's `platform/`, and `input/` its `platform/zoom.js`.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - **Ideas stand alone.** What only one idea needs is in files with its name: `render/scene/ideas/<idea>.js`, `render/figures/<idea>.js`, and its texts and help in `ui/play/ideas/<idea>.js`. An `index.js` in the first and the last folder lists them, one line each. The rules of all of them are together in `core/flight.js`, `core/flight/` and `core/apart.js`, because they act on each other.
 - Only `main.js` and `app/` import everything.
-- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- Only the save that `platform/store.js` sets up touches `localStorage` (through pips-engine's `platform/store.js`), and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
 **Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach's: `coach-messages-*.js`). A test refuses a text that is missing or extra in any of the sixteen, or that fills in other names than the English one. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`.
@@ -212,7 +214,7 @@ The start screen takes at most 16 draw calls and 48,000 triangles on Balanced (4
 - **Drawing on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. `touchmove` is stopped too: `touch-action` does not stop a fling, and the tap after a quick swipe, on a button also, only ends it. Swiping from the left edge goes back: keep lights and lanterns 0.45 away from the edge.
 - **The hook is weaker than the checks.** The pre-commit hook does not run the browser-support lint. `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
-- **The browser test takes long.** The workflow shares its files out over eight runners, one file at a time on each. With files side by side the long runs missed their waits: browsers slow each other, and below ten pictures a second the game also falls behind the clock (`app/loop.js`). One share of it: `node --import pips-engine/testing/register.mjs --test --test-concurrency=1 --test-shard=1/8 tests/e2e/*.e2e.mjs`, after `npm run build`.
+- **The browser test takes long.** The workflow shares its files out over eight runners, one file at a time on each. With files side by side the long runs missed their waits: browsers slow each other, and below ten pictures a second the game also falls behind the clock (pips-engine `app/loop.js`). One share of it: `node --import pips-engine/testing/register.mjs --test --test-concurrency=1 --test-shard=1/8 tests/e2e/*.e2e.mjs`, after `npm run build`.
 - **A brush note carries MIDI 60.** Tests for "in key" skip notes without a pitch.
 
 ## 6. Where code comes from

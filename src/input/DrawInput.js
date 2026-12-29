@@ -6,7 +6,7 @@
  * busy is not lost: it asks again as soon as it draws. The keyboard does the same (`keyboard.js`).
  */
 
-import { isZoomed } from '../shared/zoom.js';
+import { isZoomed } from 'pips-engine/platform/zoom.js';
 import { createKeyboard } from './keyboard.js';
 
 /** @typedef {import('../contracts.js').DrawHandlers} DrawHandlers */

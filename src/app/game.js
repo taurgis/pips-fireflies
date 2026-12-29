@@ -12,7 +12,7 @@ import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaig
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { goesByItself } from '../ui/play/coach-lines.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 import { createStrokeTold } from './stroke-told.js';
 import { createPipShows } from './pip-shows.js';
 import { createKept } from './kept-level.js';

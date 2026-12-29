@@ -11,7 +11,7 @@ import { dist } from '../core/path.js';
 import { isDrawn } from '../core/session/grab.js';
 import { t } from '../i18n/index.js';
 import { boardStops, happened } from '../ui/play/board-names.js';
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /** Seconds between two looks at the board: often enough to follow a resize or a line. */
 const EVERY_S = 0.1;

@@ -6,7 +6,7 @@
 
 import { createParty } from 'pips-engine/feel/party.js';
 import { LEVELS_PER_PART, otherLevel, PARTS } from '../shared/campaign.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 
 /** The night map's sound comes after the one of the solved level. */
 const MAP_SOUND_MS = 1600;
