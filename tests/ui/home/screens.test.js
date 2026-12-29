@@ -145,7 +145,7 @@ test('a jar says what it was for, and a tap on the words reads them', () => {
   const at = open({ feats: ['first', 'again'] });
   at.home.open('jars');
   at.tap('jar-again');
-  assert.deepEqual(at.drawn.at(-1), ['dance', 'again']);
+  assert.deepEqual(at.drawn.at(-1), ['act', 'again']);
   assert.deepEqual(at.called('sfx'), [['sfx', 'jar']]);
   assert.ok(at.words().includes(jars.nl.for.again));
   at.tap('read-aloud');
@@ -155,7 +155,7 @@ test('a jar says what it was for, and a tap on the words reads them', () => {
 test('the jar earned last hops when the shelf opens', () => {
   const at = open({ feats: ['first', 'again'], newest: { feat: 'again' } });
   at.home.open('jars');
-  assert.deepEqual(at.drawn.filter(([what]) => what === 'dance'), [['dance', 'again']]);
+  assert.deepEqual(at.drawn.filter(([what]) => what === 'act'), [['act', 'again']]);
 });
 
 test('with no jar yet, Pip sits there with a line about jars', () => {
@@ -170,7 +170,7 @@ test('a tap on Pip makes him jump', () => {
   const at = open();
   at.home.open('start');
   at.byClass('home-stage')[0].click();
-  assert.deepEqual(at.drawn.at(-1), ['dance', undefined]);
+  assert.deepEqual(at.drawn.at(-1), ['act', undefined]);
   assert.deepEqual(at.called('sfx'), [['sfx', 'pick']]);
 });
 

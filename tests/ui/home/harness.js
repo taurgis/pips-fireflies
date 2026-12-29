@@ -89,7 +89,7 @@ function fakeStage(log) {
     lively: true,
     showPip(place, jars) { log.push(['showPip', place, jars]); },
     showJars(places) { log.push(['showJars', places().map((box) => box.key)]); },
-    dance(key) { log.push(['dance', key]); },
+    act(key) { log.push(['act', key]); },
     setCalm() {},
     update() { return true; },
     resize() {},
