@@ -1,6 +1,6 @@
 /** Every module of docs/architecture.md section 2 exists and keeps its interface. */
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { moduleRules } from 'pips-engine/testing/code-rules.js';
+import { repo } from '../helpers/files.mjs';
 
 const MODULES = {
   'core/path.js': ['dist', 'lengths', 'length', 'at', 'free', 'extend', 'smooth'],
@@ -36,9 +36,4 @@ const MODULES = {
   'i18n/index.js': ['t', 'setLocale', 'detectLocale', 'registerMessages', 'onLocale'],
 };
 
-for (const [path, names] of Object.entries(MODULES)) {
-  test(`${path} exports ${names.join(', ')}`, async () => {
-    const module = await import(`../../src/${path}`);
-    for (const name of names) assert.equal(typeof module[name], 'function', name);
-  });
-}
+moduleRules({ repo, modules: MODULES });

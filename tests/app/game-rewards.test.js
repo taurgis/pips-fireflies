@@ -10,7 +10,7 @@ import { createState } from '../../src/app/state.js';
 import { FEATS } from '../../src/core/feats.js';
 import { loadStore } from '../../src/platform/store.js';
 import { DRAFTS } from '../core/levels.mjs';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const flies = (x) => [{ at: [-x, 4], color: 'yellow' }, { at: [x, 4], color: 'blue' }];
 const both = (at) => ({ at, needs: ['yellow', 'blue'] });
