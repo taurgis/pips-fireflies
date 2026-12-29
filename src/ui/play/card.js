@@ -2,8 +2,8 @@
  * @file The card after a solved level: low and quick, with one large Next and a
  * small Again. An ordinary level brings nothing else: the lanterns burn and Pip
  * jumps. A break or a used-up day adds its words (the engine's `rest.js`). A finished part has
- * a calm end of its own (`part-end.js`). The buttons wait for a finger that is
- * still tapping (the engine's `settle.js`).
+ * a calm end of its own (`part-end.js`). The screen holds its buttons back from a
+ * finger that is still tapping (the engine's `settle.js`).
  */
 
 import { t } from '../../i18n/index.js';
@@ -22,16 +22,12 @@ import { drawing } from './shapes.js';
  * @param {Words} words the heading, and what Pip says about this level
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @param {(primary: HTMLElement) => void} [onChange] the card has changed: a grown-up added time
- * @param {(event?: MouseEvent) => boolean} [takes] whether this tap counts
  * @returns {{ node: HTMLElement, primary: HTMLElement }} `primary` takes the focus
  */
-export function createCard(result, words, callbacks, onChange = () => {}, takes = () => true) {
-  if (result.earned && 'part' in result.earned) return createPartEnd(result, words, callbacks, onChange, takes);
-  const tap = (run) => (event) => {
-    if (takes(event)) run();
-  };
+export function createCard(result, words, callbacks, onChange = () => {}) {
+  if (result.earned && 'part' in result.earned) return createPartEnd(result, words, callbacks, onChange);
   const button = (key, art, text, onClick, extra = '') => el('button', {
-    class: `btn ${extra}`.trim(), 'data-key': key, onClick: tap(onClick),
+    class: `btn ${extra}`.trim(), 'data-key': key, onClick,
   }, [art, el('span', { text })]);
 
   /** What the card holds. It changes when a grown-up adds time. */
@@ -60,7 +56,7 @@ export function createCard(result, words, callbacks, onChange = () => {}, takes 
       }
     }
     nodes.push(el('div', { class: 'play-choices' }, choices));
-    if (rest === 'limit') nodes.push(createMoreTime(tap(() => callbacks.onMoreTime(goOn))));
+    if (rest === 'limit') nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
     return { nodes, primary };
   }
 
