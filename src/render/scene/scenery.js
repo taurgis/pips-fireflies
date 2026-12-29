@@ -5,6 +5,7 @@
  */
 
 import { freeScenery } from '../places/index.js';
+import { createLife } from './extras/life.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Place} Place */
@@ -20,6 +21,7 @@ export function createScenery(scene) {
   let rocks = null;
   /** @type {{ level: Level, preset: QualityPreset, object: any }[]} built and not shown, oldest first */
   let stock = [];
+  const life = createLife(scene);
 
   const keyOf = (/** @type {Level} */ level, /** @type {QualityPreset} */ preset) => `${level.place} ${preset}`;
 
@@ -45,6 +47,8 @@ export function createScenery(scene) {
   }
 
   return {
+    /** What lives round the board (extras/life.js). */
+    life,
     prepare,
     /** Whether what stays of this level's place is on the screen already. */
     stands: (/** @type {Level} */ level, /** @type {QualityPreset} */ preset) => ground?.key === keyOf(level, preset),
@@ -58,11 +62,13 @@ export function createScenery(scene) {
     /** @param {Level} level @param {Place} place @param {QualityPreset} preset */
     show(level, place, preset) {
       prepare(level, place, preset);
+      life.show(level);
       clear();
       rocks = take(level, preset) ?? place.rocks(level.rocks, preset);
       scene.add(rocks);
     },
     dispose() {
+      life.dispose();
       clear();
       for (const kept of stock) freeScenery(kept.object);
       stock = [];
