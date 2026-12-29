@@ -1,16 +1,16 @@
 /**
  * @file The card after a solved level: low and quick, with one large Next and a
  * small Again. An ordinary level brings nothing else: the lanterns burn and Pip
- * jumps. A break or a used-up day adds its words (`rest.js`). A finished part has
+ * jumps. A break or a used-up day adds its words (the engine's `rest.js`). A finished part has
  * a calm end of its own (`part-end.js`). The buttons wait for a finger that is
- * still tapping (`settle.js`).
+ * still tapping (the engine's `settle.js`).
  */
 
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { createPartEnd } from './part-end.js';
-import { createAdded, createMoreTime, createRest, createText, plain } from './rest.js';
+import { createAdded, createMoreTime, createRest, createText, plain } from 'pips-engine/ui/play/rest.js';
 import { drawing } from './shapes.js';
 
 /** @typedef {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} Result */
