@@ -267,7 +267,7 @@
  *  `settled` says that everything has come in. */
 /** @typedef {{ showPip(place?: PlaceName, jars?: string[]): void,
  *              showJars(places: () => ({ key: string } & CanvasBox)[]): void,
- *              dance(key?: string): void, setCalm(calm: boolean): void, update(dt: number): void,
+ *              act(key?: string): void, setCalm(calm: boolean): void, update(dt: number): void,
  *              setQuality?(choice: 'auto'|QualityPreset): void, leave?(): void, rest?(): void,
  *              resize(room?: CanvasBox|null, name?: CanvasBox|null): void, dispose(): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */

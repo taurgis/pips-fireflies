@@ -46,7 +46,7 @@ function createLine(callbacks) {
  * @param {Object} deps
  * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
  * @param {HTMLElement} deps.back the button to the start screen
- * @param {ReturnType<typeof import('./stage.js').createStageHost>} deps.stage
+ * @param {ReturnType<typeof import('pips-engine/ui/home/stage.js').createStageHost>} deps.stage
  */
 export function createJarShelf({ callbacks, back, stage }) {
   const { feats, newest, levels, solved } = callbacks.getState();
@@ -62,7 +62,7 @@ export function createJarShelf({ callbacks, back, stage }) {
       stand, el('span', { class: 'home-wood' }),
     ]);
     button.addEventListener('click', () => {
-      stage.dance(key);
+      stage.act(key);
       callbacks.onSfx('jar');
       line.show(words, head);
     });
@@ -92,12 +92,12 @@ export function createJarShelf({ callbacks, back, stage }) {
       if (seat) {
         // Under the sky he would sit under now.
         const open = levels.find((level) => !solved.includes(level.id)) ?? levels.at(-1);
-        stage.mount(seat, (view) => view.showPip(open.place));
+        stage.mount(seat, (/** @type {import('../../contracts.js').StageView} */ view) => view.showPip(open.place));
         return back;
       }
-      const canvas = stage.mount(body, (view) => view.showJars(places));
+      const canvas = stage.mount(body, (/** @type {import('../../contracts.js').StageView} */ view) => view.showJars(places));
       // The one earned last hops, without its sound: the button that led here has one.
-      if (canvas && newest && 'feat' in newest && feats.includes(newest.feat)) stage.dance(newest.feat);
+      if (canvas && newest && 'feat' in newest && feats.includes(newest.feat)) stage.act(newest.feat);
       return back;
     },
   };

@@ -60,7 +60,7 @@ export function createStage(canvas) {
   return {
     showPip: content.showPip,
     showJars: content.showJars,
-    dance: content.dance,
+    act: content.dance,
     setCalm: content.setCalm,
     get lively() { return content.lively; },
     get settled() { return content.settled; },
