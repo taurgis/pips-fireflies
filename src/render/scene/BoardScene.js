@@ -297,7 +297,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     toGround: fit.toGround,
     unitsFor: fit.unitsFor,
     poke(x, y) {
-      const hit = host.poke(fit, x, y);
+      const hit = host.poke(fit, x, y) || scenery.life.poke(x, y, fit.screenOf);
       if (hit) stir(1.5);
       return hit;
     },
@@ -334,12 +334,12 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
     ahead: (place, next) => aheadSteps({ engine, scenery }, place, next),
     setCalm(next) {
       calm = next;
-      host.setCalm(next);
+      host.setCalm(next); scenery.life.setCalm(next);
       stir();
     },
     setExtraClear(on) {
       engine.setExtraClear?.(on);
-      festive.setExtraClear(on);
+      festive.setExtraClear(on); scenery.life.setExtraClear(on);
       stir();
     },
     setQuality(next) {
@@ -363,7 +363,7 @@ export function createBoard(engine, { report = later, ideas = IDEAS, miss = crea
         if (flyer.on) ({ s, done } = flyer.advance(dt));
         timeline.update(dt);
         watch(dt);
-        host.update(dt);
+        host.update(dt); scenery.life.update(dt);
         festive.update(dt);
         paint(dt);
         if (done) flyer.land();
