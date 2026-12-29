@@ -2,21 +2,6 @@
  * is the only thing that scrolls. */
 
 @import 'pips-engine/ui/settings/settings.css';
-/* The title stands on the line of the close button, between it and Back. The line
- * stays at the top: a child who has scrolled down still sees the way out. */
-.modal-card.settings-card { padding-top: 0; scroll-padding-top: 60px; }
-.settings-card .modal-close { position: -webkit-sticky; position: sticky; top: var(--space-2); display: flex; margin-block: var(--space-2) calc(-1 * (var(--button-small) + var(--space-2))); margin-inline: auto -6px; z-index: 3; }
-.settings-head {
-  position: -webkit-sticky;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  min-height: calc(var(--button-small) + var(--space-2) + 4px);
-  margin: 0 calc(-1 * var(--space-3)) -4px;
-  padding: var(--space-2) calc(46px + var(--space-3)) 4px;
-  background: var(--paper);
-}
-.settings-back { top: var(--space-2); inset-inline-start: calc(var(--space-3) - 6px); }
 /* Two buttons stand at least 8 px apart, so that a finger takes one. */
 .settings-group { gap: 8px; }
 .settings-switch .settings-pill { word-break: normal; }
