@@ -17,11 +17,12 @@ import { createHud } from './hud.js';
 import { readLine } from './line.js';
 import messages from './messages.js';
 import { bubbleSpot, cardSpot, pipButton, pipSpot, sideways } from './place.js';
-import { createSettle } from './settle.js';
+import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { overlap, setSpot, wrapped } from './spots.js';
-import { createSoundOffer } from './sound-offer.js';
+import 'pips-engine/ui/play/sound-offer.css';
+import { createSoundOffer } from 'pips-engine/ui/play/sound-offer.js';
 // Last, so that its rules win.
-import './words.css';
+import 'pips-engine/ui/play/words.css';
 
 registerMessages('play', messages);
 

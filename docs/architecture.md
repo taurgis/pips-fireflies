@@ -49,6 +49,7 @@ flowchart LR
 | `input/DrawInput.js` | `createDrawInput(canvas, handlers)` → `DrawInput` |
 | pips-engine `ui/base/zoom.js`, `platform/zoom.js` | `guardZoom()` keeps Safari from zooming under a pinch; `isZoomed(window)` is what the finger handlers and `base.css` go by. As in Wind-Ups |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
+| pips-engine `ui/play/`, `input/` | What the screen of a level and the keys have in all Pip games: what a card says about resting, the offer of sound, the wait before a button answers, the words that are the same, and the ring and the helpers of the keys (`ring.js`, `still.js`). The card after a level and the one after a part are this game's own (`ui/play/{card,part-end}.js`) |
 | `ui/home/start.js` | What is this game's on the start screen. The one canvas, the parts of the screen, the screens and the way back and the words that are the same are pips-engine's (`ui/home/`) |
 | `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
 | pips-engine `platform/`, `app/` | What all Pip games do alike: the loop, the guard against throwing parts, a lost or refused picture, preferences, play time and its limits, the button sounds, installing, updates, the back button, crash reports and the test hook. `pips-engine/platform/shell.js` is the seam: the web's version, or with the export condition `app` the one for an app, which has no installing, no updates and no crash reports |
@@ -151,7 +152,7 @@ Checked by a test from A0:
 - Only the save that `platform/store.js` sets up touches `localStorage` (through pips-engine's `platform/store.js`), and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
-**Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach's: `coach-messages-*.js`). A test refuses a text that is missing or extra in any of the sixteen, or that fills in other names than the English one. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`.
+**Messages.** Each feature has one `messages.js` with one block per language, bundled. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach's: `coach-messages-*.js`). A test refuses a text that is missing or extra in any of the sixteen, or that fills in other names than the English one. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`. The words of the play screen that are the same in all games are pips-engine's too (`ui/play/messages.js`); `ui/play/messages.js` here holds what is this game's and merges the two.
 
 **Styles.** Each feature has its own CSS file. The shared variables are in `ui/base/`; the style sheets of buttons, dialogs, the sum, focus and the turn screen are pips-engine's, imported there.
 
@@ -232,7 +233,7 @@ Take Pip's Wind-Ups at the newest commit of its branch `main`. This list was mad
 | `src/app/{state,game,menus}.js` | The shape. The contents follow this game's rules |
 | `src/audio/` | The engine, without the part that made up a tune, since every theme has a written one; tunes and themes from `reference/music/`; own effects. Since 2026-12-26 the engine part is not a copy any more: it comes from [pips-engine](https://github.com/taurgis/pips-engine), at the commit in `package.json` |
 | `src/ui/settings/`, `src/ui/prompts/` | Nearly as it is, texts included |
-| `src/ui/{home,play}/` | The shape of the start screen, the bubble, the card, `room-end.js`, `card-rest.js`; not the rooms, the shelf or the toys |
+| `src/ui/{home,play}/` | The shape of the start screen, the bubble, the card, `room-end.js`, `card-rest.js` (since 2026-12-29 pips-engine's `ui/play/rest.js`); not the rooms, the shelf or the toys |
 | `src/render/scene/{timeline,effects,prepare,fit,scenery}.js`, `src/render/rooms/{kit,anchors}.js` | The method |
 | `tools/{brand,privacy}/`, `tools/sound-levels.mjs`, `tests/e2e/` | The method |
 

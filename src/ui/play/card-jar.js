@@ -8,7 +8,7 @@ import './card-jar.css';
 import { jarColour } from '../../shared/jar-colours.js';
 import { INK } from '../../shared/colors.js';
 import { jarFor, jarTitle } from '../base/jar.js';
-import { plain } from './rest.js';
+import { plain } from 'pips-engine/ui/play/rest.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const part = (name, attributes) => {

@@ -9,7 +9,7 @@ import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import { createLitPart } from './part-lit.js';
-import { createAdded, createMoreTime, createRest, createText, plain } from './rest.js';
+import { createAdded, createMoreTime, createRest, createText, plain } from 'pips-engine/ui/play/rest.js';
 import { drawing } from './shapes.js';
 
 /**

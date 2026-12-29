@@ -6,6 +6,7 @@
  * busy is not lost: it asks again as soon as it draws. The keyboard does the same (`keyboard.js`).
  */
 
+import { keepStill } from 'pips-engine/input/still.js';
 import { isZoomed } from 'pips-engine/platform/zoom.js';
 import { createKeyboard } from './keyboard.js';
 
@@ -112,12 +113,6 @@ export function createDrawInput(canvas, handlers) {
   const away = () => lose();
   // A quick swipe must not fling: `touch-action: none` does not stop a browser from
   // using the next tap, on a button too, to end the fling.
-  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
-  const still = (event) => {
-    // A gesture that the browser is busy with cannot be cancelled any more.
-    if (event.cancelable !== false && !isZoomed(window)) event.preventDefault();
-  };
-
   function lose() {
     early = null;
     touch = null;
@@ -135,7 +130,7 @@ export function createDrawInput(canvas, handlers) {
     ['lostpointercapture', lost], ['contextmenu', menu],
   ];
   for (const [type, listener] of listeners) canvas.addEventListener(type, listener);
-  canvas.addEventListener('touchmove', still, { passive: false });
+  const loosen = keepStill(canvas, { letThrough: () => isZoomed(window) });
   window.addEventListener('blur', away);
 
   return {
@@ -148,7 +143,7 @@ export function createDrawInput(canvas, handlers) {
     dispose() {
       release();
       for (const [type, listener] of listeners) canvas.removeEventListener(type, listener);
-      canvas.removeEventListener('touchmove', still);
+      loosen();
       window.removeEventListener('blur', away);
       keyboard.dispose();
     },

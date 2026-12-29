@@ -6,6 +6,7 @@
  * focus back from one. The ring of the buttons over the board is drawn here too.
  */
 
+import { ARROWS, playButton } from 'pips-engine/input/ring.js';
 import './keyboard.css';
 
 /** @typedef {import('../contracts.js').DrawHandlers} DrawHandlers */
@@ -14,15 +15,10 @@ import './keyboard.css';
 /** How far one press of an arrow moves the pen, in CSS pixels; with Shift, a finer step. */
 export const PEN_STEP = 22;
 const FINE_STEP = 10;
-const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+/** The buttons the arrows may leave: of the play screen and over the board. */
+const LEFT_BY_ARROWS = '.play button, .board-button';
 
 const clamp = (value, max) => Math.min(max, Math.max(0, value));
-
-/** A plain button of the play screen or one over the board, not one of a card or a dialog: the arrows may leave it. */
-function playButton(target) {
-  const button = target?.closest?.('.play button, .board-button');
-  return button && !button.getAttribute('role') && !button.closest('[role="dialog"]') ? button : null;
-}
 
 /**
  * @param {HTMLCanvasElement} canvas
@@ -85,7 +81,7 @@ export function createKeyboard(canvas, { onDown, onMove, onUp, onCancel, stops }
     const arrow = ARROWS[event.key];
     let shown = false;
     if (target && target !== doc.body && target !== doc.documentElement && target !== canvas) {
-      const left = playButton(target);
+      const left = playButton(target, LEFT_BY_ARROWS);
       const over = Boolean(left?.classList.contains('board-button'));
       if (!left || !(arrow || (over && event.key === 'Escape'))) return;
       // From a button over the board the arrows go on from its thing.
