@@ -275,6 +275,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       safe = readSafe();
       coach.start(next, { resumed, isNew, canHelp: shows.help });
       render();
+      // After the first drawing: Go has said by then whether it is ready.
+      settle.guard(hud.node);
+      settle.wait([hud.go, hud.undo, hud.redo, hud.clear, hud.help, hud.bubble]);
     },
     sync(state) {
       if (!hud) return;
@@ -337,11 +340,11 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         if (card !== made) return;
         placeCard();
         primary.focus();
-      }, settle.takes);
-      settle.come();
+      });
       card = made;
       render();
       hud.node.append(made.node);
+      settle.wait(made.node.querySelectorAll('button'), { card: true });
       placeCard();
       made.primary.focus();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
