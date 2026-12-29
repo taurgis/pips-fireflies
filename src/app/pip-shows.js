@@ -5,7 +5,7 @@
  */
 
 import { explain } from '../core/miss.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 
 /**
  * @param {Object} deps
