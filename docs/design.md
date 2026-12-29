@@ -169,7 +169,7 @@ On every screen the words on the buttons of a child are 16 px or more, two butto
 | Solved | Low card at the edge. Pip and the lanterns stay in view. Upright its three buttons stand in one row |
 | End of a part | See section 7 |
 | Light jars | The jars that were earned. Tapping one makes it glow and shows what it was for |
-| Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about. The close button and Back stay at the top while the rest scrolls. On a wide screen and on a phone on its side the parts stand at the left |
+| Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about. The title, Back and the close button stay at the top while a page scrolls, and an arrow at the foot says that there is more. On a wide screen and on a phone on its side the parts stand at the left |
 
 **The place behind the start screen.** Pip sits in the place of the next level, with the same ground and things as in a level: the board has shrunk to a clearing round him, and behind it lies that place's own land (trees and a house, reeds and willows, giant mushrooms, the sea with a sail and a lighthouse, firs, a town with lit windows, crystals, castles of cloud).
 
