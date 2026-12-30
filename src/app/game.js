@@ -21,6 +21,8 @@ import { createEnding } from './ending.js';
 
 /** How far beside a light a finger may land (docs/architecture.md section 4), in CSS pixels. */
 const FINGER = 28;
+/** Milliseconds a frame for the study of the level, for help. */
+const LOOK_MS = 4;
 
 /** The room the buttons take, and what a card asks for on top of that. */
 function widest(insets, covers) {
@@ -379,6 +381,7 @@ export function createGame({
     update(dt) {
       ui.update(dt);
       ending.update(dt);
+      if (session && !done && !flying) session.look(LOOK_MS); // so that help never waits
     },
     /** A level is open and not yet solved: the time that counts as play. */
     get running() { return Boolean(session) && !done; },
