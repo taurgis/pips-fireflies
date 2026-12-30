@@ -138,7 +138,8 @@
  * light that nobody draws or whose line is given cannot be grabbed, and `ready` does not wait for the first. `undo`
  * takes back the last change of a line (`forGood`: not to be put forward), `redo` puts it forward again, and a new change
  * keeps what was taken back within reach of `undo`. `clear` wipes all drawn lines and can be undone. `flight`
- * works out what the lines would do now. `help` goes one step further each time. At step 2 the
+ * works out what the lines would do now. `look` goes on with the study of the level for some
+ * milliseconds, so that help never waits for it. `help` goes one step further each time. At step 2 the
  * light's own line makes way for the pale one, which is not a line: `ready` stays false until the
  * child draws. At step 3 all lines are put down. `demo` puts down Pip's lines of the lesson and
  * returns their flight; it is not an attempt. Each of these is one change that `undo` takes back. `launch` counts the attempt and returns the same.
@@ -157,7 +158,7 @@
 /** @typedef {{ level: Level, readonly paths: (Path|null)[],
  *              grab(p: Point, room: number): Grab | null, begin(grab: Grab): Stroke,
  *              undo(how?: { forGood?: boolean }): boolean, redo(): boolean, clear(): boolean, flight(): Flight, launch(): Flight,
- *              help(): Help, demo(): Flight | null, readonly helped: number, readonly attempts: number,
+ *              look(ms: number): void, help(): Help, demo(): Flight | null, readonly helped: number, readonly attempts: number,
  *              readonly again: readonly number[], readonly ready: boolean, readonly canUndo: boolean, readonly canRedo: boolean,
  *              readonly solved: boolean, snapshot(): Snapshot }} Session */
 

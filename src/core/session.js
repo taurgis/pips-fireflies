@@ -5,7 +5,7 @@
 
 import { lineThrough } from './path.js';
 import { fly } from './flight.js';
-import { nextHelp } from './help.js';
+import { look, nextHelp } from './help.js';
 import { crosses, groundFor } from './apart.js';
 import { changeable, grabAt, isDrawn } from './session/grab.js';
 import { drawStroke } from './session/stroke.js';
@@ -151,6 +151,9 @@ export function createSession(level, kept = null) {
         bumped = { lines, flies: changeable(level, result.bumps[0].flies) };
       }
       return result;
+    },
+    look(ms) {
+      look(level, ms);
     },
     help() {
       close(true);

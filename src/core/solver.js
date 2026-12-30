@@ -111,6 +111,18 @@ function nearestPlan(/** @type {Level} */ level, /** @type {ReturnType<typeof cr
  * @returns null when there are too many plans to look at
  */
 export function study(level, options = {}) {
+  const run = studying(level, options);
+  let step = run.next();
+  while (!step.done) step = run.next();
+  return step.value;
+}
+
+/**
+ * `study` in pieces: it hands back after every plan it has judged, so that a level on the screen
+ * can be studied a little every frame.
+ * @param {Level} level @param {Parameters<typeof study>[1]} [options]
+ */
+export function* studying(level, options = {}) {
   const warm = options.warm ?? STRICT.warm;
   const reach = warm <= STRICT.warm ? STRICT.reach : REACH;
   const special = (level.flowers?.length ? 1 : 0) + (level.flies.some((light) => light.asleep) ? 1 : 0);
@@ -125,7 +137,11 @@ export function study(level, options = {}) {
   const time = (/** @type {Plan} */ plan, /** @type {{ warm?: number, taut?: boolean }} */ how = {}) =>
     judge(level, geo, routes, plan, { warm: how.warm ?? warm, taut: how.taut });
   /** @type {Judged[]} */
-  const all = plans.map((plan) => ({ plan, ...time(plan), changes: first ? changes(first, plan) : 0 }));
+  const all = [];
+  for (const plan of plans) {
+    all.push({ plan, ...time(plan), changes: first ? changes(first, plan) : 0 });
+    yield;
+  }
   /** @type {boolean[] | null} */
   let needed = null;
   return {

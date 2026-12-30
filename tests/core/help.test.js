@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STRICT, fly } from '../../src/core/flight.js';
-import { nextHelp } from '../../src/core/help.js';
+import { look, nextHelp } from '../../src/core/help.js';
 import { DRAFTS, EXAMPLES, chance, planLines, scribbles } from './levels.mjs';
 
 const full = (paths) => paths.map((path) => (path.length ? path : null));
@@ -49,6 +49,19 @@ test('the child that drew another order that works is helped along its own', () 
   const end = three[0][three[0].length - 1];
   assert.ok(Math.hypot(end[0] + 2, end[1]) < 1, 'its own way: it ends at the left lantern');
   assert.equal(fly(level, three).why, 'win');
+});
+
+test('help does not wait for the study of a level: until it is done the plan of the level is given', () => {
+  const level = { id: 1, place: 'garden', w: 8, h: 10.4, rocks: [], role: 'use', dots: 2,
+    flies: [{ at: [-0.3, 4], color: 'yellow' }, { at: [0.3, 4], color: 'blue' }],
+    lamps: [{ at: [-2, 0], needs: ['yellow', 'blue'] }, { at: [2, 0], needs: ['yellow', 'blue'] }],
+    plan: [[[-2, 0], [2, 0]], [[-2, 0], [2, 0]]] };
+  const other = { ...level, plan: [[[2, 0], [-2, 0]], [[2, 0], [-2, 0]]] };
+  const started = [planLines(other)[0], null];
+  look(level, 0);
+  assert.deepEqual(full(nextHelp(level, started, 3).paths), planLines(level), 'still looking');
+  look(level, Infinity);
+  assert.notDeepEqual(full(nextHelp(level, started, 3).paths), planLines(level), 'done: its own way');
 });
 
 test('help takes less than 100 ms, also the first time', { skip: !!process.env.CI }, () => {
