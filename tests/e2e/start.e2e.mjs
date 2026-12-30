@@ -58,3 +58,39 @@ for (const [place, first] of FIRST) {
     }
   });
 }
+
+/** The strongest of red, green and blue in a small piece of the sky, between the buttons. */
+async function skyLight(page) {
+  const picture = await page.screenshot({ clip: { x: 300, y: 20, width: 24, height: 24 } });
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [image.width, image.height];
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const { data: pixels } = context.getImageData(0, 0, canvas.width, canvas.height);
+    return Math.max(...pixels.filter((_, i) => i % 4 !== 3));
+  }, picture.toString('base64'));
+}
+
+test('the sky is still there after the system took the picture away', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await game.open(LANDSCAPE, { quality: 'balanced' });
+  await page.waitForSelector(key('play'));
+  await page.waitForTimeout(COME_IN_MS);
+  assert.ok(await skyLight(page) > 40, 'a blue sky to begin with');
+  await page.evaluate(async () => {
+    const lose = document.querySelector('.home-canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
+    const wait = () => new Promise((done) => setTimeout(done, 700));
+    lose.loseContext();
+    await wait();
+    lose.restoreContext();
+    await wait();
+  });
+  await page.waitForTimeout(1500);
+  await shot(page, 'start-sky-after');
+  assert.ok(await skyLight(page) > 40, 'and it is not black now');
+  assert.deepEqual(problems, []);
+  await context.close();
+});

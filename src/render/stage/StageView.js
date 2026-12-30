@@ -53,6 +53,8 @@ export function createStage(canvas) {
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
+    // three.js comes back clearing to solid black, and the sky of the page lies behind this canvas.
+    renderer.setClearColor(0x000000, 0);
     print.free();
     draw();
   });
