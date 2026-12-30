@@ -29,9 +29,9 @@ flowchart LR
 | `core/flight/bumps.js` | `TOUCH`, `STILL`, `bumpsOf(level, tracks, end, how?)`: where ticklish lights touch (`level.ticklish`) |
 | `core/apart.js` | Lines that may not cross (`level.apart`): `groundFor(level, paths, fly)` is what a new line slides along, `crossing(level, paths)` the first two that cross, `touching` and `blockedBy` whose fence stops the finger |
 | `core/miss.js` | `explain(level, flight)` → `Miss \| null` |
-| `core/session.js` | `createSession(level)` → `Session` |
-| `core/solver.js` | `study(level, options?)`: every plan (who serves which lantern, in which order), which ones work, how long they need, whether every light is needed, and nearest-first. `null` when there are too many plans |
-| `core/help.js` | `nextHelp(level, paths, step)` → `Help` |
+| `core/session.js` | `createSession(level)` → `Session`. The game calls `look(ms)` every frame, which goes on with the study of the level |
+| `core/solver.js` | `study(level, options?)`: every plan (who serves which lantern, in which order), which ones work, how long they need, whether every light is needed, and nearest-first. `null` when there are too many plans. `studying` is the same in pieces |
+| `core/help.js` | `nextHelp(level, paths, step)` → `Help`. `look(level, ms)` studies a level a little at a time; until it is done, help gives the level's own plan |
 | `core/feats.js` | `FEATS`, `createVisit(level)` → `{ launched(flight), helped(step), moments() }`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)`, `completedPart(solved, id)`. The rules are pips-engine's (`shared/journey.js`, `oneBehind`) |
