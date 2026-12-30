@@ -165,6 +165,15 @@ test('the three buttons of a card stand in one row on a small phone, in the long
   }
 });
 
+test('the words under the two small buttons of the start screen are whole on a low screen', { timeout: 300_000 }, async () => {
+  for (const locale of ['tr-TR', 'de-DE']) {
+    const { context, page, problems } = await game.open({ width: 568, height: 320 }, { solved: [1] }, { locale });
+    assert.deepEqual(await broken(page, '.home-places .btn span'), [], locale);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});
+
 test('the light bar never sticks out from under Pip\'s bubble', { timeout: 300_000 }, async () => {
   for (const [width, height] of [[375, 553], [320, 454], [1024, 768]]) {
     const solved = Array.from({ length: 58 }, (_, i) => i + 1);

@@ -105,7 +105,9 @@
   .home--start { row-gap: var(--space-1); }
   .home--start .home-actions { gap: var(--space-2); }
   .home .btn--primary { min-height: 80px; }
-  .home-places .btn { min-height: 68px; }
+  /* The column is narrow here: less room between and inside the two, so that a long word stays whole. */
+  .home-places { gap: var(--space-2); }
+  .home-places .btn { min-height: 68px; padding-left: 2px; padding-right: 2px; }
   .home-sign { width: 36px; height: 36px; }
 }
 
