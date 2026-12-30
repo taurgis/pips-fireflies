@@ -105,6 +105,7 @@ Key `pip-fireflies.v1`, with `pip-fireflies.v1.backup`.
 | `newest: Earned \| null` | What was earned last |
 | `halfway: Halfway \| null` | The level that was left half played: its lines and steps back as short numbers (`core/session/saved.js`), the help given and what counts for a light jar. The last one only; dropped when it is solved or its level has changed. At most about 4096 points. Left out of the text a grown-up copies |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 5) |
+| `playLog: { [day]: [seconds, levels] }` | The days before today, four weeks, for "How it is going" in the grown-ups corner. pips-engine files and merges them (`platform/play-log.js`); `app/progress.js` says what the page shows of this game |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in Wind-Ups |
 
 - **Who keeps what.** `platform/store.js` says which fields there are, in which order, and checks the half-played level. pips-engine reads and writes: `createStore` for the key, the backup, export and restore, `createFields` for the fields that every Pip game has. The order of the fields is part of the checksum: never sort them.

@@ -170,6 +170,7 @@ On every screen the words on the buttons of a child are 16 px or more, two butto
 | End of a part | See section 7 |
 | Light jars | The jars that were earned. Tapping one makes it glow and shows what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about. The title, Back and the close button stay at the top while a page scrolls, and an arrow at the foot says that there is more. On a wide screen and on a phone on its side the parts stand at the left |
+| How it is going | The first part of the grown-ups corner, behind the sum, as pips-engine draws it (its `docs/parents.md`). Tiles: the minutes of the last seven days, the levels solved with a block for each place, the clever moments once there is one, and one question to ask the child. The details are behind a tap. No score, no time per level, nothing that compares. Four weeks of days, on this device only; starting again empties them |
 
 **The place behind the start screen.** Pip sits in the place of the next level, with the same ground and things as in a level: the board has shrunk to a clearing round him, and behind it lies that place's own land (trees and a house, reeds and willows, giant mushrooms, the sea with a sail and a lighthouse, firs, a town with lit windows, crystals, castles of cloud).
 

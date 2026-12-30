@@ -16,3 +16,10 @@ test('both tabs add to the levels, the moments, the help counts and today', () =
   assert.deepEqual(merged.help, { together: 2, order: 1 });
   assert.equal(merged.playToday.levels, 4);
 });
+
+test('both tabs add to the days before today', () => {
+  const base = save({ playLog: { '2026-12-20': [300, 1] } });
+  const ours = save({ playLog: { '2026-12-20': [300, 1], '2026-12-21': [600, 2] } });
+  const theirs = save({ playLog: { '2026-12-20': [300, 1], '2026-12-19': [120, 0] } });
+  assert.deepEqual(mergeSaves(base, ours, theirs).playLog, { '2026-12-19': [120, 0], '2026-12-20': [300, 1], '2026-12-21': [600, 2] });
+});
