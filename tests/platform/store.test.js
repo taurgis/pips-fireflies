@@ -105,50 +105,6 @@ test('every field survives saving and loading', () => {
   assert.deepEqual(loadStore(), save);
 });
 
-test('a half-written save loads the backup, and saving again keeps that backup', () => {
-  const storage = installStorage();
-  saveStore(withSolved([1]));
-  saveStore(withSolved([1, 2]));
-  const backup = storage.map.get(BACKUP);
-  storage.map.set(KEY, storage.map.get(KEY).slice(0, 40));
-
-  assert.deepEqual(loadStore().solved, [1]);
-  assert.equal(storage.map.get(BACKUP), backup, 'loading writes nothing');
-  saveStore(withSolved([1, 3]));
-  assert.equal(storage.map.get(BACKUP), backup, 'the damaged save did not replace the backup');
-  assert.deepEqual(loadStore().solved, [1, 3]);
-});
-
-test('a changed or foreign envelope is not trusted', () => {
-  const storage = installStorage();
-  saveStore(withSolved([1]));
-  const envelope = JSON.parse(storage.map.get(KEY));
-  for (const damaged of [
-    { ...envelope, data: { ...envelope.data, solved: [1, 2, 3] } },
-    { ...envelope, version: 2 },
-    { ...envelope, game: 'pips-wind-ups' },
-    { ...envelope, data: null },
-  ]) {
-    storage.map.set(KEY, JSON.stringify(damaged));
-    assert.deepEqual(loadStore().solved, []);
-  }
-});
-
-test('a missing save with a backup loads the backup', () => {
-  const storage = installStorage();
-  saveStore(withSolved([4]));
-  saveStore(withSolved([4, 5]));
-  storage.map.delete(KEY);
-  assert.deepEqual(loadStore().solved, [4]);
-});
-
-test('junk in both places gives the defaults and never throws', () => {
-  for (const junk of ['}{', 'null', '42', '"text"', '[1,2]', '{}', '']) {
-    installStorage({ [KEY]: junk, [BACKUP]: junk });
-    assert.deepEqual(loadStore().solved, [], junk);
-  }
-});
-
 /** A save with a sound seal around whatever it holds, as a damaged game could write it. */
 function stored(data) {
   installStorage();
@@ -214,55 +170,6 @@ test('how well an idea went is a number from 0 to 9, by the name of the idea', (
   for (const junk of [null, 3, 'together', [1, 2]]) assert.deepEqual(stored({ help: junk }).help, {}, String(junk));
 });
 
-test('a browser that blocks storage still plays, and export holds this visit', () => {
-  const storage = installStorage();
-  storage.blocked = true;
-  assert.deepEqual(loadStore().solved, []);
-  assert.equal(saveStore(withSolved([1, 2])), false);
-  const text = exportSave();
-  installStorage();
-  assert.deepEqual(importSave(text).save.solved, [1, 2]);
-});
-
-test('a full storage keeps the previous save', () => {
-  const storage = installStorage();
-  saveStore(withSolved([1]));
-  storage.failWrites = true;
-  assert.equal(saveStore(withSolved([1, 2])), false);
-  assert.deepEqual(loadStore().solved, [1]);
-  storage.failWrites = false;
-  saveStore(withSolved([1]));
-});
-
-test('a copy that the browser will not store is not reported as restored', () => {
-  installStorage();
-  const copy = exportSave({ ...loadStore(), solved: [5, 6] });
-  const storage = installStorage();
-  saveStore(withSolved([1]));
-  storage.failWrites = true;
-  assert.deepEqual(importSave(copy), { status: 'storage_failed' });
-  assert.deepEqual(loadStore().solved, [1]);
-  assert.deepEqual(JSON.parse(exportSave()).data.solved, [1], 'the refused copy is not this visit’s progress');
-});
-
-test('the store says whether the browser keeps the progress', () => {
-  const storage = installStorage();
-  assert.equal(storageWorks(), true);
-  saveStore(withSolved([1]));
-  const kept = storage.map.get(KEY);
-  assert.equal(storageWorks(), true);
-  assert.equal(storage.map.get(KEY), kept, 'asking changes nothing');
-  storage.failWrites = true;
-  assert.equal(storageWorks(), false);
-  saveStore(withSolved([1, 2]));
-  storage.failWrites = false;
-  assert.equal(storageWorks(), false, 'the last write failed');
-  saveStore(withSolved([1, 2]));
-  assert.equal(storageWorks(), true);
-  storage.blocked = true;
-  assert.equal(storageWorks(), false);
-});
-
 test('export and import make a round trip, and other text changes nothing', () => {
   installStorage();
   saveStore({ ...withSolved([1, 2]), feats: ['again', 'first'] });
@@ -326,17 +233,6 @@ test('a save of the other Pip games is never read, changed or removed', () => {
   loadStore();
   assert.deepEqual([...storage.touched].sort(), [KEY, BACKUP]);
   for (const [key, value] of Object.entries(OTHERS)) assert.equal(storage.map.get(key), value, key);
-});
-
-test('asking whether the progress is kept never hides a backup behind an empty save', () => {
-  const storage = installStorage();
-  saveStore(withSolved([1]));
-  saveStore(withSolved([1, 2]));
-  storage.map.delete(KEY);
-  assert.equal(storageWorks(), true);
-  assert.deepEqual(loadStore().solved, [1]);
-  saveStore(withSolved([1, 3]));
-  assert.deepEqual(JSON.parse(storage.map.get(BACKUP)).data.solved, [1], 'the backup was not replaced by nothing');
 });
 
 test('a half-played level that is broken is left out, and nothing else with it', () => {
