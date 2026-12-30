@@ -25,3 +25,16 @@
   .settings-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-2); text-align: start; }
   .settings-part { flex: 1; text-align: start; }
 }
+
+/* The engine draws the parts as one row of drawings (its progress.css). Here they stay 8 px apart, and on a phone on
+ * its side they stay a list with their words, beside the open part. */
+@media (max-width: 899px), (max-height: 500px) {
+  .settings-card .settings-corner .settings-tabs { gap: 8px; }
+}
+@media (max-width: 360px) {
+  .settings-card .settings-corner .settings-tabs { margin-inline: -4px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .settings-card .settings-corner .settings-tab { flex: none; padding: var(--space-1) var(--space-2); }
+  .settings-card .settings-corner .settings-tab span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+}

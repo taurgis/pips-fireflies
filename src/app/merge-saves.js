@@ -4,8 +4,9 @@
  */
 
 import { createMerge, mergeCounts, mergeList, mergeNumbers } from 'pips-engine/app/merge.js';
+import { mergeLog } from 'pips-engine/platform/play-log.js';
 
 export const mergeSaves = createMerge({
   counts: 'levels',
-  fields: { solved: mergeNumbers, feats: mergeList, help: mergeCounts },
+  fields: { solved: mergeNumbers, feats: mergeList, help: mergeCounts, playLog: mergeLog },
 });

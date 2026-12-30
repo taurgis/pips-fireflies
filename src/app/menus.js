@@ -7,6 +7,7 @@ import { createMenus as createScreens } from 'pips-engine/app/menus.js';
 import { levelLimits } from 'pips-engine/platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
+import { progressOf } from './progress.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
@@ -45,6 +46,7 @@ export function createMenus({ root, screens = SCREENS, ...deps }) {
     store: { exportSave, importSave, resetProgress, storageWorks },
     crashAvailable: crashReportsAvailable,
     privacyPage,
+    more: { progress: () => progressOf(deps.state().save) },
     homeState: () => ({ evening: false }),
   });
 }
