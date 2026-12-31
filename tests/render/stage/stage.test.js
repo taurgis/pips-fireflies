@@ -151,3 +151,21 @@ test('leaving for another screen halfway loses nothing', () => {
   content.dispose();
   assert.deepEqual(shown(content.scene), []);
 });
+
+test('jars asked for while the start screen is still being made do not wait for it', () => {
+  const alone = createStageScene();
+  alone.resize(360, 320);
+  alone.showJars(beside);
+  const needed = settle(alone);
+  alone.dispose();
+  const early = createStageScene();
+  early.resize(360, 320);
+  early.showPip('garden', ['first']);
+  early.update(DT);
+  early.showJars(beside);
+  assert.equal(settle(early), needed);
+  early.showPip('garden', ['first']);
+  settle(early);
+  assert.ok(shown(early.scene).length > 5, 'and the start screen is finished when it is back');
+  early.dispose();
+});

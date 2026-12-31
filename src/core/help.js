@@ -8,7 +8,7 @@ import { dist, length, lineThrough, lengths } from './path.js';
 import { crossing } from './apart.js';
 import { REACH, STRICT, fly, passes } from './flight.js';
 import { isDrawn } from './session/grab.js';
-import { pointOf, study, waysOf } from './solver.js';
+import { pointOf, study, studying, waysOf } from './solver.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
 /** @typedef {import('../contracts.js').Path} Path */
@@ -39,13 +39,16 @@ function once(make) {
   return () => (value ??= make());
 }
 
-/** The level's own plan first, then every other plan the solver knows to work. */
-function candidates(/** @type {Level} */ level) {
-  let list = known.get(level);
-  if (list) return list;
+/** The level's own plan, as a plan to choose from. @returns {Candidate} */
+function ownPlan(/** @type {Level} */ level) {
   const own = level.flies.map((light, i) => (isDrawn(level, i) && level.plan[i]?.length ? lineThrough(level, light.at, level.plan[i]) : null));
-  list = [{ visits: own.map((path) => (path ? visitsOf(level, path) : [])), paths: () => own }];
-  const studied = study(level);
+  return { visits: own.map((path) => (path ? visitsOf(level, path) : [])), paths: () => own };
+}
+
+/** The level's own plan first, then every other plan the study knows to work.
+ * @param {Level} level @param {ReturnType<typeof study>} studied */
+function listed(level, studied) {
+  const list = [ownPlan(level)];
   for (const { plan } of studied?.good ?? []) {
     const { geo } = /** @type {NonNullable<ReturnType<typeof study>>} */ (studied);
     list.push({
@@ -62,6 +65,34 @@ function candidates(/** @type {Level} */ level) {
       })),
     });
   }
+  return list;
+}
+
+/** The study that goes on for the level on the board.
+ *  @type {{ level: Level, run: ReturnType<typeof studying> } | null} */
+let underway = null;
+
+/**
+ * Some milliseconds of the study of a level, so that help never waits for it: a long one takes
+ * seconds on an old tablet. @param {Level} level @param {number} ms
+ */
+export function look(level, ms, now = () => performance.now()) {
+  if (known.has(level)) return;
+  if (underway?.level !== level) underway = { level, run: studying(level) };
+  const until = now() + ms;
+  let step = underway.run.next();
+  while (!step.done && now() < until) step = underway.run.next();
+  if (!step.done) return;
+  known.set(level, listed(level, step.value));
+  underway = null;
+}
+
+/** The plans help chooses from. While the study goes on: the level's own, which works. */
+function candidates(/** @type {Level} */ level) {
+  let list = known.get(level);
+  if (list) return list;
+  if (underway?.level === level) return [ownPlan(level)];
+  list = listed(level, study(level));
   known.set(level, list);
   return list;
 }

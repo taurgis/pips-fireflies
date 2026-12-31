@@ -77,8 +77,8 @@ export function createStageScene() {
   let way = 0;
   /** key of a jar -> seconds it still dances */
   const dancing = new Map();
-  /** @type {(() => void)[]} what is still to be made */
-  let queue = [];
+  /** Still to be made of each screen; only the one that is up is worked on. @type {Record<'pip'|'jars', (() => void)[]>} */
+  const todo = { pip: [], jars: [] };
   /** The parts, each made once. */
   const made = {};
 
@@ -130,7 +130,7 @@ export function createStageScene() {
     /** @type {any} */ (mound.children[0]).material.color.copy(mound.material.color).multiplyScalar(0.62);
     const { jars, flies, glow } = made.pip;
     // While the rest is being made the figures stay away: writing them would draw them all at once.
-    if (queue.length || !jars || !flies || !glow) return;
+    if (todo.pip.length || !jars || !flies || !glow) return;
     const k = easeOut(arrived);
     // Not before they fly in: on the whole screen there is no edge to wait behind.
     flies.show(arrived > 0 ? FLIGHTS.length + beside.length : 0);
@@ -169,7 +169,7 @@ export function createStageScene() {
 
   function writeJars() {
     const { jars, flies, glow } = made.jars ?? {};
-    if (queue.length || !jars || !flies || !glow) return;
+    if (todo.jars.length || !jars || !flies || !glow) return;
     jars.show(shelf.length);
     flies.show(shelf.length);
     glow.begin();
@@ -219,7 +219,7 @@ export function createStageScene() {
       scene.add(node);
       reveal();
     };
-    return figureSteps(made[name], count, add, (...steps) => queue.unshift(...steps));
+    return figureSteps(made[name], count, add, (...steps) => todo[name].unshift(...steps));
   }
 
   function preparePip() {
@@ -227,7 +227,7 @@ export function createStageScene() {
     made.pip = { nodes: [] };
     // Finer only where the device can spare it: the start screen has a budget of triangles.
     const fox = createPipAhead({ preset: preset === 'high' ? 'high' : 'balanced' });
-    queue = [
+    todo.pip = [
       ...Array.from({ length: WAIT }, () => () => {}),
       ...fox.steps,
       () => {
@@ -246,7 +246,7 @@ export function createStageScene() {
   function prepareJars() {
     if (made.jars) return;
     made.jars = { nodes: [] };
-    queue = [...Array.from({ length: WAIT }, () => () => {}), ...figures('jars', 8)];
+    todo.jars = [...Array.from({ length: WAIT }, () => () => {}), ...figures('jars', 8)];
   }
 
   /** A screen comes up: what is missing is made, and its figures come in anew. */
@@ -255,23 +255,22 @@ export function createStageScene() {
     dancing.clear();
     jumping = 0;
     made.pip?.pip?.setPose('idle');
-    // What was still being made for the other screen is made first.
-    const rest = queue;
-    queue = [];
     prepare();
-    queue = [...rest, ...queue];
     arrived = calm ? 1 : 0;
     reveal();
     plant();
     write();
   }
 
+  const growing = () => mode === 'pip' && garden.busy;
+  const waiting = () => (mode && todo[mode].length > 0) || growing();
+
   /** One step of what is still to be made: land and ground, Pip, the things, the rest. */
   function make() {
     const beforePip = mode === 'pip' && !made.pip?.pip;
-    if (garden.first) garden.step();
-    else if (garden.busy && !beforePip) garden.step();
-    else queue.shift()?.();
+    if (mode === 'pip' && garden.first) garden.step();
+    else if (growing() && !beforePip) garden.step();
+    else if (mode) todo[mode].shift()?.();
     reveal();
     write();
   }
@@ -288,10 +287,10 @@ export function createStageScene() {
     /** Something comes in, jumps or dances, or is still being made. */
     get lively() {
       const leaping = mode === 'pip' && !calm && Boolean(made.pip?.pip?.busy);
-      return queue.length > 0 || garden.busy || garden.fading || arrived < 1 || jumping > 0 || way > 0 || dancing.size > 0 || leaping;
+      return waiting() || garden.fading || arrived < 1 || jumping > 0 || way > 0 || dancing.size > 0 || leaping;
     },
     /** Everything of the screen that is up has come in. */
-    get settled() { return queue.length === 0 && !garden.busy && !garden.fading && arrived >= 1; },
+    get settled() { return !waiting() && !garden.fading && arrived >= 1; },
     /**
      * @param {number} nextWidth @param {number} nextHeight of the canvas
      * @param {import('../../contracts.js').CanvasBox|null} [nextRoom] Pip's part of it
@@ -350,7 +349,7 @@ export function createStageScene() {
     },
     /** @returns {boolean} whether the picture changed */
     update(dt) {
-      if (dt > 0 && (queue.length || garden.busy)) {
+      if (dt > 0 && waiting()) {
         // What has come fades in while the rest is made.
         if (garden.update(dt, calm)) dirty = true;
         make();
@@ -394,7 +393,8 @@ export function createStageScene() {
         glow?.group.removeFromParent();
       }
       for (const name of Object.keys(made)) delete made[name];
-      queue = [];
+      todo.pip = [];
+      todo.jars = [];
     },
   };
 }

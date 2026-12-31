@@ -123,7 +123,7 @@ If that proves too busy in the child test: show only the lights that share a lan
 
 Never a cross, a buzzer, "wrong" or a count of tries.
 
-**Help comes in three steps:** a light or lantern to think about; a pale line that the child draws over; all lines, after which the child taps Go. After repeated misses the first two come by themselves. The third comes only when the child taps Pip.
+**Help comes in three steps:** a light or lantern to think about; a pale line that the child draws over; all lines, after which the child taps Go. After repeated misses the first two come by themselves. The third comes only when the child taps Pip. Help never makes the child wait: the other ways to solve a level are looked up while it is open, and until then help shows the level's own.
 
 **Teaching.** [onboarding.md](onboarding.md) leads for how the game teaches that two lights must arrive *together*: levels 1 to 10, Pip's words, what a miss shows, when help comes, and the form in which every later idea is introduced (**Pip tries, his mistake shows the rule, the child mends one line**). Where it differs from this document, onboarding.md counts. Its reasons: [research/onboarding.md](research/onboarding.md).
 
