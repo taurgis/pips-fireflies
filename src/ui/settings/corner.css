@@ -35,6 +35,8 @@
   .settings-card .settings-corner .settings-tabs { margin-inline: -4px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
+  /* The row's use of the card's side edges would close the room between this list and the part. */
+  .settings-card .settings-corner .settings-tabs { margin-inline: 0; }
   .settings-card .settings-corner .settings-tab { flex: none; padding: var(--space-1) var(--space-2); }
   .settings-card .settings-corner .settings-tab span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
 }
