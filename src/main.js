@@ -17,6 +17,7 @@ import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
 import { registerPwa } from './platform/pwa.js';
 import { nextLevel } from './shared/campaign.js';
+import { LOOK } from './render/passage.js';
 import { createEngine } from './render/engine/Engine.js';
 import { placeFor } from './render/places/index.js';
 import { createBoard } from './render/scene/BoardScene.js';
@@ -74,7 +75,7 @@ function boot() {
   const parts = { audio, board: null };
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
-  const passage = createPassage({ colours: ['#24407a', '#7f9fe0'], calm: isCalm });
+  const passage = createPassage({ look: LOOK, calm: isCalm });
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
 
   const openEngine = () => (engine ??= createEngine(canvas, {}));
