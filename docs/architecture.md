@@ -89,7 +89,7 @@ The picture is built once a frame, in `update`; `lines` and the other calls only
 
 **The keyboard** draws through the same calls as a finger: arrows move a ring, Enter or space puts the pen down and lifts it, a number chooses a light when `DrawHandlers.stops` gives their places, Escape takes the line back. An arrow also counts while a plain button of the play screen has the focus, as after Tab: it takes the focus back to the board. Enter and space stay with the button. The pen stays down when the window loses the focus; a finger's line goes back then.
 
-**The end of a level** (`app/ending.js`): the party first, the card a moment later (pips-engine `feel/party.js`). **A touch without an answer** gets a ring and a tick (`app/answer.js`, pips-engine `feel/touch.js`), and `main.js` makes the wave into a level (`feel/passage.js`).
+**The end of a level** (`app/ending.js`): the party first, the card a moment later (pips-engine `feel/party.js`). **A touch without an answer** gets a ring and a tick (`app/answer.js`, pips-engine `feel/touch.js`), and `main.js` goes into a level behind a swarm of fireflies: `render/passage.js` draws it, `feel/passage.js` keeps the time.
 
 **Drawing by taps** (`app/tap-draw.js`). `DrawInput` calls `onTap` for a finger that came down and up in one place, after giving back what it had taken. What a tap means is in `core/session/tap.js`, without a screen. A piece is drawn as a finger would draw it, through `game.down` (which is told the light and the point of the line, so that no other line is picked up), `move` and `up`.
 
