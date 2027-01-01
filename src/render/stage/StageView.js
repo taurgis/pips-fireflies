@@ -9,6 +9,7 @@ import { WebGLRenderer } from 'three';
 import { describeDevice, rest } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
+import { createStartLook } from './look.js';
 import { createPrint } from './print.js';
 import { createStageScene } from './stageScene.js';
 
@@ -20,9 +21,10 @@ export function createStage(canvas) {
   // The same colours as the board.
   renderer.toneMapping = GRADE;
   renderer.autoClear = false;
-  const content = createStageScene();
-  const print = createPrint(renderer);
   const old = isOld(describeDevice(renderer));
+  const content = createStageScene(old);
+  const print = createPrint(renderer);
+  const look = createStartLook(renderer);
   let lost = false;
   /** How sharp and how full the picture is: the chosen quality, or the middle one for 'auto'. */
   let preset = /** @type {import('../../contracts.js').QualityPreset} */ ('balanced');
@@ -31,7 +33,7 @@ export function createStage(canvas) {
   let title = null;
 
   function draw() {
-    if (!lost) print.draw(content);
+    if (!lost) look(content, old || preset === 'saver', () => print.draw(content));
   }
 
   /** @param {import('../../contracts.js').CanvasBox|null} [nextRoom] @param {import('../../contracts.js').CanvasBox|null} [nextName] */

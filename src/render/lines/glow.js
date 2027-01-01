@@ -37,9 +37,9 @@ export function createGlow() {
       strength = painted ? 0.85 : glow;
       cover.value = painted ? 1 : COVER;
     },
-    /** Light lying on the ground. */
-    pool({ x, z, radius, color, alpha = 1 }) {
-      quads.add('soft', { x, y: 0.022, z, w: radius * 2, color, alpha: alpha * strength });
+    /** Light lying on the ground, which is at `y` 0 on a board. */
+    pool({ x, y = 0.022, z, radius, color, alpha = 1 }) {
+      quads.add('soft', { x, y, z, w: radius * 2, color, alpha: alpha * strength });
     },
     /** Light around something, turned to the camera. `y` at least half the radius. */
     halo({ x, y, z, radius, color, alpha = 1 }) {
