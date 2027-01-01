@@ -139,7 +139,7 @@ export function createStageScene(old = false) {
       const item = { x: px2, y: py2, z: unit * at.z, size: unit * FLY * clamp(arrived * 4), color: flight.color, turn: at.turn };
       fly(flies, i, item);
       glow.halo({ x: px2, y: py2, z: item.z - unit * 0.2, radius: unit * 0.42, color: lightHex(flight.color), alpha: 0.55 * k });
-      if (room) glow.pool({ x: px2, y: py + 1, z: item.z, radius: unit * 1.05, color: lightHex(flight.color), alpha: poolAlpha(ground) * k });
+      if (room && !old && preset !== 'saver') glow.pool({ x: px2, y: py + 1, z: item.z, radius: unit * 1.05, color: lightHex(flight.color), alpha: poolAlpha(ground) * k });
     });
     jars.show(beside.length);
     beside.forEach((key, i) => {
