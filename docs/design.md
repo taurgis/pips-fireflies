@@ -177,7 +177,8 @@ On every screen the words on the buttons of a child are 16 px or more, two butto
 - Nothing half made is seen: land and ground come together, then the things fade in, then the fireflies fly in. In calm motion it is all simply there.
 - Nothing stands in front of Pip or behind him through his tail, and the room left free is long enough for a fox on four legs. On the pond he sits on a raft, on the roofs on a wide roof, above the clouds on a cloud.
 - It is night: the fireflies are the brightest thing. Behind the name the picture stays dark in all eight places, at least 4.5 to 1 against its letters, and what would stand out there goes to his other side.
-- A few things live: small lights far off (garden, pond, mushroom wood), clouds that drift slowly (beach, roofs, above the clouds). In calm motion they stand still.
+- The shade is blue as by moonlight and a narrow rim of the sky goes round Pip and the bushes. Each of Pip's fireflies lays a pool of its own colour on the ground, motes drift in the air and Pip sits in a soft shade. Old devices and Battery saver have no rim, no motes and no pools. Only this screen has it: the night map, the jars and the levels look as before.
+- A few things live: small lights far off (garden, pond, mushroom wood), clouds that drift slowly (beach, roofs, above the clouds). In calm motion they stand still, and so do the motes.
 - On Battery saver there is land and ground only.
 
 **Which level is open.** A level is open when at most one level before it is unsolved and the first level of its part is solved. So one level that does not appeal never closes the game. The solved card offers that other level as a small second button. Levels 1 to 4 are the exception: they open one at a time, so that no child passes over how Go or "together" works. A solved level stays open.

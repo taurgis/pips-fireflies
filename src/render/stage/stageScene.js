@@ -7,9 +7,8 @@
  *
  * One world unit is one CSS pixel. Everything is made ahead in small steps, one
  * with each update, and nothing moves until it is all there: a step that takes
- * long on an old tablet then does not show as a stutter. Land and ground come
- * first, then Pip, then what stands around him; the fireflies fly in, and the jars
- * pop up, after the last one.
+ * long on an old tablet then does not show as a stutter. Land and ground come first,
+ * then Pip, then what stands around him; the fireflies fly in, and the jars pop up.
  */
 
 import { OrthographicCamera, Scene } from 'three';
@@ -19,32 +18,24 @@ import { FLY_HEIGHT } from '../figures/firefly.js';
 import { lightHex } from '../figures/shared.js';
 import { jarColour } from '../../shared/jar-colours.js';
 import { createPipAhead } from '../pip/ahead.js';
+import { clamp, easeOut, pop } from './ease.js';
 import { createGarden, SCALE } from './garden.js';
 import { BESIDE, FLIGHTS, jarLayout, orbit, pipLayout, standAside, TILT } from './layout.js';
 import { createMound, disposeMound, figureSteps, MOUNDS } from './make.js';
+import { createNight, poolAlpha } from './night.js';
 
 installToonShading();
 installFreshLook();
 
 /** Both leaps and the bow after each: so long the fireflies stay out of his way. */
-const JUMP_S = 3.4;
-const DANCE_S = 1.4;
-const ARRIVE_S = 1.3;
+const [JUMP_S, DANCE_S, ARRIVE_S] = [3.4, 1.4, 1.3];
 /** Steps with nothing to do, so that the screen is up before the first figure is made. */
 const WAIT = 2;
 /** A firefly's size beside Pip, in his units, and in a jar, in the jar's. */
 const FLY = 0.46;
 const INSIDE = 0.72;
 
-const clamp = (x) => Math.min(1, Math.max(0, x));
-const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
-/** Past its size and back, for something that pops up. */
-const pop = (x) => {
-  const k = clamp(x) - 1;
-  return 1 + 2.7 * k * k * k + 1.7 * k * k;
-};
-
-export function createStageScene() {
+export function createStageScene(old = false) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 8000);
   camera.position.set(0, Math.sin(TILT) * 4000, Math.cos(TILT) * 4000);
@@ -52,6 +43,9 @@ export function createStageScene() {
   addLights(scene);
 
   const garden = createGarden();
+  const night = createNight();
+  scene.add(...night.nodes);
+  let stoodAt = null;
   /** Pip's part of a canvas that is the whole start screen, or null. */
   let room = null;
   /** Where the name stands on that canvas, or null. */
@@ -84,7 +78,6 @@ export function createStageScene() {
 
   /** The world point that shows at x, y of the canvas, at this depth. */
   const place = (x, y, z = 0) => [x - width / 2, (height / 2 - y + z * Math.sin(TILT)) / Math.cos(TILT), z];
-
   function fly(set, i, { x, y, z, size, color, turn }) {
     set.set(i, { x, z, turn, color, size, height: y - FLY_HEIGHT });
   }
@@ -118,6 +111,8 @@ export function createStageScene() {
     const { unit, x, feet } = fitPip();
     const [px, py] = place(x, feet);
     garden.moveTo(px, py, unit);
+    stoodAt = room && garden.version ? { x: px, y: py, unit } : null;
+    night.place(stoodAt, { time, calm, frugal: old || preset === 'saver', name: title, width, height });
     if (!made.pip?.pip) return;
     const { pip, mound } = made.pip;
     pip.group.position.set(px, py, 0);
@@ -144,6 +139,7 @@ export function createStageScene() {
       const item = { x: px2, y: py2, z: unit * at.z, size: unit * FLY * clamp(arrived * 4), color: flight.color, turn: at.turn };
       fly(flies, i, item);
       glow.halo({ x: px2, y: py2, z: item.z - unit * 0.2, radius: unit * 0.42, color: lightHex(flight.color), alpha: 0.55 * k });
+      if (room && !old && preset !== 'saver') glow.pool({ x: px2, y: py + 1, z: item.z, radius: unit * 1.05, color: lightHex(flight.color), alpha: poolAlpha(ground) * k });
     });
     jars.show(beside.length);
     beside.forEach((key, i) => {
@@ -200,6 +196,7 @@ export function createStageScene() {
   const write = () => {
     if (mode === 'pip') writePip();
     else if (mode === 'jars') writeJars();
+    if (mode !== 'pip') night.place(stoodAt = null);
     dirty = true;
   };
 
@@ -284,6 +281,8 @@ export function createStageScene() {
       const name = title && { x: title.x / width, y: title.y / height, width: title.width / width, height: title.height / height };
       return { scene: garden.still, far: garden.far, key: garden.version, fade: garden.fade, name };
     },
+    /** Pip's feet and how large his units are, on the start screen with its place round him; null elsewhere. */
+    get foot() { return stoodAt; },
     /** Something comes in, jumps or dances, or is still being made. */
     get lively() {
       const leaping = mode === 'pip' && !calm && Boolean(made.pip?.pip?.busy);
@@ -382,6 +381,7 @@ export function createStageScene() {
     },
     dispose() {
       garden.dispose();
+      night.dispose();
       for (const { pip, mound, flies, jars, glow } of Object.values(made)) {
         pip?.dispose();
         pip?.group.removeFromParent();

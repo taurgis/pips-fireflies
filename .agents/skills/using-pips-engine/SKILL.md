@@ -20,14 +20,14 @@ The engine on `main` may be ahead of the pin. A file, argument or section that e
 | --- | --- | --- |
 | `pips-engine/fox/` | `src/fox/` | Pip: figure, poses, moods, moves |
 | `pips-engine/creatures/` | `src/creatures/` | animals of one mesh |
-| `pips-engine/look/` | `src/look/` | toon materials, ink line, renderer, lights, quality, pace |
+| `pips-engine/look/` | `src/look/` | toon materials, ink line, renderer, lights, quality, pace, the richer light, motes, contact shade |
 | `pips-engine/world/` | `src/world/` | land far off, places, what lives in a background |
-| `pips-engine/ui/`, `i18n/`, `input/` | `src/ui/`, `src/i18n/`, `src/input/` | screens, dialogs, settings, cards, languages, keyboard |
+| `pips-engine/ui/`, `i18n/`, `input/` | `src/ui/`, `src/i18n/`, `src/input/` | screens, dialogs, settings (with the grown-ups corner and what it tells a parent), cards, languages, keyboard |
 | `pips-engine/audio/` | `src/audio/` | music, effects, Pip's voice, reading aloud |
 | `pips-engine/feel/` | `src/feel/` | the party at a win, touch marks, wave between levels |
 | `pips-engine/app/`, `platform/`, `shared/` | `src/app/`, `src/platform/`, `src/shared/` | wiring, the save, install and updates, the journey through levels |
-| `pips-engine/testing/` | `testing/` | test helpers, fakes, rules and browser tests |
-| `pips-engine/check/`, `page/`, `brand/`, `sound/` | `tools/` | licences, iOS 15 floor, lint rules, page, icons, pictures |
+| `pips-engine/testing/` | `testing/` | test helpers, fakes, rules, browser tests and the measure of words that do not fit |
+| `pips-engine/check/`, `page/`, `brand/`, `sound/` | `tools/` | licences, iOS 15 floor, lint rules, the quick check before a commit, page, icons, pictures |
 | `.github/workflows/deploy.yml` | `.github/workflows/game.yml` | the checks and publish jobs, called at a commit of the engine |
 
 Not every game takes every part.
